@@ -1,1 +1,78 @@
-null
+{
+  "settings": {
+    "missingPo": "reject",
+    "maxInvoiceAgeDays": 180,
+    "smallPriceRisePct": 1,
+    "financeSignoffAbove": 10000000,
+    "smallPriceRisePerPo": 200000
+  },
+  "from": {
+    "missingPo": "policy",
+    "maxInvoiceAgeDays": "policy",
+    "smallPriceRisePct": "policy",
+    "financeSignoffAbove": "policy",
+    "smallPriceRisePerPo": "policy"
+  },
+  "sentences": [
+    {
+      "id": 1,
+      "text": "Buyers may accept a price up to 1% above the purchase order.",
+      "effect": "Small price rise: up to 1%",
+      "status": "applied"
+    },
+    {
+      "id": 2,
+      "text": "All the price rises on one purchase order together may not pass Rs 2,000 without the finance lead.",
+      "effect": "Small price rise: up to ₹2,000 per order",
+      "status": "applied"
+    },
+    {
+      "id": 3,
+      "text": "Reject any invoice that has no purchase order number and send it back to the supplier.",
+      "effect": "No PO number: reject the invoice",
+      "status": "applied"
+    },
+    {
+      "id": 4,
+      "text": "Invoices above ₹1,00,000 need the finance lead.",
+      "effect": "Finance lead signs above ₹1,00,000",
+      "status": "applied"
+    },
+    {
+      "id": 5,
+      "text": "Invoices older than 180 days need a second look.",
+      "effect": "Invoices older than 180 days go to a person",
+      "status": "applied"
+    },
+    {
+      "id": 6,
+      "text": "The same invoice must never be approved twice.",
+      "effect": "This check is always on, and no policy can switch it off",
+      "status": "always_on"
+    },
+    {
+      "id": 7,
+      "text": "Every invoice must show the supplier's GSTIN.",
+      "effect": "This check is always on, and no policy can switch it off",
+      "status": "always_on"
+    },
+    {
+      "id": 8,
+      "text": "For regular suppliers, invoices may be approved before the goods arrive.",
+      "effect": "Goods must arrive first, and no policy can change that",
+      "status": "refused"
+    },
+    {
+      "id": 9,
+      "text": "Take the 2% early payment discount whenever a supplier offers one.",
+      "effect": null,
+      "status": "not_supported"
+    },
+    {
+      "id": 10,
+      "text": "Be sensible about small amounts.",
+      "effect": null,
+      "status": "unclear"
+    }
+  ]
+}

@@ -17,9 +17,11 @@ export function checkExactDuplicate({ facts, reading, others, vendor }: Invoice)
   const original = sameFile ?? approvedBefore;
   if (original) {
     const name = original.invoiceNumber ?? "an earlier invoice";
+    const printed = reading.invoiceNumber.value;
     const sentence = sameFile
       ? `This is the identical file we already have as ${name}.`
-      : `${reading.invoiceNumber.value} is the same invoice as ${name}, already approved for payment (${formatRupees(original.total)}).`;
+      : printed === name ? `This is another copy of ${name}, already approved for payment (${formatRupees(original.total)}).`
+      : `${printed} is the same invoice as ${name}, already approved for payment (${formatRupees(original.total)}).`;
     return fail("R6", sentence, {
       role: "ap_reviewer", text: `${sentence} A duplicate can't be approved. Reject it?`,
       choices: [rejectChoice("Reject as a duplicate", "duplicate")],

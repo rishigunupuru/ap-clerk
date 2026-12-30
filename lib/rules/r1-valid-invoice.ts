@@ -6,11 +6,12 @@ import { isDate, type Invoice } from "./invoice";
 import { choice, fail, pass, rejectChoice, type RuleResult } from "./results";
 import { dateText, list, sameCompany } from "./words";
 
-const OTHER_DOCUMENTS: Record<Exclude<DocType, "tax_invoice">, string> = {
-  proforma: "This is a proforma invoice, not a tax invoice.",
-  credit_note: "This is a credit note, not a tax invoice.",
-  delivery_challan: "This is a delivery challan, not a tax invoice.",
-  other: "This isn't a tax invoice.",
+/** What arrived instead of a tax invoice, and what the reviewer can answer. */
+const OTHER_DOCUMENTS: Record<Exclude<DocType, "tax_invoice">, [sentence: string, answer: string]> = {
+  proforma: ["This is a proforma invoice, not a tax invoice.", "Reject, ask for the tax invoice"],
+  credit_note: ["This is a credit note, not a tax invoice.", "Reject, a credit note isn't a bill"],
+  delivery_challan: ["This is a delivery challan, not a tax invoice.", "Reject, ask for the tax invoice"],
+  other: ["This isn't a tax invoice.", "Reject, it isn't a tax invoice"],
 };
 const RUPEES = ["INR", "RS", "RUPEES", "RUPEE", "₹"];
 
@@ -22,7 +23,8 @@ export function findBasicProblem({ facts, reading }: Invoice): RuleResult | null
     fail("R1", sentence, { role: "ap_reviewer", text: `${sentence} Reject it?`, choices: [rejectChoice(label, "wrong_invoice")] }, { expected, found, atRisk: total });
 
   if (reading.docType !== "tax_invoice") {
-    return stop(OTHER_DOCUMENTS[reading.docType] ?? OTHER_DOCUMENTS.other, "Reject, ask for the tax invoice", "Tax invoice", reading.docType?.replace("_", " ") ?? "Unknown");
+    const [sentence, answer] = OTHER_DOCUMENTS[reading.docType] ?? OTHER_DOCUMENTS.other;
+    return stop(sentence, answer, "Tax invoice", reading.docType?.replace("_", " ") ?? "Unknown");
   }
   const currency = reading.currency.value;
   if (currency && !isRupees(currency)) {

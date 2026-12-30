@@ -44,6 +44,14 @@ describe("E: the examples on the first screen", () => {
     expect(decision.sentence).toBe("INV 1987 is the same invoice as INV-1987, already approved for payment (₹7,31,600).");
   });
 
+  test("duplicate: a photo of an invoice we approved, with the number written the same way", () => {
+    const ws = new Workspace();
+    ws.receive(invoiceFor(ws.order("PO-2001"), { number: "DF/2612", qty: 120 }));
+    const decision = ws.receive(invoiceFor(ws.order("PO-2001"), { number: "DF/2612", qty: 120 }), { quality: SCAN_QUALITY });
+    expect(decision.outcome).toBe("blocked");
+    expect(decision.sentence).toBe("This is another copy of DF/2612, already approved for payment (₹1,20,360).");
+  });
+
   test("split: the third invoice on an order goes over its value", () => {
     const ws = new Workspace();
     const decision = ws.receive(invoiceFor(ws.order("PO-2003"), { number: "CFS/083", price: 350000 }));
