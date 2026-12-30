@@ -1,0 +1,148 @@
+/** A visitor's private copy of the demo company: creating it, starting it again, and clearing old ones away. */
+import { DEFAULT_SETTINGS, PAST_INVOICES, PURCHASE_ORDERS, RECEIPTS, SERVICE_CONFIRMATIONS, VENDORS } from "../demo/data";
+import { cleanNumber, financialYear } from "../text";
+import { type Query, query, tx } from "./client";
+import { insertRows } from "./insert-rows";
+import { ensureSchema } from "./schema";
+import type { SpendingPool } from "./spend";
+
+export interface Workspace {
+  id: string;
+  kind: "visitor" | "test";
+  pool: SpendingPool;
+}
+
+const FIRST_POLICY = "policy-1";
+
+/** Does nothing if the workspace is already there, so two first requests at once are safe. */
+export async function createWorkspace(id: string, kind: Workspace["kind"], pool: SpendingPool): Promise<void> {
+  await ensureSchema();
+  await tx((q) => insertWorkspace(q, { id, kind, pool }));
+}
+
+/** New visitors start in the public spending pool. */
+export async function getOrCreateWorkspace(id: string): Promise<Workspace> {
+  await ensureSchema();
+  const find = () => query<Workspace>("select id, kind, pool from workspaces where id = $1", [id]);
+  const [existing] = await find();
+  if (existing) return existing;
+  await createWorkspace(id, "visitor", "public");
+  return (await find())[0];
+}
+
+/** Used when a visitor opens a private link that has its own budget. */
+export async function setWorkspacePool(id: string, pool: SpendingPool): Promise<void> {
+  await query("update workspaces set pool = $2 where id = $1", [id, pool]);
+}
+
+/** Throws away everything the visitor did and copies the demo company again. Their AI spending still counts. */
+export async function resetWorkspace(id: string): Promise<void> {
+  await tx(async (q) => {
+    const [old] = await q<Workspace>("delete from workspaces where id = $1 returning id, kind, pool", [id]);
+    if (old) await insertWorkspace(q, old);
+  });
+}
+
+/**
+ * Makes an example start fresh: its earlier runs are archived, and everything visitors added to its orders
+ * (or to those orders' suppliers) is removed. The sample rows were never changed, so nothing needs restoring.
+ */
+export async function clearExample(ws: string, exampleKey: string, poNumbers: string[]): Promise<void> {
+  await tx(async (q) => {
+    // Same first lock as a decision, so a decision in progress finishes before we clear up after it.
+    const vendors = await q<{ code: string }>(
+      `select code from vendors where workspace_id = $1
+         and code in (select vendor_code from purchase_orders where workspace_id = $1 and number = any($2))
+       order by code for no key update`,
+      [ws, poNumbers],
+    );
+    const archived = await q<{ id: string }>(
+      "update runs set archived = true where workspace_id = $1 and example_key = $2 and not archived returning id",
+      [ws, exampleKey],
+    );
+    const runIds = archived.map((run) => run.id);
+    const vendorCodes = vendors.map((vendor) => vendor.code);
+
+    await q("delete from approvals where workspace_id = $1 and run_id = any($2)", [ws, runIds]);
+    await q("delete from po_changes where workspace_id = $1 and (run_id = any($2) or po_number = any($3))", [ws, runIds, poNumbers]);
+    await q("delete from vendor_changes where workspace_id = $1 and (run_id = any($2) or vendor_code = any($3))", [ws, runIds, vendorCodes]);
+    await q("delete from receipts where workspace_id = $1 and po_number = any($2) and not is_seed", [ws, poNumbers]);
+    await q("delete from service_confirmations where workspace_id = $1 and po_number = any($2) and not is_seed", [ws, poNumbers]);
+  });
+}
+
+/**
+ * Deletes workspaces nobody has used for this many days, and returns how many.
+ * At most 20 at a time, because it runs in the background of a normal request.
+ */
+export async function deleteOldWorkspaces(days: number): Promise<number> {
+  const deleted = await query(
+    `delete from workspaces where id in (
+       select w.id from workspaces w
+       where w.created_at < now() - make_interval(days => $1)
+         and not exists (select 1 from runs r where r.workspace_id = w.id and not r.is_history
+                         and r.created_at > now() - make_interval(days => $1))
+       limit 20)
+     returning id`,
+    [days],
+  );
+  return deleted.length;
+}
+
+// ---------------------------------------------------------------- copying the demo company
+
+async function insertWorkspace(q: Query, workspace: Workspace): Promise<void> {
+  const added = await q("insert into workspaces (id, kind, pool) values ($1, $2, $3) on conflict do nothing returning id",
+    [workspace.id, workspace.kind, workspace.pool]);
+  if (added.length > 0) await copyDemoCompany(q, workspace.id);
+}
+
+/** One statement per table. */
+async function copyDemoCompany(q: Query, ws: string): Promise<void> {
+  await insertRows(q, "vendors",
+    ["workspace_id", "code", "name", "aliases", "address", "gstin", "state_code", "bank_account", "ifsc", "phone_on_file", "approved"],
+    VENDORS.map((v) => [ws, v.code, v.name, v.aliases, v.address, v.gstin, v.stateCode, v.bankAccount, v.ifsc, v.phoneOnFile, v.approved]));
+
+  await insertRows(q, "purchase_orders",
+    ["workspace_id", "number", "vendor_code", "kind", "title", "value", "status", "created_on"],
+    PURCHASE_ORDERS.map((o) => [ws, o.number, o.vendorCode, o.kind, o.title, o.value, o.status, o.createdOn]));
+
+  await insertRows(q, "po_lines",
+    ["workspace_id", "po_number", "line_no", "item_code", "description", "hsn", "unit", "qty", "unit_price", "gst_rate"],
+    PURCHASE_ORDERS.flatMap((o) => o.lines.map((l) =>
+      [ws, o.number, l.lineNo, l.itemCode, l.description, l.hsn, l.unit, l.qty, l.unitPrice, l.gstRate])));
+
+  await insertRows(q, "receipts",
+    ["workspace_id", "grn", "po_number", "challan_no", "clean_challan", "received_on", "recorded_by", "is_seed"],
+    RECEIPTS.map((r) => [ws, r.grn, r.poNumber, r.challanNo, cleanNumber(r.challanNo) || null, r.receivedOn, r.recordedBy, true]));
+
+  await insertRows(q, "receipt_lines",
+    ["workspace_id", "grn", "line_no", "unit", "challan_qty", "accepted_qty", "rejected_qty"],
+    RECEIPTS.flatMap((r) => r.lines.map((l) => [ws, r.grn, l.lineNo, l.unit, l.challanQty, l.acceptedQty, l.rejectedQty])));
+
+  await insertRows(q, "service_confirmations",
+    ["workspace_id", "po_number", "month", "amount", "confirmed_by", "is_seed"],
+    SERVICE_CONFIRMATIONS.map((c) => [ws, c.poNumber, c.month, c.amount, c.confirmedBy, true]));
+
+  const allDefault = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((setting) => [setting, "default"]));
+  await insertRows(q, "policy_versions",
+    ["workspace_id", "id", "version", "status", "settings", "set_by", "sentences", "source_text"],
+    [[ws, FIRST_POLICY, 1, "live", JSON.stringify(DEFAULT_SETTINGS), JSON.stringify(allDefault), "[]", ""]]);
+
+  // Invoices approved before the demo starts. They have no file and no reading, only the figures.
+  await insertRows(q, "runs",
+    ["workspace_id", "id", "is_history", "state", "outcome", "sentence", "vendor_code", "invoice_number", "invoice_date",
+      "po_number", "taxable", "total", "billed", "service_month", "policy_version_id", "created_at"],
+    PAST_INVOICES.map((p) => [ws, p.key, true, "finished", "approved",
+      `Approved for payment on ${longDate(p.approvedOn)}, before this demo began.`, p.vendorCode, p.number, p.date,
+      p.poNumber, p.taxable, p.total, JSON.stringify(p.billed), p.serviceMonth, FIRST_POLICY, p.approvedOn]));
+
+  await insertRows(q, "approvals",
+    ["workspace_id", "vendor_code", "clean_number", "financial_year", "run_id", "approved_at"],
+    PAST_INVOICES.map((p) => [ws, p.vendorCode, cleanNumber(p.number), financialYear(p.date), p.key, p.approvedOn]));
+}
+
+/** "2026-12-12" -> "12 Dec 2026" */
+function longDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}

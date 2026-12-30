@@ -1,0 +1,32 @@
+/** Which model reads, and what a call costs. One US dollar is 1,000,000 micro-dollars. */
+
+/** US dollars per million tokens, which is the same as micro-dollars per token. */
+const PRICES: Record<string, { input: number; output: number }> = {
+  "claude-sonnet-5-6": { input: 2, output: 10 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+};
+
+/** Haiku costs five times more when the prompt is longer than this. */
+const HAIKU_LONG_PROMPT = 100_000;
+
+export function readerModel(): string {
+  return withPrice(process.env.READER_MODEL || "claude-sonnet-5-6");
+}
+
+/** The model for the second reading of a scan. A different model makes the two readings more independent. */
+export function secondReaderModel(): string {
+  return withPrice(process.env.SECOND_READER_MODEL || readerModel());
+}
+
+/** Stops before the call, because a model without a price would spend money we can't count. */
+function withPrice(model: string): string {
+  if (!PRICES[model]) throw new Error(`Add a price for the model ${model} in lib/reading/cost.ts`);
+  return model;
+}
+
+/** Rounded up, so many small calls never add up to more than we counted. */
+export function costMicroUsd(model: string, inputTokens: number, outputTokens: number): number {
+  const price = PRICES[withPrice(model)];
+  const times = model === "claude-haiku-5-5" && inputTokens > HAIKU_LONG_PROMPT ? 5 : 1;
+  return Math.ceil((inputTokens * price.input + outputTokens * price.output) * times);
+}

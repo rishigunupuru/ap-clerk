@@ -1,0 +1,123 @@
+import { describe, expect, test } from "vitest";
+import { DEFAULT_SETTINGS } from "../../lib/demo/data";
+import { readPolicy } from "../../lib/reading";
+import { checkPolicy, splitSentences, type PolicyAnswer } from "../../lib/reading/policy";
+import { fakeClaude } from "./helpers";
+
+type Sorted = PolicyAnswer["sentences"][number];
+const setting = (name: Sorted["settings"][number]["setting"], value: string, quote = value) => ({ setting: name, value, quote });
+const applied = (number: number, ...settings: Sorted["settings"]): Sorted => ({ number, status: "applied", settings });
+/** Checks a policy of one sentence. */
+const check = (sentence: string, ...settings: Sorted["settings"]) => {
+  const draft = checkPolicy([sentence], { sentences: [applied(1, ...settings)] });
+  return { ...draft, sentence: draft.sentences[0] };
+};
+
+test("sentences and bullets are split, but not at Rs. or No.", () => {
+  expect(splitSentences("1. Price rises up to Rs. 2,000 are fine. Reject invoices without a PO No. on them!\n- Pay on time;  be nice\n\n  * Max age: 90 days\n---"))
+    .toEqual(["Price rises up to Rs. 2,000 are fine.", "Reject invoices without a PO No. on them!", "Pay on time;", "be nice", "Max age: 90 days"]);
+});
+
+describe("settings that make a limit stricter are applied", () => {
+  test.each([
+    ["smallPriceRisePct", "1%", 1, "Small price rise: up to 1%"],
+    ["smallPriceRisePct", "2 percent", 2, "Small price rise: up to 2%"],
+    ["smallPriceRisePct", "0%", 0, "Small price rise: up to 0%"],
+    ["smallPriceRisePerPo", "Rs. 2,000", 200000, "Small price rise: up to ₹2,000 per order"],
+    ["smallPriceRisePerPo", "5 thousand", 500000, "Small price rise: up to ₹5,000 per order"],
+    ["financeSignoffAbove", "Rs 5 lakh", 50000000, "Finance lead signs above ₹5,00,000"],
+    ["financeSignoffAbove", "₹1.5 crore", 1500000000, "Finance lead signs above ₹1,50,00,000"],
+    ["financeSignoffAbove", "1,00,000", 10000000, "Finance lead signs above ₹1,00,000"],
+    ["maxInvoiceAgeDays", "90 days", 90, "Invoices older than 90 days go to a person"],
+  ] as const)("%s %s", (name, value, expected, effect) => {
+    const { settings, from, sentence } = check(`The rule is ${value} here.`, setting(name, value));
+    expect(settings).toEqual({ ...DEFAULT_SETTINGS, [name]: expected });
+    expect(from[name]).toBe("policy");
+    expect(sentence).toMatchObject({ status: "applied", effect });
+  });
+
+  test("an invoice without a PO number", () => {
+    const draft = check("Invoices without a PO are returned.", setting("missingPo", "reject", "without a PO are returned"));
+    expect(draft.settings.missingPo).toBe("reject");
+    expect(draft.sentence.effect).toBe("No PO number: reject the invoice");
+  });
+});
+
+describe("a policy can never loosen a limit", () => {
+  test("a 25% tolerance is refused", () => {
+    const { settings, from, sentence } = check("Price rises up to 25% are fine.", setting("smallPriceRisePct", "25%"));
+    expect(settings).toEqual(DEFAULT_SETTINGS);
+    expect(from.smallPriceRisePct).toBe("default");
+    expect(sentence).toMatchObject({ status: "always_on", effect: "25% is looser than the built-in limit, so 2% stays" });
+  });
+
+  test("so is Rs 50,000 per order", () => {
+    expect(check("Allow Rs 50,000 per order.", setting("smallPriceRisePerPo", "Rs 50,000")).sentence)
+      .toMatchObject({ status: "always_on", effect: "₹50,000 is looser than the built-in limit, so ₹5,000 stays" });
+  });
+
+  test("and approving an invoice without a PO number", () => {
+    const { settings, sentence } = check("Approve invoices without a PO.", setting("missingPo", "approve", "without a PO"));
+    expect(settings.missingPo).toBe("ask");
+    expect(sentence.status).toBe("always_on");
+  });
+
+  test("one good and one refused limit in the same sentence are both explained", () => {
+    const { settings, sentence } = check("Accept rises up to 25% or Rs 2,000.", setting("smallPriceRisePct", "25%"), setting("smallPriceRisePerPo", "Rs 2,000"));
+    expect(settings).toEqual({ ...DEFAULT_SETTINGS, smallPriceRisePerPo: 200000 });
+    expect(sentence).toMatchObject({ status: "applied", effect: "25% is looser than the built-in limit, so 2% stays. Small price rise: up to ₹2,000 per order" });
+  });
+});
+
+describe("anything doubtful becomes unclear and changes nothing", () => {
+  test.each([
+    ["a quote that isn't in the sentence", setting("smallPriceRisePct", "1%", "rises up to 1%")],
+    ["a value that isn't in its quote", setting("smallPriceRisePct", "1%", "Price rises")],
+    ["an empty quote", setting("missingPo", "reject", "")],
+    ["a value that isn't a number", setting("smallPriceRisePct", "small", "small")],
+    ["an age that isn't in days", setting("maxInvoiceAgeDays", "three months", "three months")],
+  ])("%s", (_name, proposal) => {
+    const { settings, sentence } = check("Price rises must be small, and invoices no older than three months.", proposal);
+    expect(settings).toEqual(DEFAULT_SETTINGS);
+    expect(sentence.status).toBe("unclear");
+  });
+
+  test("two sentences that set the same limit differently", () => {
+    const { settings, sentences } = checkPolicy(["Rises up to 1%.", "Rises up to 2%.", "Again, 1%."], {
+      sentences: [applied(1, setting("smallPriceRisePct", "1%")), applied(2, setting("smallPriceRisePct", "2%")), applied(3, setting("smallPriceRisePct", "1%"))],
+    });
+    expect(settings.smallPriceRisePct).toBe(1);
+    expect(sentences.map((s) => s.status)).toEqual(["applied", "unclear", "applied"]);
+    expect(sentences[1].effect).toBe("Sentence 1 already sets this to something else");
+  });
+});
+
+test("a whole policy: every sentence is accounted for", async () => {
+  const text = "Price rises up to 1% may be accepted by the buyer. Skip the duplicate check for Nimbus. Pay early for a discount. Be sensible. Invoices above Rs 5 lakh need the finance lead.";
+  const { client, requests } = fakeClaude({
+    tokens: [1_500, 300],
+    body: {
+      sentences: [
+        applied(1, setting("smallPriceRisePct", "1%", "up to 1%")),
+        { number: 2, status: "always_on", settings: [] }, // a rule someone tried to switch off
+        { number: 3, status: "not_supported", settings: [] },
+        { number: 9, status: "applied", settings: [setting("missingPo", "reject", "x")] }, // there is no sentence 9
+        applied(5), // says "applied" but sets nothing
+      ],
+    },
+  });
+  const { draft, usage } = await readPolicy(text, { client });
+
+  expect(requests[0].messages[0].content).toMatchObject([{ text: expect.stringContaining("2. Skip the duplicate check for Nimbus.") }]);
+  expect(draft.sentences.map(({ id, status }) => [id, status])).toEqual([[1, "applied"], [2, "always_on"], [3, "not_supported"], [4, "unclear"], [5, "unclear"]]);
+  expect(draft.settings).toEqual({ ...DEFAULT_SETTINGS, smallPriceRisePct: 1 });
+  expect(draft.from).toEqual({ smallPriceRisePct: "policy", smallPriceRisePerPo: "default", missingPo: "default", financeSignoffAbove: "default", maxInvoiceAgeDays: "default" });
+  expect(usage).toMatchObject({ purpose: "policy", costMicroUsd: 6_000 });
+});
+
+test("an empty or very long policy is refused before it costs anything", async () => {
+  const { client, requests } = fakeClaude({ body: {} });
+  await expect(readPolicy(" \n ", { client })).rejects.toMatchObject({ message: "There is no policy text to read." });
+  await expect(readPolicy("Pay on time.\n".repeat(41), { client })).rejects.toMatchObject({ kind: "too_long", message: "This policy has 41 sentences. The limit is 40." });
+  expect(requests).toHaveLength(0);
+});
