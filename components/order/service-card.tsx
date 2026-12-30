@@ -21,7 +21,7 @@ export function ServiceCard({ order, waiting }: { order: OrderView; waiting: Run
       <CardHeader title="Order value and what is billed" end={left < 0 ? `${formatRupees(-left)} over the order value` : `${formatRupees(left)} left on the order`} />
       <div className="grid gap-2 px-4 pb-4 max-sm:gap-4">
         <BarRow tall name="Order value" note="Before tax" total={total} parts={[{ key: "value", label: "Ordered", text: formatRupees(order.value), value: order.value }]} />
-        <BarRow tall name="Billed" note="Before tax" total={total} empty="No invoice yet"
+        <BarRow tall name="Billed" note="Before tax" total={total} empty="No open or approved invoice"
           parts={[{ key: "approved", label: "Approved for payment", text: formatRupees(order.approvedValue), value: order.approvedValue, tone: "approved" }, ...bills]} />
       </div>
     </Card>

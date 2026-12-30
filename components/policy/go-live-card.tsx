@@ -25,6 +25,13 @@ interface GoLiveCardProps {
 
 export function GoLiveCard({ live, draft, test, loosens, summary, busy, className, onTest, onApprove }: GoLiveCardProps) {
   const approver = personFor("finance_lead");
+  if (SETTINGS.every(({ key }) => draft.settings[key] === live.settings[key])) {
+    return (
+      <DecisionCard tone="accent" icon="check" className={className} strip="Nothing to approve" title="This text changes no limit">
+        <p className="mt-3 text-ink-soft">{summary}. Version {live.version} stays as it is. To change a limit, write it with a number, such as &ldquo;Price rises up to 1% may be accepted by the buyer.&rdquo;</p>
+      </DecisionCard>
+    );
+  }
   const testedOn = test ? `Tested on ${count(test.tested, "past invoice")}: ${test.changes.length} would end differently.` : "Tested on past invoices.";
   // The next step comes first and is the only coloured button.
   const runTest = (

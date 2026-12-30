@@ -10,6 +10,6 @@ export function stepLabel(steps: Pick<StepView, "name">[], number: number): stri
 
 /** Names that fit one seventh of the page. The other steps use their full name. */
 export const SHORT_NAMES: Partial<Record<StageKey, string>> = {
-  vendor: "Supplier and tax",
-  payment: "Bank account",
+  vendor: "Supplier checks",
+  payment: "Bank and limits",
 };

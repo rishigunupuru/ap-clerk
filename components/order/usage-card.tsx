@@ -30,7 +30,7 @@ export function UsageCard({ order }: { order: OrderView }) {
       <div className="grid gap-2.5 px-4 pb-4">
         <BarRow name="Ordered" note={order.number} total={total} parts={[{ key: "ordered", label: number(line.qty), value: line.qty }]} />
         <BarRow name="Received" note={hasAllChallans ? list(challans) : inDeliveries(order.receipts.length)} total={total} parts={received} empty="None yet" />
-        <BarRow name="Billed" note={invoices.length > 0 ? invoicesInWords(invoices.length) : undefined} total={total} parts={bills} empty="No invoice yet" />
+        <BarRow name="Billed" note={invoices.length > 0 ? invoicesInWords(invoices.length) : undefined} total={total} parts={bills} empty="No open or approved invoice" />
         <Axis total={total} />
       </div>
     </Card>

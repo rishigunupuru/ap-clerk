@@ -52,8 +52,8 @@ it("a rejected invoice did arrive: the line says so, links to it, and isn't coun
   await visitor.act("start-messy", { type: "reject", why: "no_po" });
   const { rows } = await monthEnd(visitor);
   const row = (po: string) => rows.find((one) => one.poNumber === po);
-  expect(row("PO-2004")).toMatchObject({ why: "NOS-355 was rejected. Waiting for a corrected invoice.", runId: "start-short", hasOpenInvoice: false, amount: 33_600_000 });
-  expect(row("PO-2011"), "the only order it fitted").toMatchObject({ why: "NOS-360 was rejected. Waiting for a corrected invoice.", runId: "start-messy", hasOpenInvoice: false });
+  expect(row("PO-2004")).toMatchObject({ why: "NOS-355 was rejected. Waiting for a new invoice.", runId: "start-short", hasOpenInvoice: false, amount: 33_600_000 });
+  expect(row("PO-2011"), "the only order it fitted").toMatchObject({ why: "NOS-360 was rejected. Waiting for a new invoice.", runId: "start-messy", hasOpenInvoice: false });
   expect(row("PO-2009")).toMatchObject({ why: "No invoice has arrived yet.", runId: null, hasOpenInvoice: false });
   expect(row("PO-2005")).toMatchObject({ runId: "start-bank", hasOpenInvoice: true });
 });

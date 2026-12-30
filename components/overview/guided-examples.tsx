@@ -31,7 +31,7 @@ export function GuidedExamples({ className = "" }: { className?: string }) {
           </li>
         ))}
         <li className={ITEM}>
-          <Link href="/fool" className={ROW}><RowContents icon="shield" title="Try to fool it" note="Change the price, the bank account, or hide an order to the AI" /></Link>
+          <Link href="/fool" className={ROW}><RowContents icon="shield" title="Try to fool it" note="Change the price, the bank account, or hide an instruction to the AI" /></Link>
         </li>
       </ul>
     </Card>

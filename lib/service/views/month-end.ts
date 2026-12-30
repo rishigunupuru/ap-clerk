@@ -129,7 +129,7 @@ function whyWaiting(waiting: NotApproved[]): Pick<MonthEndView["rows"][number], 
   if (!oldest) {
     const rejected = waiting.at(-1);
     if (!rejected) return { why: "No invoice has arrived yet.", runId: null, hasOpenInvoice: false };
-    return { why: `${nameOf(rejected)} was rejected. Waiting for a corrected invoice.`, runId: rejected.runId, hasOpenInvoice: false };
+    return { why: `${nameOf(rejected)} was rejected. Waiting for a new invoice.`, runId: rejected.runId, hasOpenInvoice: false };
   }
   const more = others.length === 0 ? "" : ` ${others.length} more open ${others.length === 1 ? "invoice is" : "invoices are"} on this order.`;
   return { why: `${nameOf(oldest)}: ${OUTCOME_WORDS[oldest.decision.outcome].toLowerCase()}. ${oldest.decision.sentence}${more}`, runId: oldest.runId, hasOpenInvoice: true };

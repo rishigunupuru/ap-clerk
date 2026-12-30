@@ -12,7 +12,7 @@ export function checkBalance(order: PurchaseOrder, bill: Bill, priceRise: Paise,
   const billed = bill.taxable - priceRise;
   const left = order.value - used;
   const over = billed - left;
-  if (over <= 100) return pass("R10", `${formatRupees(billed)} billed, ${formatRupees(left)} left on ${order.number}.`);
+  if (over <= 100) return pass("R10", `${formatRupees(billed)} billed${priceRise > 0 ? " without the price rise" : ""}, ${formatRupees(left)} left on ${order.number}.`);
 
   const sentence = `This is ${formatRupees(over)} more than is left on ${order.number} (${formatRupees(Math.max(0, left))} left, ${formatRupees(billed)} billed).`;
   const details = { expected: `${formatRupees(Math.max(0, left))} left`, found: `${formatRupees(billed)} billed`, atRisk: over };
