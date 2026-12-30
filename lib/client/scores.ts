@@ -20,6 +20,8 @@ export interface ReadingScores {
   sourceUrl: string;
   /** Who read them, in words, e.g. "Claude Haiku 5.5, and Claude Sonnet 5.6 for the second reading". */
   readBy: string;
+  /** What changed because of this test. */
+  note: string;
   /** The fields compared on every invoice. */
   fields: { name: string; isAmount: boolean }[];
   invoices: InvoiceScore[];
