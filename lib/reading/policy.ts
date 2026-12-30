@@ -9,7 +9,7 @@ import { formatRupees, parseAmount } from "../money";
 import type { AiUsage, PolicySettings } from "../types";
 import type { PolicySentence, PolicyVersionView } from "../views";
 import { askClaude } from "./claude";
-import { readerModel } from "./cost";
+import { policyModel } from "./cost";
 import { ReadError } from "./errors";
 import { parsePercent } from "./parse";
 import { POLICY_READING } from "./prompt";
@@ -47,7 +47,7 @@ export async function readPolicy(text: string, { client }: { client?: Anthropic 
   }
   const numbered = sentences.map((sentence, i) => `${i + 1}. ${sentence}`).join("\n");
   const { answer, usage } = await askClaude({
-    model: readerModel(),
+    model: policyModel(),
     purpose: "policy",
     instructions: POLICY_READING,
     content: [{ type: "text", text: numbered }],

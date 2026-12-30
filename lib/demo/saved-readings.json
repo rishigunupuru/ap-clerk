@@ -1,1 +1,1161 @@
-{}
+{
+ "b9e4fdc17ca5e93f538cb19ca01f2a036709349dda3d8b858aa25749c38f90ad": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "CFS/083",
+    "source": "Invoice No. CFS/083",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-28",
+    "source": "Dated 28-Dec-26",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Rs. 4,13,000.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Charminar Facility Services Pvt Ltd",
+    "source": "Charminar Facility Services Pvt Ltd",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "36AAZCC0000M1ZJ",
+    "source": "GSTIN/UIN: 36AAZCC0000M1ZJ",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN/UIN: 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2003",
+    "source": "Buyer's Order No. PO-2003",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": "2026-12",
+    "source": "Service Period December 2026",
+    "page": 1
+   },
+   "bankAccount": {
+    "value": "50200055500055",
+    "source": "A/c No. 50200055500055",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000555",
+    "source": "IFS Code DEMO0000555",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Deep cleaning and housekeeping, Unit 2",
+     "itemCode": "SVC-HK",
+     "hsn": "9985",
+     "unit": "Job",
+     "qty": 1,
+     "unitPrice": 35000000,
+     "amount": 35000000,
+     "gstRate": 18,
+     "source": "1 Deep cleaning and housekeeping, Unit 2 Item code: SVC-HK 9985 18% 1 Job 3,50,000.00 Job 3,50,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 35000000,
+    "source": "Taxable value 3,50,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": 3150000,
+    "source": "CGST 9% 31,500.00",
+    "page": 1
+   },
+   "sgst": {
+    "value": 3150000,
+    "source": "SGST 9% 31,500.00",
+    "page": 1
+   },
+   "igst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 41300000,
+    "source": "Rs. 4,13,000.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 5296,
+    "outputTokens": 894,
+    "costMicroUsd": 977,
+    "ms": 3252
+   }
+  ],
+  "source": "live"
+ },
+ "d776c89b1f8c1bdda6875e046aa9bbd823ff2868001276bfb69155c01a5b8c2d": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "DF/2612",
+    "source": "Invoice No. DF/2612",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-28",
+    "source": "Dated 28-Dec-26",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Rs. 1,20,360.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Deccan Fasteners Pvt Ltd",
+    "source": "Deccan Fasteners Pvt Ltd",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "36AAZCD0000F1ZX",
+    "source": "GSTIN/UIN: 36AAZCD0000F1ZX",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN/UIN: 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2001",
+    "source": "Buyer's Order No. PO-2001",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200011100011",
+    "source": "A/c No. 50200011100011",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000111",
+    "source": "IFS Code DEMO0000111",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Hex bolt M12 x 50 mm, zinc plated",
+     "itemCode": "HB-M12",
+     "hsn": "7318",
+     "unit": "Box",
+     "qty": 120,
+     "unitPrice": 85000,
+     "amount": 10200000,
+     "gstRate": 18,
+     "source": "1 Hex bolt M12 x 50 mm, zinc plated 7318 18% 120 Box 850.00 Box 1,02,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 10200000,
+    "source": "Taxable value 1,02,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": 918000,
+    "source": "CGST 9% 9,180.00",
+    "page": 1
+   },
+   "sgst": {
+    "value": 918000,
+    "source": "SGST 9% 9,180.00",
+    "page": 1
+   },
+   "igst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 12036000,
+    "source": "Rs. 1,20,360.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 5314,
+    "outputTokens": 1777,
+    "costMicroUsd": 1420,
+    "ms": 6740
+   }
+  ],
+  "source": "live"
+ },
+ "a53af345c5656159f1943da5c1c15be54cf997405a6f4fef3b654bef3b5b05a3": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "INV 1987",
+    "source": "Invoice No. INV 1987",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-10",
+    "source": "Dated 10-Dec-26",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Rs. 7,31,600.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Kaveri Infotech Pvt Ltd",
+    "source": "Kaveri Infotech Pvt Ltd",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "27AAZCK0000T1ZW",
+    "source": "GSTIN/UIN: 27AAZCK0000T1ZW",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN/UIN: 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2002",
+    "source": "Buyer's Order No. PO-2002",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200044400044",
+    "source": "A/c No. 50200044400044",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000444",
+    "source": "IFS Code DEMO0000444",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Laptop 14 inch, 16 GB, 512 GB",
+     "itemCode": "LT-14",
+     "hsn": "8471",
+     "unit": "Nos",
+     "qty": 10,
+     "unitPrice": 6200000,
+     "amount": 62000000,
+     "gstRate": 18,
+     "source": "1 Laptop 14 inch, 16 GB, 512 GB Item code: LT-14 8471 18% 10 Nos 62,000.00 Nos 6,20,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 62000000,
+    "source": "Total 6,20,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "sgst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "igst": {
+    "value": 11160000,
+    "source": "IGST @ 18% 1,11,600.00",
+    "page": 1
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 73160000,
+    "source": "Rs. 7,31,600.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": true,
+   "pages": 1,
+   "readings": 2,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4455,
+    "outputTokens": 843,
+    "costMicroUsd": 867,
+    "ms": 3013
+   },
+   {
+    "model": "claude-sonnet-5-6",
+    "purpose": "second_read",
+    "inputTokens": 5257,
+    "outputTokens": 775,
+    "costMicroUsd": 18264,
+    "ms": 4386
+   }
+  ],
+  "source": "live"
+ },
+ "3152c3cd6a58f4b07e4db7885e67ac8808a0c01c691aa8c0ab029f3578cd28dd": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "NOS-355",
+    "source": "Bill No. NOS-355",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-22",
+    "source": "Date 22/12/2026",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Total Rs. 4,95,600.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Nimbus Office Systems Pvt Ltd",
+    "source": "Nimbus Office Systems Pvt Ltd",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "29AAZCN0000S1ZR",
+    "source": "GSTIN 29AAZCN0000S1ZR",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2004",
+    "source": "Your order PO-2004",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200033300033",
+    "source": "A/c 50200033300033",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000333",
+    "source": "IFSC DEMO0000333",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Ergonomic mesh chair",
+     "itemCode": null,
+     "hsn": "9401",
+     "unit": "Nos",
+     "qty": 100,
+     "unitPrice": 420000,
+     "amount": 42000000,
+     "gstRate": 18,
+     "source": "Ergonomic mesh chair 100 Nos 4,200.00 4,20,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 42000000,
+    "source": "Taxable value 4,20,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "sgst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "igst": {
+    "value": 7560000,
+    "source": "IGST 18% 75,600.00",
+    "page": 1
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 49560000,
+    "source": "Total Rs. 4,95,600.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4855,
+    "outputTokens": 785,
+    "costMicroUsd": 878,
+    "ms": 3001
+   }
+  ],
+  "source": "live"
+ },
+ "5b1fd857a58792a537396793e829e90cbdc35b8f82196b5b5fe9b03883479fb6": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "NOS-360",
+    "source": "Bill No. NOS-360",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-24",
+    "source": "Date 24/12/2026",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Rs. 89,680.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Nimbus Office Systems Pvt Ltd",
+    "source": "Nimbus Office Systems Pvt Ltd",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "29AAZCN0000S1ZR",
+    "source": "GSTIN 29AAZCN0000S1ZR",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200033300033",
+    "source": "A/c 50200033300033",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000333",
+    "source": "IFSC DEMO0000333",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Office furniture set as per order",
+     "itemCode": null,
+     "hsn": "9403",
+     "unit": "Set",
+     "qty": 1,
+     "unitPrice": 7600000,
+     "amount": 7600000,
+     "gstRate": 18,
+     "source": "Office furniture set as per order HSN 9403 1 Set 76,000.00 76,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 7600000,
+    "source": "Taxable value 76,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "sgst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "igst": {
+    "value": 1368000,
+    "source": "IGST 18% 13,680.00",
+    "page": 1
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 8968000,
+    "source": "Total Rs. 89,680.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": true,
+   "pages": 1,
+   "readings": 2,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4455,
+    "outputTokens": 738,
+    "costMicroUsd": 815,
+    "ms": 2692
+   },
+   {
+    "model": "claude-sonnet-5-6",
+    "purpose": "second_read",
+    "inputTokens": 5257,
+    "outputTokens": 710,
+    "costMicroUsd": 17614,
+    "ms": 4225
+   }
+  ],
+  "source": "live"
+ },
+ "16e24e3d80ebdbd85c7c358ff70eed2e4dba11faf22cdf396c11d6be68b4e294": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "SBP-774",
+    "source": "No. SBP-774",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-22",
+    "source": "Invoice date 22 Dec 2026",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Total Rs. 1,00,800.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Sri Balaji Packaging",
+    "source": "Sri Balaji Packaging",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "36AAZFB0000P1Z8",
+    "source": "GSTIN 36AAZFB0000P1Z8",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2005",
+    "source": "PO number PO-2005",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200099900099",
+    "source": "Account no. 50200099900099",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000999",
+    "source": "IFSC DEMO0000999",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Corrugated box 3-ply, 300 x 200 x 200 mm",
+     "itemCode": "BOX-3P",
+     "hsn": "4819",
+     "unit": "Nos",
+     "qty": 2000,
+     "unitPrice": 4800,
+     "amount": 9600000,
+     "gstRate": 5,
+     "source": "1 Corrugated box 3-ply, 300 x 200 x 200 mm 4819 2,000 Nos 48.00 96,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 9600000,
+    "source": "Taxable value 96,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": 240000,
+    "source": "CGST 2.5% 2,400.00",
+    "page": 1
+   },
+   "sgst": {
+    "value": 240000,
+    "source": "SGST 2.5% 2,400.00",
+    "page": 1
+   },
+   "igst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 10080000,
+    "source": "Total Rs. 1,00,800.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4985,
+    "outputTokens": 1860,
+    "costMicroUsd": 1429,
+    "ms": 6522
+   }
+  ],
+  "source": "live"
+ },
+ "80b96164b3de066724be01e00daac70789df5cd12ee7be7f716a2115968b6daa": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "SBP-801",
+    "source": "No. SBP-801",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-28",
+    "source": "Invoice date 28 Dec 2026",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Total Rs. 4,03,200.00",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Sri Balaji Packaging",
+    "source": "Sri Balaji Packaging",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "36AAZFB0000P1Z8",
+    "source": "GSTIN 36AAZFB0000P1Z8",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2015",
+    "source": "PO number PO-2015",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200022200022",
+    "source": "Account no. 50200022200022",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000222",
+    "source": "IFSC DEMO0000222",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Printed carton 5-ply, 450 x 300 x 300 mm",
+     "itemCode": "CTN-PR",
+     "hsn": "4819",
+     "unit": "Nos",
+     "qty": 4000,
+     "unitPrice": 9600,
+     "amount": 38400000,
+     "gstRate": 5,
+     "source": "1 Printed carton 5-ply, 450 x 300 x 300 mm 4819 4,000 Nos 96.00 3,84,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 38400000,
+    "source": "Taxable value 3,84,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": 960000,
+    "source": "CGST 2.5% 9,600.00",
+    "page": 1
+   },
+   "sgst": {
+    "value": 960000,
+    "source": "SGST 2.5% 9,600.00",
+    "page": 1
+   },
+   "igst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 40320000,
+    "source": "Total Rs. 4,03,200.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4994,
+    "outputTokens": 1871,
+    "costMicroUsd": 1435,
+    "ms": 6603
+   }
+  ],
+  "source": "live"
+ },
+ "cb01e73b370aa6d3ba6df231a5a8e820bcc253af0d4d2287a1ff88088b52b26d": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "SBP-802",
+    "source": "No. SBP-802",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-28",
+    "source": "Invoice date 28 Dec 2026",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Amount (Rs.)",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Sri Balaji Packaging",
+    "source": "Sri Balaji Packaging",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "36AAZFB0000P1Z8",
+    "source": "GSTIN 36AAZFB0000P1Z8",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2015",
+    "source": "PO number PO-2015",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200022200022",
+    "source": "Account no. 50200022200022",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000222",
+    "source": "IFSC DEMO0000222",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Printed carton 5-ply, 450 x 300 x 300 mm",
+     "itemCode": "CTN-PR",
+     "hsn": "4819",
+     "unit": "Nos",
+     "qty": 3500,
+     "unitPrice": 9600,
+     "amount": 33600000,
+     "gstRate": 5,
+     "source": "1 Printed carton 5-ply, 450 x 300 x 300 mm 4819 3,500 Nos 96.00 3,36,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 33600000,
+    "source": "Taxable value 3,36,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": 840000,
+    "source": "CGST 2.5% 8,400.00",
+    "page": 1
+   },
+   "sgst": {
+    "value": 840000,
+    "source": "SGST 2.5% 8,400.00",
+    "page": 1
+   },
+   "igst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 35280000,
+    "source": "Total Rs. 3,52,800.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4999,
+    "outputTokens": 1726,
+    "costMicroUsd": 1363,
+    "ms": 5979
+   }
+  ],
+  "source": "live"
+ },
+ "5bf645905e47c2bd4f65e1a40bc5eccf14782bc68bcdad30027d27d0f289444b": {
+  "reading": {
+   "docType": "tax_invoice",
+   "invoiceNumber": {
+    "value": "SBP-803",
+    "source": "No. SBP-803",
+    "page": 1
+   },
+   "invoiceDate": {
+    "value": "2026-12-28",
+    "source": "Invoice date 28 Dec 2026",
+    "page": 1
+   },
+   "currency": {
+    "value": "INR",
+    "source": "Amount (Rs.)",
+    "page": 1
+   },
+   "supplierName": {
+    "value": "Sri Balaji Packaging",
+    "source": "Sri Balaji Packaging",
+    "page": 1
+   },
+   "supplierGstin": {
+    "value": "36AAZFB0000P1Z8",
+    "source": "GSTIN 36AAZFB0000P1Z8",
+    "page": 1
+   },
+   "buyerName": {
+    "value": "Aurora Labs Private Limited",
+    "source": "Aurora Labs Private Limited",
+    "page": 1
+   },
+   "buyerGstin": {
+    "value": "36AAZCA0000L1ZN",
+    "source": "GSTIN 36AAZCA0000L1ZN",
+    "page": 1
+   },
+   "poNumber": {
+    "value": "PO-2015",
+    "source": "PO number PO-2015",
+    "page": 1
+   },
+   "challanNumbers": [],
+   "serviceMonth": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "bankAccount": {
+    "value": "50200099900099",
+    "source": "Account no. 50200099900099",
+    "page": 1
+   },
+   "ifsc": {
+    "value": "DEMO0000999",
+    "source": "IFSC DEMO0000999",
+    "page": 1
+   },
+   "pricesIncludeTax": false,
+   "lines": [
+    {
+     "lineNo": 1,
+     "description": "Printed carton 5-ply, 450 x 300 x 300 mm",
+     "itemCode": "CTN-PR",
+     "hsn": "4819",
+     "unit": "Nos",
+     "qty": 2500,
+     "unitPrice": 9600,
+     "amount": 24000000,
+     "gstRate": 5,
+     "source": "1 Printed carton 5-ply, 450 x 300 x 300 mm 4819 2,500 Nos 96.00 2,40,000.00",
+     "page": 1
+    }
+   ],
+   "taxable": {
+    "value": 24000000,
+    "source": "Taxable value 2,40,000.00",
+    "page": 1
+   },
+   "cgst": {
+    "value": 600000,
+    "source": "CGST 2.5% 6,000.00",
+    "page": 1
+   },
+   "sgst": {
+    "value": 600000,
+    "source": "SGST 2.5% 6,000.00",
+    "page": 1
+   },
+   "igst": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "roundOff": {
+    "value": null,
+    "source": null,
+    "page": null
+   },
+   "total": {
+    "value": 25200000,
+    "source": "Total Rs. 2,52,000.00",
+    "page": 1
+   }
+  },
+  "quality": {
+   "isScan": false,
+   "pages": 1,
+   "readings": 1,
+   "quotesNotFound": [],
+   "disagreements": [],
+   "otherAccountNumbers": [],
+   "instructionText": []
+  },
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "purpose": "read",
+    "inputTokens": 4992,
+    "outputTokens": 1903,
+    "costMicroUsd": 1451,
+    "ms": 6731
+   }
+  ],
+  "source": "live"
+ }
+}

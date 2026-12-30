@@ -19,7 +19,7 @@ const AMOUNTS: EditableField[] = ["taxable", "total", "cgst", "sgst", "igst"];
 
 /**
  * A field can be corrected when the reading was in doubt: blank, not found in the PDF, read two ways,
- * a date in the future, or amounts that don't add up. Anything read clearly stays.
+ * a date in the future, our own GSTIN on a scan, or amounts that don't add up. Anything read clearly stays.
  * Otherwise one person could rename a duplicate, swap a bank account or change the tax.
  */
 function canCorrect(field: EditableField, reading: Reading, quality: ReadingQuality, today: string): boolean {
@@ -28,6 +28,7 @@ function canCorrect(field: EditableField, reading: Reading, quality: ReadingQual
     || quality.quotesNotFound.includes(field)
     || quality.disagreements.some((d) => d.field === field)
     || (field === "invoiceDate" && String(value) > today)
+    || (field === "buyerGstin" && quality.isScan)
     || (AMOUNTS.includes(field) && !sumsAddUp(reading));
 }
 

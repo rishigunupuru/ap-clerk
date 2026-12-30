@@ -9,7 +9,7 @@ import { number } from "./words";
 const FIELD_NAMES: Record<EditableField, string> = {
   invoiceNumber: "invoice number", invoiceDate: "invoice date", supplierGstin: "supplier's GSTIN", poNumber: "PO number",
   bankAccount: "bank account", taxable: "amount before tax", total: "total", cgst: "CGST", sgst: "SGST", igst: "IGST",
-  buyerName: "buyer's name", currency: "currency",
+  buyerName: "buyer's name", buyerGstin: "buyer's GSTIN", currency: "currency",
 };
 const isEditable = (field: string): field is EditableField => field in FIELD_NAMES;
 

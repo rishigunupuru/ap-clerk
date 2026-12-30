@@ -10,12 +10,17 @@ const PRICES: Record<string, { input: number; output: number }> = {
 const HAIKU_LONG_PROMPT = 100_000;
 
 export function readerModel(): string {
-  return withPrice(process.env.READER_MODEL || "claude-sonnet-5-6");
+  return withPrice(process.env.READER_MODEL || "claude-haiku-5-5");
 }
 
-/** The model for the second reading of a scan. A different model makes the two readings more independent. */
+/** A different model reads a scan the second time, because two copies of one model can make the same mistake. */
 export function secondReaderModel(): string {
-  return withPrice(process.env.SECOND_READER_MODEL || readerModel());
+  return withPrice(process.env.SECOND_READER_MODEL || "claude-sonnet-5-6");
+}
+
+/** Sorting policy sentences takes more judgement than copying printed text. */
+export function policyModel(): string {
+  return withPrice(process.env.POLICY_MODEL || "claude-sonnet-5-6");
 }
 
 /** Stops before the call, because a model without a price would spend money we can't count. */

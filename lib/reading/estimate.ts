@@ -3,7 +3,7 @@
  * can never be passed. The real cost, which is far lower, replaces it afterwards.
  */
 import { MAX_OUTPUT_TOKENS, MAX_TRIES } from "./claude";
-import { costMicroUsd, readerModel, secondReaderModel } from "./cost";
+import { costMicroUsd, policyModel, readerModel, secondReaderModel } from "./cost";
 import type { FileInfo } from "./inspect";
 
 /** Our instructions and the list of fields, rounded up. */
@@ -18,7 +18,7 @@ export function maxCostMicroUsd({ pages, text, isScan }: FileInfo): number {
 }
 
 export function maxPolicyCostMicroUsd(policyText: string): number {
-  return mostFor(readerModel(), INSTRUCTION_TOKENS + policyText.length);
+  return mostFor(policyModel(), INSTRUCTION_TOKENS + policyText.length);
 }
 
 function mostFor(model: string, inputTokens: number): number {

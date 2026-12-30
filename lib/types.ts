@@ -348,7 +348,7 @@ export interface Decision {
 
 export type EditableField =
   | "invoiceNumber" | "invoiceDate" | "supplierGstin" | "poNumber" | "bankAccount" | "taxable" | "total"
-  | "cgst" | "sgst" | "igst" | "buyerName" | "currency";
+  | "cgst" | "sgst" | "igst" | "buyerName" | "buyerGstin" | "currency";
 
 export type Action =
   | { type: "confirm_po"; poNumber: string }

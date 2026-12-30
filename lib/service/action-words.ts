@@ -6,7 +6,7 @@ import type { Action, EditableField } from "../types";
 const FIELDS: Record<EditableField, string> = {
   invoiceNumber: "invoice number", invoiceDate: "invoice date", supplierGstin: "supplier's GSTIN", poNumber: "PO number",
   bankAccount: "bank account", taxable: "amount before tax", total: "total", cgst: "CGST", sgst: "SGST", igst: "IGST",
-  buyerName: "buyer's name", currency: "currency",
+  buyerName: "buyer's name", buyerGstin: "buyer's GSTIN", currency: "currency",
 };
 
 /** Follows a name: "Asha" + "confirmed the order is PO-2011". */

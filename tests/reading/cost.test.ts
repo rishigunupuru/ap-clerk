@@ -1,8 +1,10 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MAX_OUTPUT_TOKENS } from "../../lib/reading/claude";
 import { maxCostMicroUsd, maxPolicyCostMicroUsd } from "../../lib/reading";
 import { costMicroUsd, readerModel } from "../../lib/reading/cost";
 
+// The costs below are worked out with this model's prices.
+beforeEach(() => vi.stubEnv("READER_MODEL", "claude-sonnet-5-6"));
 afterEach(() => vi.unstubAllEnvs());
 
 test("prices, in millionths of a dollar", () => {

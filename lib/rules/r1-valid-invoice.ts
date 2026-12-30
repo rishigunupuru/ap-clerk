@@ -1,7 +1,7 @@
-/** R1: is this a tax invoice, in rupees, addressed to us, with the basic fields filled in? */
+/** R1: is this a tax invoice, in rupees, addressed to us with our own GSTIN, with the basic fields filled in? */
 import { formatRupees } from "../money";
 import { cleanNumber } from "../text";
-import type { Choice, DocType } from "../types";
+import type { Choice, DocType, Paise, Reading } from "../types";
 import { isDate, type Invoice } from "./invoice";
 import { choice, fail, pass, rejectChoice, type RuleResult } from "./results";
 import { dateText, list, sameCompany } from "./words";
@@ -76,6 +76,17 @@ export function checkValidInvoice(invoice: Invoice): RuleResult {
     }, { expected: `${dateText(facts.today)} or earlier`, found: dateText(date), atRisk: reading.total.value ?? undefined });
   }
 
+  const ourGstin = reading.buyerGstin.value;
+  if (ourGstin && cleanNumber(ourGstin) !== facts.company.gstin) {
+    // A scan can be misread. In a digital PDF the number is certain, so the only way out is a corrected invoice.
+    const misread = choice(`It says ${facts.company.gstin}`, { type: "correct_field", field: "buyerGstin", value: facts.company.gstin });
+    return fail("R1", `The invoice shows our GSTIN as ${ourGstin}, but ours is ${facts.company.gstin}.`, {
+      role: "ap_reviewer",
+      text: `Our GSTIN is shown as ${ourGstin}. We can't claim the GST back unless it is ${facts.company.gstin}. ${invoice.quality.isScan ? "What does the page say?" : "Reject it?"}`,
+      choices: invoice.quality.isScan ? [misread, reject] : [reject],
+    }, { expected: facts.company.gstin, found: ourGstin, atRisk: gstOf(reading) });
+  }
+
   const total = reading.total.value!;
   if (total <= 0) {
     return fail("R1", `The total is ${formatRupees(total)}, so there is nothing to approve.`, {
@@ -84,4 +95,9 @@ export function checkValidInvoice(invoice: Invoice): RuleResult {
     }, { expected: "A total above zero", found: formatRupees(total) });
   }
   return pass("R1", `Tax invoice ${reading.invoiceNumber.value}, dated ${dateText(date)}, for ${formatRupees(total)}.`);
+}
+
+/** The GST we could not claim back. */
+function gstOf({ cgst, sgst, igst }: Reading): Paise {
+  return (cgst.value ?? 0) + (sgst.value ?? 0) + (igst.value ?? 0);
 }

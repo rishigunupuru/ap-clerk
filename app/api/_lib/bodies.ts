@@ -13,7 +13,7 @@ export const actionShape: z.ZodType<Action> = z.discriminatedUnion("type", [
   z.object({ type: z.literal("match_line"), invoiceLineNo: lineNo, poLineNo: lineNo }),
   z.object({
     type: z.literal("correct_field"),
-    field: z.enum(["invoiceNumber", "invoiceDate", "supplierGstin", "poNumber", "bankAccount", "taxable", "total", "cgst", "sgst", "igst", "buyerName", "currency"]),
+    field: z.enum(["invoiceNumber", "invoiceDate", "supplierGstin", "poNumber", "bankAccount", "taxable", "total", "cgst", "sgst", "igst", "buyerName", "buyerGstin", "currency"]),
     value: short, reason,
   }),
   z.object({ type: z.literal("accept_price"), reason }),

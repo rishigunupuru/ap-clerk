@@ -119,7 +119,7 @@ export function parseAccountNumber(text: string): string | null {
   return /\d{9,18}/.exec(joined)?.[0] ?? parseText(text);
 }
 
-/** GSTIN and IFSC codes, which are sometimes printed with spaces. */
+/** GSTIN and IFSC codes, which are sometimes printed with spaces. Words such as "Unregistered" are not a code. */
 export function parseCode(text: string): string | null {
-  return parseText(text) && cleanNumber(text);
+  return parseText(text) && /\d/.test(text) ? cleanNumber(text) : null;
 }

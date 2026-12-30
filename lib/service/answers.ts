@@ -50,7 +50,7 @@ function readTyped(field: EditableField, typed: string): string {
   };
   switch (field) {
     case "invoiceDate": return read(parseDate, "28/12/2026");
-    case "supplierGstin": return read(parseCode, "36AAZCD0000F1ZX");
+    case "supplierGstin": case "buyerGstin": return read(parseCode, "36AAZCD0000F1ZX");
     case "bankAccount": return read(parseAccountNumber, "50200011100011");
     case "taxable": case "total": case "cgst": case "sgst": case "igst":
       return read((text) => (parseAmount(text) === null ? null : text.trim()), "1,20,360.00");

@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ReadError, readInvoice } from "../../lib/reading";
 import { SECOND_READING } from "../../lib/reading/prompt";
 import { INVOICE_WORDS, PNG, answer, fakeClaude, p, scanPdf, textPdf } from "./helpers";
@@ -8,6 +8,8 @@ const digital = async () => ({ bytes: await textPdf(), mime: "application/pdf" a
 const scan = async () => ({ bytes: await scanPdf(), mime: "application/pdf" as const });
 const failure = (promise: Promise<unknown>): Promise<ReadError> => promise.then(() => { throw new Error("should have failed"); }, (error) => error);
 
+// The costs below are worked out with this model's prices.
+beforeEach(() => vi.stubEnv("READER_MODEL", "claude-sonnet-5-6"));
 afterEach(() => vi.unstubAllEnvs());
 
 test("a digital PDF is read once", async () => {

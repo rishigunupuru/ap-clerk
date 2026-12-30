@@ -4,7 +4,7 @@
  */
 import { describe, expect, test } from "vitest";
 import type { Decision, PolicySettings, Reading, RuleId } from "@/lib/types";
-import { DEFAULT_SETTINGS } from "@/lib/demo/data";
+import { COMPANY, DEFAULT_SETTINGS } from "@/lib/demo/data";
 import { field, GOOD_QUALITY, invoiceFor, OTHER_ACCOUNT, rupees, SCAN_QUALITY, Workspace } from "./helpers";
 
 function expectStop(decision: Decision, outcome: Decision["outcome"], failed: RuleId[]) {
@@ -296,6 +296,28 @@ describe("N: added after the finance review", () => {
     const approved = ws.act(decision.invoice, "asha", { type: "credit_note", number: "CN-12", lineNo: 1, qty: 5 });
     expectApproved(approved);
     expect(approved.ledger).toMatchObject({ taxable: rupees(95 * 4200), total: rupees(95 * 4200 * 1.18), billed: [{ lineNo: 1, qty: 95 }] });
+  });
+
+  test("our name with another tax number is stopped, because we couldn't claim the GST", () => {
+    const ws = new Workspace();
+    const decision = ws.receive(nuts(ws, "DF/2671", { buyerGstin: field("36AAZCB0000R1ZA") }));
+    expectStop(decision, "needs_review", ["R1"]);
+    expect(decision.sentence).toContain("36AAZCB0000R1ZA");
+    expect(decision.question?.choices.map((c) => c.action.type)).toEqual(["reject"]);
+    const claimed = ws.act(ws.invoices[0], "asha", { type: "correct_field", field: "buyerGstin", value: COMPANY.gstin });
+    expect(claimed.outcome).toBe("needs_review");
+  });
+
+  test("on a scan our tax number may have been misread, so a person can read it again", () => {
+    const ws = new Workspace();
+    const decision = ws.receive(nuts(ws, "DF/2673", { buyerGstin: field("36AAZCA0000L12N") }), { quality: SCAN_QUALITY });
+    expectStop(decision, "needs_review", ["R1"]);
+    expect(ws.act(ws.invoices[0], "asha", { type: "correct_field", field: "buyerGstin", value: COMPANY.gstin }).outcome).toBe("approved");
+  });
+
+  test("an invoice that doesn't print our tax number is still fine", () => {
+    const ws = new Workspace();
+    expect(ws.receive(nuts(ws, "DF/2672", { buyerGstin: field<string>(null) })).outcome).toBe("approved");
   });
 
   test("N6 an invoice in US dollars", () => {
