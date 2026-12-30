@@ -95,4 +95,4 @@ The database tests use `TEST_DATABASE_URL`, or `postgres://clerk:clerk@localhost
 | `REVIEWER_CODE`, `OWNER_CODE`, `TESTING_CODE` | Optional. Private links with their own AI budget, at `/enter/<code>` |
 | `READER_MODEL`, `SECOND_READER_MODEL`, `POLICY_MODEL` | Optional. Other Claude models |
 
-**Built with** Next.js, TypeScript, Postgres and the Claude API. The product decisions are mine. I worked on the design with Claude, and Claude wrote the code.
+**Built with** Next.js, TypeScript, Postgres, the Claude API and Claude Code.
