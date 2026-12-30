@@ -103,6 +103,7 @@ test("search finds invoices by supplier, number and order, and survives a reload
   await visitor.see("No invoices match");
   await visitor.follow("Clear search");
   await visitor.see("DF/2612");
+  await visitor.see(/^Run \d+ \w+, \d+:\d\d [ap]m$/);
 
   await main.getByRole("tab", { name: /^Needs a person/ }).click();
   await showsRows(7);
@@ -132,6 +133,15 @@ test("time saved: the sum follows what you type, and says what is wrong", async 
   await visitor.see("Up to 550 hours saved a month");
   await visitor.main.getByLabel("Invoices a month").fill("many");
   await visitor.see(/^Type a number up to/);
+  visitor.nothingElseWentWrong();
+});
+
+test("how it works: the design decisions come second, on the page and in the list beside it", async () => {
+  const visitor = await newVisitor(browser);
+  await visitor.open("/how-it-works");
+  const titles = await visitor.main.getByRole("heading", { level: 2 }).allInnerTexts();
+  assert.deepEqual(titles.slice(0, 3), ["Who does what", "Three design decisions", "The seven steps"]);
+  assert.deepEqual(await visitor.main.getByRole("navigation", { name: "On this page" }).getByRole("link").allInnerTexts(), titles);
   visitor.nothingElseWentWrong();
 });
 

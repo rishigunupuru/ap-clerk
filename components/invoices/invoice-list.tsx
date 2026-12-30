@@ -6,7 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { TabPanel } from "@/components/ui/tabs";
-import { count } from "@/lib/client/format";
+import { count, midSentence } from "@/lib/client/format";
 import { useLoad } from "@/lib/client/use-load";
 import type { InvoiceListView, InvoiceTab } from "@/lib/views";
 import { InvoiceTable } from "./invoice-table";
@@ -32,6 +32,8 @@ function Results({ search, tab, sort }: { search: string; tab: InvoiceTab; sort:
   const { shows, emptyTitle, emptyText } = TABS[tab];
   const runs = data && sortRuns(data.invoices.filter(shows), sort);
   const changeSort = (next: Sort) => setInAddress("sort", next);
+  // On the other tabs nobody or everybody is waited for, so the usual order needs no words.
+  const order = tab === "all" || sort !== "needs_person" ? SORTS[sort] : null;
 
   return (
     <Card aria-label="Invoices" className="overflow-hidden">
@@ -39,7 +41,7 @@ function Results({ search, tab, sort }: { search: string; tab: InvoiceTab; sort:
         <InvoiceTabs tabs={["all", "needs_person", "approved", "blocked", "rejected", "history"]} counts={demo.data?.counts ?? null}
           value={tab} onChange={(next) => setInAddress("tab", next)} panelId="invoice-list" />
         {/* A wide screen sorts with the headings, so it only needs to be told the order. */}
-        {(tab === "all" || sort !== "needs_person") && <p className="text-xs text-ink-faint max-xl:hidden">{SORTS[sort]}</p>}
+        {order && <p className="text-xs text-ink-faint max-xl:hidden">{order}</p>}
         <span className="relative max-sm:w-full xl:hidden">
           <select aria-label="Sort the invoices" value={sort} onChange={(event) => changeSort(event.target.value as Sort)}
             className="h-8 w-full appearance-none rounded-md border border-rule-strong bg-sheet pr-8 pl-2.5 max-lg:h-10 max-lg:text-lg">
@@ -54,7 +56,7 @@ function Results({ search, tab, sort }: { search: string; tab: InvoiceTab; sort:
           <ButtonLink tone="quiet" href="/invoices" className="min-h-6">Clear search</ButtonLink>
         </div>
       )}
-      <p role="status" className="sr-only">{runs ? `${count(runs.length, "invoice")} shown, ${SORTS[sort].toLowerCase()}` : "Loading the invoices"}</p>
+      <p role="status" className="sr-only">{runs ? `${count(runs.length, "invoice")} shown${order ? `, ${midSentence(order)}` : ""}` : "Loading the invoices"}</p>
       <TabPanel id="invoice-list" tab={tab}>
         {problem && !data ? <ErrorState title="The invoices couldn't be loaded" message={problem.message} onRetry={reload} />
           : runs?.length !== 0 ? <InvoiceTable runs={runs} sorting={{ sort, onSort: changeSort }} />

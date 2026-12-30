@@ -44,7 +44,7 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 | Part | How to use it |
 |---|---|
 | Sidebar, top bar, menu on phones | Already in `app/layout.tsx`. The links are in `shell/nav-links.ts` |
-| `PageHeader` | `<PageHeader title="Invoices" actions={<Button>…</Button>}>One sentence.</PageHeader>`. For one invoice, add `status`, `facts` and `back` |
+| `PageHeader` | `<PageHeader title="Invoices" actions={<Button>…</Button>}>One sentence.</PageHeader>`. For one invoice, add `status`, `facts` and `back`. Small screens hide the back button, because the link at the top does the same. `always` keeps it when it leads somewhere else |
 | `usePageName` | `usePageName(run?.reading?.invoiceNumber.value ?? null)` names the page in the breadcrumb |
 | `useShell` | `useShell().refreshWaiting()` after an action, so the count in the sidebar follows |
 
@@ -76,7 +76,7 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 | `BarList` | Compares amounts: `<BarList items={[{ key, label, value, text: formatRupees(value), note: "NOS-355, SBP-801" }]} />`. The note shows on hover and is read by screen readers |
 | `StackedBar` | How a whole splits by status: `<StackedBar parts={[{ key, label, tone: "held", count: 4, text }]} />` |
 | `ColumnChart` | One column per item: `<ColumnChart columns={…} caption="Seconds, one column per invoice" format={(s) => s.toFixed(1)} />` |
-| `BarRow` | A wide bar with named parts, for before and after: `<BarRow tall name="Now" total={total} parts={…} />`. `empty="None yet"` is for a bar with nothing in it |
+| `BarRow` | A wide bar with named parts, for before and after: `<BarRow tall name="Now" total={total} parts={…} />`. `empty="None yet"` is for a bar with nothing in it. Words that don't fit in a part are left out, so give the numbers in a table or a sentence below |
 | `Icon` | `<Icon name="package" />`. All names are in `components/icons.tsx` |
 
 ## Questions and answers

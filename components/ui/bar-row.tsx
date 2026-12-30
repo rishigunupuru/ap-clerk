@@ -5,7 +5,7 @@ import { TONES, type Tone } from "./tones";
 export interface BarPart {
   key: string;
   label: string;
-  /** Written at the right end of the part. On phones it goes under the label of a tall bar. A low bar leaves it out when it is too narrow. */
+  /** Written at the right end of the part. On phones it goes under the label of a tall bar. */
   text?: string;
   value: number;
   /** Leave out for a plain grey part. */
@@ -42,9 +42,10 @@ export function BarRow({ name, note, parts, total, tall = false, empty }: BarRow
         )}
         {filled.map(({ key, label, text, value, tone }) => (
           <span key={key} title={text ? `${label}, ${text}` : label} style={{ "--share": `${(value / total) * 100}%` } as CSSProperties}
-            className={`@container flex w-(--share) min-w-0 gap-x-2 overflow-hidden rounded px-2 whitespace-nowrap transition-[width] duration-500 max-sm:px-1.5 ${tall ? "justify-between starting:w-0 max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:items-center" : "items-center text-xs"} ${tone ? TONES[tone].fill : "bg-rejected-fill text-ink"}`}>
-            {key !== beside?.key && <span className="truncate font-medium">{label}</span>}
-            {key !== beside?.key && text && <span className={`truncate tabular-nums ${tall ? "" : "@max-[8.5rem]:hidden"}`}>{text}</span>}
+            className={`flex w-(--share) min-w-0 gap-x-2 overflow-hidden rounded px-2 whitespace-nowrap transition-[width] duration-500 max-sm:px-1.5 ${tall ? "justify-between starting:w-0 max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:items-center" : "items-center text-xs"} ${tone ? TONES[tone].fill : "bg-rejected-fill text-ink"}`}>
+            {key !== beside?.key && <IfItFits className="font-medium">{label}</IfItFits>}
+            {/* The amount gives way first, so the label stays as long as possible. */}
+            {key !== beside?.key && text && <IfItFits className="tabular-nums shrink-9999">{text}</IfItFits>}
           </span>
         ))}
         {beside && (
@@ -55,5 +56,15 @@ export function BarRow({ name, note, parts, total, tall = false, empty }: BarRow
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Words in a part that may be narrow: shown whole or not at all, never cut off. The box is one line high.
+ * An empty item holds the first line, so words that don't fit wrap to a second line, which is hidden.
+ */
+function IfItFits({ className, children }: { className: string; children: string }) {
+  return (
+    <span className={`flex h-[1lh] min-w-0 flex-wrap overflow-hidden before:h-[1lh] ${className}`}><span>{children}</span></span>
   );
 }

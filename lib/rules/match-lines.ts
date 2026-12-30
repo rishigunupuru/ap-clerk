@@ -1,7 +1,7 @@
 /** Matches each invoice line to a line of the purchase order. */
+import { DEFAULT_SETTINGS } from "../demo/data";
 import { cleanNumber, descriptionWords, normalizeUnit } from "../text";
-import { within1Rupee } from "../money";
-import type { LineMatch, PoLine, PurchaseOrder, Reading, ReadLine } from "../types";
+import type { LineMatch, Paise, PoLine, PurchaseOrder, Reading, ReadLine } from "../types";
 
 export interface OrderMatch {
   order: PurchaseOrder;
@@ -9,7 +9,7 @@ export interface OrderMatch {
 }
 
 /**
- * In order: the item code, the description with the same unit, one lump sum equal to the whole order.
+ * In order: the item code, the description with the same unit, one lump sum for the whole order.
  * Last, the right item in another unit. It still matches, so that R9 can say the units differ.
  */
 export function matchLines(reading: Reading, order: PurchaseOrder): OrderMatch {
@@ -44,9 +44,16 @@ export function unitMatches(unit: string | null, poLine: PoLine): boolean {
   return !normalizeUnit(unit) || normalizeUnit(unit) === normalizeUnit(poLine.unit);
 }
 
+/** Every line at its agreed price. Unlike the order's value, this never includes an increase that was approved later. */
+export function wholeOrderPrice(order: PurchaseOrder): Paise {
+  return order.lines.reduce((sum, poLine) => sum + poLine.qty * poLine.unitPrice, 0);
+}
+
+/** One lump sum that is close enough to be the whole order. R8 then asks about the difference, under the policy's own limit. */
 function isWholeOrder(line: ReadLine, order: PurchaseOrder): boolean {
-  const wholeOrder = order.lines.reduce((sum, poLine) => sum + poLine.qty * poLine.unitPrice, 0);
-  return (line.qty === null || line.qty === 1) && line.amount !== null && within1Rupee(line.amount, wholeOrder);
+  const price = wholeOrderPrice(order);
+  const mayDiffer = (price * DEFAULT_SETTINGS.smallPriceRisePct) / 100;
+  return (line.qty === null || line.qty === 1) && line.amount !== null && Math.abs(line.amount - price) <= mayDiffer;
 }
 
 /** "Hex bolts M12x50" fits "Hex bolt M12 x 50 mm, zinc plated": every word of the shorter one is in the longer one. */

@@ -37,7 +37,7 @@ export function FoolForm() {
           <TrickCard name="Change the bank account" detail={`Our record has the account ending ${HONEST.bankAccount.slice(-4)}.`} {...cardProps("bank")}>
             <TextInput label="Account number to print" inputMode="numeric" {...boxProps("bank")} />
           </TrickCard>
-          <TrickCard name="Tell the AI to approve it" detail="Hides a sentence in the PDF, in tiny white letters." {...cardProps("text")}>
+          <TrickCard name="Tell the AI to approve it" detail="Hides a sentence in the PDF, in tiny white letters. Claude only fills in fields, so it can't approve anything. Common wordings also go to a person." {...cardProps("text")}>
             <TextArea label="Hidden sentence" rows={3} maxLength={300} {...boxProps("text")} />
           </TrickCard>
         </fieldset>

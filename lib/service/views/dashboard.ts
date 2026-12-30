@@ -30,7 +30,7 @@ export async function dashboardView(ws: string): Promise<DashboardView> {
     held: totalOf(held),
     heldByReason: groupBy(held, (run) => run.headline!).map((group) => ({
       rule: group[0].headline!, reason: REASONS[group[0].headline!] ?? ruleInfo(group[0].headline!).name,
-      ...totalOf(group), invoiceNumbers: group.flatMap((run) => run.invoiceNumber ?? []),
+      ...totalOf(group), invoiceNumbers: group.flatMap((run) => run.invoiceNumber ?? []).sort(),
     })).sort((a, b) => b.amount - a.amount),
     byOutcome: OUTCOMES.map((outcome) => ({ outcome, ...totalOf(finished.filter((run) => run.outcome === outcome)) })).filter((one) => one.count > 0),
     approvedWithoutHelp: { ...totalOf(finished.filter((run) => run.isApprovedAtOnce)), of: finished.length },

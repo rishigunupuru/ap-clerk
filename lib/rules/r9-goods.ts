@@ -7,7 +7,7 @@ import { acceptedOn, countGoods, moreThan, type GoodsLine } from "./deliveries";
 import type { Invoice } from "./invoice";
 import { unitMatches } from "./match-lines";
 import { choice, fail, notRun, pass, rejectChoice, type RuleResult } from "./results";
-import { countOf, list, number, plural } from "./words";
+import { countOf, list, number, plural, thing } from "./words";
 
 const REJECT = rejectChoice("Reject, ask for a corrected invoice", "wrong_invoice");
 
@@ -43,7 +43,7 @@ function findUncountable(order: PurchaseOrder, bill: Bill): string | null {
 
 function notEnough(short: GoodsLine[], challans: string[], bill: Bill): RuleResult {
   const [line] = short;
-  const { poLine, billed, accepted, rejected, free, usedUpBy } = line;
+  const { poLine, billed, accepted, rejected, free, usedUpBy, linkable } = line;
   const more = short.length > 1 ? ` ${short.length - 1} more ${plural("item", short.length - 1)} on this invoice ${short.length === 2 ? "is" : "are"} short too.` : "";
   const verb = rejected > 0 ? "accepted" : "received";
   const received = accepted === 0 ? `none ${verb}${rejected > 0 ? "" : " yet"}` : `${number(accepted)} ${verb}`;
@@ -51,11 +51,12 @@ function notEnough(short: GoodsLine[], challans: string[], bill: Bill): RuleResu
   const sentence = usedUpBy.length > 0
     ? `All ${countOf(accepted, poLine)} received were already billed on ${list(usedUpBy)}.${more}`
     : `${accepted === 0 ? countOf(billed, poLine) : number(billed)} billed, ${received}${challan}.${whyShort(line)}${more}`;
-  const ask = usedUpBy.length > 0 ? "Has another delivery arrived?" : accepted === 0 ? "Have they arrived?" : "Has the rest arrived?";
+  const ask = usedUpBy.length > 0 ? "Has another delivery arrived?" : accepted === 0 ? "Have they arrived?"
+    : linkable.length === 1 ? `Did the rest come with ${linkable[0].grn}?` : linkable.length > 1 ? "Did the rest come with another delivery?" : "Has the rest arrived?";
 
-  // The supplier can settle a shortage with a credit note, as long as something is left to pay for.
+  // The supplier can settle a shortage with a credit note, as long as something is left to pay for. Not while the rest may be on another delivery.
   const billedInAll = bill.lines.reduce((sum, item) => sum + (item.qty ?? 0), 0);
-  const credit = accepted < billed && billed - free < billedInAll ? billed - free : 0;
+  const credit = linkable.length === 0 && accepted < billed && billed - free < billedInAll ? billed - free : 0;
   const choices: Choice[] = [
     // The delivery form opens instead, so this empty receipt number is never sent.
     { ...choice("Record a delivery", { type: "assign_delivery", grn: "" }), opens: "delivery" },
@@ -69,10 +70,11 @@ function notEnough(short: GoodsLine[], challans: string[], bill: Bill): RuleResu
   });
 }
 
-function whyShort({ poLine, billed, accepted, rejected, free, otherUnit }: GoodsLine): string {
+function whyShort({ poLine, billed, accepted, rejected, free, otherUnit, linkable }: GoodsLine): string {
   const missing = billed - free;
   if (free < accepted) return ` ${number(accepted - free)} of those ${accepted - free === 1 ? "is" : "are"} for other invoices, so ${countOf(missing, poLine)} ${missing === 1 ? "isn't" : "aren't"} covered.`;
   if (rejected > 0) return ` ${countOf(rejected, poLine)} ${rejected === 1 ? "was" : "were"} rejected by our receiver.`;
+  if (accepted > 0 && linkable.length > 0) return ` ${number(missing)} more ${plural(thing(poLine), missing)} ${missing === 1 ? "is" : "are"} needed.`;
   if (accepted > 0) return ` ${countOf(missing, poLine)} ${missing === 1 ? "hasn't" : "haven't"} arrived.`;
   return otherUnit ? ` The delivery was counted in ${plural(otherUnit, 2)}, not ${plural(poLine.unit, 2)}.` : "";
 }

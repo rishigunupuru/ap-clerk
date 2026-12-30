@@ -13,8 +13,8 @@ interface PageHeaderProps {
   facts?: { label: string; value: ReactNode }[];
   /** Buttons on the right. On phones they go below and share the width. */
   actions?: ReactNode;
-  /** Adds a back button for a page about one thing. */
-  back?: { href: string; label: string };
+  /** Adds a back button for a page about one thing. Small screens have the link at the top instead, unless it leads somewhere else: `always`. */
+  back?: { href: string; label: string; always?: boolean };
 }
 
 export function PageHeader({ title, status, children, facts, actions, back }: PageHeaderProps) {
@@ -22,7 +22,7 @@ export function PageHeader({ title, status, children, facts, actions, back }: Pa
     <div className="mb-4 flex items-start gap-x-6 gap-y-4 max-lg:flex-col lg:mb-5">
       <div className="flex min-w-0 gap-3">
         {back && (
-          <Link href={back.href} aria-label={back.label} className="mt-2 grid size-8 shrink-0 place-items-center rounded-md border border-rule-strong bg-sheet hover:border-ink-ghost hover:bg-sunken max-lg:hidden">
+          <Link href={back.href} aria-label={back.label} className={`mt-2 grid size-8 shrink-0 place-items-center rounded-md border border-rule-strong bg-sheet hover:border-ink-ghost hover:bg-sunken max-lg:mt-0 max-lg:size-10 ${back.always ? "" : "max-lg:hidden"}`}>
             <Icon name="chevron-left" className="text-ink-soft" />
           </Link>
         )}

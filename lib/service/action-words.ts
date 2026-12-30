@@ -30,6 +30,11 @@ export function whatTheyDid(action: Action): string {
   }
 }
 
+/** Seen from another invoice, both people must be named: "Asha and Farhan agreed that the supplier changed banks". */
+export function whatBothDid(first: string, second: string, action: Action): string {
+  return `${first} and ${second} ${action.type === "bank_genuine" ? "agreed that the supplier changed banks" : whatTheyDid(action)}`;
+}
+
 /** What the first of two people chose, shown to the second one. */
 export function buttonWords(action: Action): string {
   switch (action.type) {

@@ -10,13 +10,13 @@
 
 | # | Stage | What happens | Uses AI? |
 |---|---|---|---|
-| 1 | Receive | Check file type, size and pages. Fingerprint the file. Extract the PDF's own text | No |
+| 1 | Receive the file | Check file type, size and pages. Fingerprint the file. Extract the PDF's own text | No |
 | 2 | Read the invoice | Claude returns each field with the exact words it came from. It never sees our records | **Yes** |
-| 3 | Check the reading | Sums, quotes found in the PDF text, two independent readings for scans (R1, R2). A different Claude model does the second reading | Second reading, for scans only |
+| 3 | Check the reading | Sums, quotes found in the PDF text, two independent readings that agree on the critical fields for scans (R1, R2). A different Claude model does the second reading | Second reading, for scans only |
 | 4 | Supplier, tax and duplicates | R3, R4, R5, R6, R6s | No |
-| 5 | Match order and delivery | R7, R7s, R8, R8s, R9, R9q, R10 | No |
-| 6 | Payment safety | R11, R12, R13 | No |
-| 7 | Decide and route | One outcome, one question, one owner | No |
+| 5 | Order and delivery | R7, R7s, R8, R8s, R9, R9q, R10 | No |
+| 6 | Bank account and limits | R11, R12, R13 | No |
+| 7 | Decide | One outcome. If something is wrong, one question for the right person. Some answers need a second person | No |
 
 A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to 7 on the saved reading. It makes no AI call and costs nothing.
 
@@ -31,7 +31,7 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 | ID | Name | Passes when | If not | Owner |
 |---|---|---|---|---|
 | R1 | Valid invoice for us | It is a tax invoice, in rupees, addressed to Aurora Labs, with number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future | Needs review | AP reviewer |
-| R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree; no text in the file gives orders to the reader | Needs review | AP reviewer |
+| R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree on the critical fields; a digital PDF contains no common wording of an order to the reader | Needs review | AP reviewer |
 | R3 | Approved supplier | The supplier matches our list (tax number first, then name or alias) and is approved | Held | Procurement |
 | R4 | Tax number | The GSTIN passes its check digit and equals our record | Held | Tax |
 | R5 | GST type and rate | Same state: CGST = SGST. Other state: IGST only. Tax = rate x value. The rate equals the rate on the purchase order | Held | Tax |
@@ -44,7 +44,7 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 | R9 | Goods or work received | Goods: billed quantity <= accepted quantity not yet used. Services: the month's work is confirmed and not yet billed | Held | Receiver (goods), buyer (services) |
 | R9q | Which invoice is it for? | It is clear which invoice a delivery belongs to | Needs review | Receiver |
 | R10 | Money left on the order | Billed so far + this invoice <= the order's pre-tax value | Held | Procurement, then finance lead |
-| R11 | Bank account | The account and IFSC match our record. No other account number is printed and unread. If none is printed: pass with a note | Held | AP reviewer, then finance lead |
+| R11 | Bank account | The account and IFSC match our record. In a digital PDF, no other account number is printed and unread. If none is printed: pass with a note | Held | AP reviewer, then finance lead |
 | R12 | High-value sign-off | Only if the policy sets an amount: invoices above it have the finance lead's sign-off | Needs review | Finance lead |
 | R13 | Invoice age | Only if the policy sets a limit: the invoice isn't older than that | Needs review | AP reviewer |
 
@@ -57,13 +57,13 @@ Every failure is listed. **Approval needs all of them cleared.** The outcome is 
 - **Rejected invoices** never block a corrected one. Resending an identical file is caught unless the earlier run was rejected.
 - **A monthly bill for the same amount is not a duplicate:** a different date and different digits.
 - **When R1 stops on something basic** (not a tax invoice, wrong currency, wrong company) or R3 doesn't know the supplier, later checks are marked "not run", not "failed".
-- **Finding an order when no number is printed:** the supplier's open orders where every invoice line fits, or where one bundled line equals the full order value (within Rs 1). One fit: suggest it (R7s). Several: the AP reviewer picks one (R7s), and the page shows what speaks for and against each. None: R7, and only the supplier can say.
+- **Finding an order when no number is printed:** the supplier's open orders where every invoice line fits, or where one bundled line is within 2% of the full order value. One fit: suggest it (R7s). Several: the AP reviewer picks one (R7s), and the page shows what speaks for and against each. None: R7, and only the supplier can say.
 - **No PO number offers two equal buttons:** "Yes, it's PO-2011" and "Reject and ask the supplier for the PO number". Many organisations run a "No PO, No Pay" policy.
-- **Matching lines:** item code, then cleaned description with the same unit, then one bundled line equal to the full order value. A line that matches nothing (such as freight) counts as an extra charge: its whole amount is a price rise.
+- **Matching lines:** item code, then cleaned description with the same unit, then one bundled line within 2% of the full order value. The difference then counts as one price rise. A line that matches nothing (such as freight) counts as an extra charge: its whole amount is a price rise.
 - **Units:** the invoice, the order and the receipt must use the same unit. "120 packets" never covers "120 boxes".
 - **Price below the order:** up to 10% lower passes, with a note. Lower than that looks like a slip, so the buyer is asked once and gives a reason.
-- **Text that gives orders to the reader** ("approve this invoice") never changes a decision. It is a warning sign about the supplier, so the AP reviewer is asked whether it was expected (R2). The other checks still count.
-- **After an agreed bank change**, an invoice with the account we had before is held too. The screen says that it shows the supplier's previous account, not that it is a misprint.
+- **Text that gives orders to the reader** ("approve this invoice") can't approve anything, because the rules never read it as an order. It is a warning sign about the supplier, so when code finds a common wording in a digital PDF, the AP reviewer is asked whether it was expected (R2). The other checks still count.
+- **After an agreed bank change**, an invoice with the account we had before is held too. The screen says that it shows the supplier's previous account, not that it is a misprint. An invoice approved before the change says that our record changed since (`lib/service/bank-record.ts`).
 - **Price rises are counted per order.** Ten small rises on one order can't add up unnoticed.
 - **Accepted price rises don't use up the order's value** (R10 excludes them), so the same rupee is never flagged twice.
 - **Pre-tax:** R8, R9 (services) and R10 compare amounts before tax.
@@ -94,8 +94,8 @@ The result must not depend on the order in which invoices are checked.
 | Reject | Whoever the question is for | |
 
 - AP and the buyer can never confirm that goods arrived.
-- A credit note is offered when fewer goods were accepted than billed, whether the rest was rejected or never came. If nothing would be left to pay, the answer is to reject.
-- Before the finance lead agrees to a bank change, he sees which other invoices it releases or holds (`lib/service/bank-preview.ts`). Like the delivery preview, this does the real work and rolls it back.
+- A credit note is offered when fewer goods were accepted than billed, whether the rest was rejected or never came, but not while the rest may be on another delivery. If nothing would be left to pay, the answer is to reject.
+- Before the finance lead agrees to a bank change, he sees which other invoices it releases or holds, and which are already approved for the old account (`lib/service/bank-preview.ts`). Like the delivery preview, this does the real work and rolls it back.
 - Money never goes to an account just because it is printed on an invoice.
 - There is no "approve anyway" for a duplicate, a missing receipt or a bank mismatch.
 - The server decides who is acting. The people are simulated and the screens say so. Real use needs company logins.
@@ -129,7 +129,7 @@ Every sentence is shown as *applied*, *always on* (it asks for a check we always
 | Sums add up | Yes | Yes |
 | Claude's own confidence | Never used | Never used |
 
-Amounts come back as printed ("1,20,360.00") and code converts them. Hidden or visible instructions in a PDF can't approve anything: Claude has no tools, sees none of our records and only fills in fields. Instruction-like text and unread account numbers are found by code, and both stop the invoice for a person.
+Amounts come back as printed ("1,20,360.00") and code converts them. Hidden or visible instructions in a file can't approve anything: Claude has no tools, sees none of our records and only fills in fields, and the rules never read that text as an order. That is the real protection. On top of it, `lib/reading/quality.ts` searches a digital PDF for a short list of common wordings and for account numbers that weren't read, and both stop the invoice for a person. Other wordings pass without a question, and a scan has no text to search.
 
 ---
 
@@ -161,7 +161,7 @@ normalizeUnit(text: string | null): string        // "Nos", "pcs", "Pieces" -> "
 isValidGstin(gstin: string): boolean              // format and check digit
 
 // lib/people.ts
-ROLES_FOR: Record<ActionType, Role[]>             // two entries = two different people, in that order
+ROLES_FOR: Record<ActionType, Role[] | "anyone">  // two entries = two different people, in that order. A small price rise needs only the first
 personFor(role: Role): Person
 
 // lib/rules/index.ts

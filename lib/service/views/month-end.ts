@@ -11,12 +11,13 @@ import { listVendors } from "../../db/vendors";
 import { CREDIT, debitAccountFor } from "../../demo/accounts";
 import { formatRupees } from "../../money";
 import { countOf, dateText, list, monthName } from "../../rules/words";
+import { cleanNumber } from "../../text";
 import type { Decision, OtherInvoice } from "../../types";
 import type { MonthEndView } from "../../views";
 import { todayInIndia } from "../clock";
 import { OUTCOME_WORDS } from "../stages";
+import { fittingOrders } from "./compare-order";
 import { approvedOn, billedBy, countReceived } from "./figures";
-import { ordersToConfirm } from "./list-item";
 
 const NOT_INCLUDED = [
   "GST. All amounts are before tax.",
@@ -40,13 +41,13 @@ export async function monthEndView(ws: string): Promise<MonthEndView> {
 
   const [orders, vendors, receipts, confirmations, invoices, decisions] = await Promise.all([
     listOrders(query, ws), listVendors(query, ws), listReceipts(query, ws), listServiceConfirmations(query, ws),
-    listInvoices(query, ws), openDecisions(ws),
+    listInvoices(query, ws), notApproved(ws),
   ]);
 
   const rows = orders.filter((order) => order.status === "open").flatMap((order): MonthEndView["rows"] => {
     const vendorName = vendors.find((vendor) => vendor.code === order.vendorCode)!.name;
     const approved = approvedOn(order, invoices);
-    const waiting = decisions.filter((one) => isFor(one.decision, order.number));
+    const waiting = decisions.filter((one) => isFor(one.decision, order.number) && !wasReplaced(one, approved));
     const base = { poNumber: order.number, vendorName, creditAccount: CREDIT[order.kind] };
 
     if (order.kind === "service") {
@@ -97,30 +98,41 @@ function isoDate(year: number, month: number, day: number): string {
 
 const totalOf = (rows: { amount: number }[]) => rows.reduce((sum, row) => sum + row.amount, 0);
 
-interface OpenDecision { runId: string; invoiceNumber: string | null; decision: Decision }
+interface NotApproved { runId: string; invoiceNumber: string | null; decision: Decision }
 
 /** Oldest first. */
-async function openDecisions(ws: string): Promise<OpenDecision[]> {
-  return query<OpenDecision>(
+async function notApproved(ws: string): Promise<NotApproved[]> {
+  return query<NotApproved>(
     `select id as "runId", invoice_number as "invoiceNumber", decision from runs
-     where workspace_id = $1 and not archived and outcome in ('held', 'needs_review', 'blocked') order by seq`,
+     where workspace_id = $1 and not archived and outcome in ('held', 'needs_review', 'blocked', 'rejected') order by seq`,
     [ws],
   );
 }
 
-/** On this order, or waiting for someone to confirm that it is. */
-function isFor({ poNumber, question }: Decision, order: string): boolean {
-  return poNumber === order || ordersToConfirm(question).includes(order);
+/** On this order, or without a PO number and it fits this one. */
+function isFor({ poNumber, checks }: Decision, order: string): boolean {
+  return poNumber === order || fittingOrders(checks.find((check) => check.rule === "R7s")!.expected).includes(order);
+}
+
+/** Rejected, and nobody waits for a corrected one: it was only a copy, or the corrected one is already approved. */
+function wasReplaced({ invoiceNumber, decision: { outcome, failed } }: NotApproved, approved: OtherInvoice[]): boolean {
+  return outcome === "rejected" && (failed[0] === "R6" || failed[0] === "R6s"
+    || approved.some((other) => cleanNumber(other.invoiceNumber) === cleanNumber(invoiceNumber)));
 }
 
 function serviceMonth(invoice: OtherInvoice): string | undefined {
   return invoice.serviceMonth ?? invoice.invoiceDate?.slice(0, 7);
 }
 
-function whyWaiting(waiting: OpenDecision[]): { why: string; runId: string | null } {
-  const [oldest, ...others] = waiting;
-  if (!oldest) return { why: "No invoice has arrived yet.", runId: null };
+function whyWaiting(waiting: NotApproved[]): Pick<MonthEndView["rows"][number], "why" | "runId" | "hasOpenInvoice"> {
+  const [oldest, ...others] = waiting.filter((one) => one.decision.outcome !== "rejected");
+  if (!oldest) {
+    const rejected = waiting.at(-1);
+    if (!rejected) return { why: "No invoice has arrived yet.", runId: null, hasOpenInvoice: false };
+    return { why: `${nameOf(rejected)} was rejected. Waiting for a corrected invoice.`, runId: rejected.runId, hasOpenInvoice: false };
+  }
   const more = others.length === 0 ? "" : ` ${others.length} more open ${others.length === 1 ? "invoice is" : "invoices are"} on this order.`;
-  const name = oldest.invoiceNumber ?? "An invoice without a number";
-  return { why: `${name}: ${OUTCOME_WORDS[oldest.decision.outcome].toLowerCase()}. ${oldest.decision.sentence}${more}`, runId: oldest.runId };
+  return { why: `${nameOf(oldest)}: ${OUTCOME_WORDS[oldest.decision.outcome].toLowerCase()}. ${oldest.decision.sentence}${more}`, runId: oldest.runId, hasOpenInvoice: true };
 }
+
+const nameOf = ({ invoiceNumber }: NotApproved) => invoiceNumber ?? "An invoice without a number";

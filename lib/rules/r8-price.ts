@@ -20,6 +20,8 @@ export interface PriceRise {
 
 /** Every line billed above its agreed price. Up to ₹1 on a line is rounding. */
 export function findPriceRises(bill: Bill, order: PurchaseOrder): PriceRise[] {
+  if (bill.isLumpSum) return [lumpSumRise(bill, order)].filter((rise) => rise.amount > 100);
+
   const higher = bill.lines.map(({ poLine, qty, unitPrice }) => {
     const agreed = poLine.unitPrice;
     const billed = unitPrice ?? agreed;
@@ -35,6 +37,18 @@ export function findPriceRises(bill: Bill, order: PurchaseOrder): PriceRise[] {
     sentence: `"${line.description}" isn't on ${order.number}`,
   }));
   return [...higher, ...notOnOrder].filter((rise) => rise.amount > 100);
+}
+
+/** The invoice prints one amount for everything, so the difference is one rise and not one for each line. */
+function lumpSumRise(bill: Bill, order: PurchaseOrder): PriceRise {
+  const amount = aboveOrder(bill);
+  const agreed = bill.lines.reduce((sum, { poLine, qty }) => sum + poLine.unitPrice * (qty ?? 0), 0);
+  return { amount, percent: (amount / agreed) * 100, sentence: `The whole order is billed at ${formatRupees(amount)} more than ${order.number}` };
+}
+
+/** What the lines cost beyond their agreed prices. Below zero when they cost less. */
+function aboveOrder(bill: Bill): Paise {
+  return Math.round(bill.lines.reduce((sum, { poLine, qty, unitPrice }) => sum + ((unitPrice ?? poLine.unitPrice) - poLine.unitPrice) * (qty ?? 0), 0));
 }
 
 export function totalRise(rises: PriceRise[]): Paise {
@@ -74,7 +88,7 @@ export function checkPrice(facts: Facts, order: PurchaseOrder, bill: Bill, rises
 
   const [worst] = [...rises].sort((a, b) => b.amount - a.amount);
   const percent = worst.percent === Infinity ? "" : `, ${number(Math.round(worst.percent * 10) / 10)}% more`;
-  const more = rises.length > 1 ? ` With ${rises.length - 1} more ${plural("line", rises.length - 1)}, that adds ${formatRupees(amount)}.` : ` That adds ${formatRupees(amount)}.`;
+  const more = bill.isLumpSum ? "" : rises.length > 1 ? ` With ${rises.length - 1} more ${plural("line", rises.length - 1)}, that adds ${formatRupees(amount)}.` : ` That adds ${formatRupees(amount)}.`;
   const before = earlier > 0 ? ` Earlier price rises on this order: ${formatRupees(earlier)}.` : "";
   const slip = findSlip(bill, order);
   const sentence = `${worst.sentence}${percent}.${more}${before}${slip ? ` ${slip.sentence}` : ""}`;
@@ -110,6 +124,9 @@ export function checkPrice(facts: Facts, order: PurchaseOrder, bill: Bill, rises
 
 /** Paying a little less than agreed is fine, but worth a note. Paying far less is probably a slip, so the buyer is asked. */
 function checkLowPrices(facts: Facts, bill: Bill, order: PurchaseOrder): RuleResult {
+  if (bill.isLumpSum && aboveOrder(bill) < -100) return note("R8s", `The whole order is billed at ${formatRupees(-aboveOrder(bill))} less than ${order.number}.`);
+  if (bill.isLumpSum) return pass("R8s", `Prices match ${order.number}.`);
+
   const lower = bill.lines.filter(({ poLine, unitPrice }) => unitPrice !== null && unitPrice < poLine.unitPrice);
   if (lower.length === 0) return pass("R8s", `Prices match ${order.number}.`);
 

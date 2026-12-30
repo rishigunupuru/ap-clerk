@@ -25,6 +25,17 @@ function ExampleHeaderSteps({ exampleKey, isOpen }: { exampleKey: string; isOpen
   );
 }
 
+/** Only the way on, for the order page while one of its invoices still has a question. */
+export function NextExample({ exampleKey }: { exampleKey: string }) {
+  const { runNext, starting, problem } = useExample(exampleKey);
+  return (
+    <>
+      <Button loading={starting !== null} onClick={runNext}>Next example</Button>
+      {problem && <p role="alert" className="max-w-60 text-problem">{problem}</p>}
+    </>
+  );
+}
+
 interface NextStepsProps {
   exampleKey: string | null;
   /** An approved invoice can be sent again, to show how a repeat is caught. */

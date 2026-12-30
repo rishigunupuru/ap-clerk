@@ -124,11 +124,26 @@ test("two deliveries can be linked to one invoice, and used-up ones aren't offer
   const [one, two] = [ws.deliver("PO-2099", 30), ws.deliver("PO-2099", 20)];
   const [a, b] = [40, 35].map((qty, i) => ws.add(invoiceFor(order, { number: `SBP-${800 + i}`, qty })));
   ws.settle();
-  expect(ws.act(a, "ravi", { type: "assign_delivery", grn: one }).sentence).toBe("40 billed, 30 received. 10 boxes haven't arrived.");
-  expect(a.result!.question!.choices.map((choice) => choice.action)).toEqual([{ type: "assign_delivery", grn: "" }, { type: "assign_delivery", grn: two },
-    { type: "credit_note", number: "", lineNo: 1, qty: 10 }, { type: "reject", why: "wrong_invoice" }]);
+  expect(ws.act(a, "ravi", { type: "assign_delivery", grn: one }).sentence).toBe("40 billed, 30 received. 10 more boxes are needed.");
+  expect(a.result!.question!.text, "they did arrive, on the other delivery").toContain(`10 more boxes are needed. Did the rest come with ${two}?`);
+  expect(a.result!.question!.choices.map((choice) => choice.action), "so a credit note isn't offered yet").toEqual([
+    { type: "assign_delivery", grn: "" }, { type: "assign_delivery", grn: two }, { type: "reject", why: "wrong_invoice" }]);
   expect(ws.act(a, "ravi", { type: "assign_delivery", grn: two }).outcome).toBe("approved");
   expect(ws.check(b).question!.choices.map((choice) => choice.action.type)).toEqual(["assign_delivery", "reject"]);
+});
+
+test("the smaller of two deliveries is picked: the rest is on the other one, until that is used up too", () => {
+  const ws = new Workspace();
+  const [a, b] = [["SBP-801", 4000], ["SBP-802", 3500]].map(([number, qty]) => ws.add(invoiceFor(ws.order("PO-2015"), { number: String(number), qty: Number(qty) })));
+  const one = ws.deliver("PO-2015", 6000);
+  ws.settle();
+  expect(ws.act(a, "ravi", { type: "assign_delivery", grn: one }).outcome).toBe("approved");
+  const two = ws.deliver("PO-2015", 1500);
+  ws.settle();
+  const short = ws.act(b, "ravi", { type: "assign_delivery", grn: two });
+  expect(short.question!.text).toBe(`3,500 billed, 1,500 received. 2,000 more cartons are needed. Did the rest come with ${one}?`);
+  expect(short.question!.choices.map((choice) => choice.action.type)).toEqual(["assign_delivery", "assign_delivery", "reject"]);
+  expect(ws.act(b, "ravi", { type: "assign_delivery", grn: one }).outcome).toBe("approved");
 });
 
 test("what is kept for an invoice that prints a challan shrinks when its goods go elsewhere", () => {

@@ -2,7 +2,7 @@
 import { cleanNumber } from "../text";
 import type { HumanDecision, Paise, PoLine, Reading, ReadLine } from "../types";
 import { decisionsOf } from "./decisions";
-import type { OrderMatch } from "./match-lines";
+import { wholeOrderPrice, type OrderMatch } from "./match-lines";
 
 export interface BilledLine {
   poLine: PoLine;
@@ -17,6 +17,8 @@ export interface Bill {
   lines: BilledLine[];
   /** Charges that aren't on the order, such as freight. */
   extras: ReadLine[];
+  /** One amount for the whole order. The prices in `lines` are then worked out, not printed. */
+  isLumpSum: boolean;
   taxable: Paise;
   total: Paise;
 }
@@ -25,7 +27,7 @@ export function workOutBill(reading: Reading, match: OrderMatch, decisions: Huma
   const { order, matches } = match;
   const taxable = reading.taxable.value ?? 0;
   const total = reading.total.value ?? 0;
-  if (order.kind === "service") return { lines: [], extras: [], taxable, total };
+  if (order.kind === "service") return { lines: [], extras: [], isLumpSum: false, taxable, total };
 
   const lines: BilledLine[] = [];
   const extras: ReadLine[] = [];
@@ -33,13 +35,17 @@ export function workOutBill(reading: Reading, match: OrderMatch, decisions: Huma
     const { how, poLineNos } = matches.find((m) => m.invoiceLineNo === line.lineNo)!;
     const covered = order.lines.filter((poLine) => poLineNos.includes(poLine.lineNo));
     if (how === "none") extras.push(line);
-    else if (how === "bundle") lines.push(...covered.map((poLine) => ({ poLine, unit: null, qty: poLine.qty, unitPrice: poLine.unitPrice })));
+    else if (how === "bundle") {
+      // A lump sum 1% above the order means every price is 1% higher. Not rounded, so the differences add up to the real one.
+      const share = line.amount! / wholeOrderPrice(order);
+      lines.push(...covered.map((poLine) => ({ poLine, unit: null, qty: poLine.qty, unitPrice: poLine.unitPrice * share })));
+    }
     else lines.push({ poLine: covered[0], unit: line.unit, qty: line.qty, unitPrice: line.unitPrice });
   }
 
   const credited = takeOffCreditNotes(lines, decisions);
   const taxShare = taxable > 0 ? total / taxable : 1;
-  return { lines, extras, taxable: taxable - credited, total: total - Math.round(credited * taxShare) };
+  return { lines, extras, isLumpSum: matches[0]?.how === "bundle", taxable: taxable - credited, total: total - Math.round(credited * taxShare) };
 }
 
 /** Lowers the quantities and returns the credit before tax. A credit note counts once, and never for more than was billed. */

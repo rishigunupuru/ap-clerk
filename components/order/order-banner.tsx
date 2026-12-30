@@ -6,7 +6,7 @@ import type { StartedRun } from "@/lib/client/use-order";
 import { list, number } from "@/lib/rules/words";
 import type { OrderView } from "@/lib/views";
 import type { SavedDelivery } from "./last-delivery";
-import { QUESTIONS_ID } from "./next-task";
+import { DELIVERY_ID, QUESTIONS_ID } from "./next-task";
 import type { CheckedDelivery, useDelivery } from "./use-delivery";
 import { amountOf, byNumber, capitalised, inWords, invoicesInWords, isWaiting, sum } from "./words";
 
@@ -24,7 +24,11 @@ export function OrderBanner({ order, delivery, started }: OrderBannerProps) {
   if (saved) return <div key={saved.grn} ref={savedNow ? focusOnMount : null} tabIndex={-1} className="outline-none"><SavedBanner order={order} saved={saved} /></div>;
   if (started.length > 0) {
     const slowest = Math.max(...order.invoices.map(({ finishedInMs }) => finishedInMs ?? 0));
-    return <Banner className="mb-4" title={`${invoicesInWords(started.length)} read and checked at the same time, in ${formatSeconds(slowest)}`}>Nothing has arrived for this order yet, so none of them can be approved.</Banner>;
+    return <Banner className="mb-4" title={`${invoicesInWords(started.length)} read and checked at the same time, in ${formatSeconds(slowest)}`}>
+      Nothing has arrived for this order yet, so none of them can be approved.
+      {/* On wide screens the form is right beside this. */}
+      <a href={`#${DELIVERY_ID}`} className="block font-medium text-accent underline underline-offset-3 xl:hidden">Record the delivery</a>
+    </Banner>;
   }
   return null;
 }

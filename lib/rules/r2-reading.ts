@@ -32,7 +32,7 @@ export function checkReading(invoice: Invoice): RuleResult {
     }, { atRisk: problem.atRisk ?? undefined });
   }
   if (invoice.quality.instructionText.length > 0) return askAboutInstructions(invoice);
-  const how = invoice.quality.isScan ? "Two readings of this scan agree" : "The words read are in the PDF";
+  const how = invoice.quality.isScan ? "Two readings of this scan agree on the key fields" : "The words read are in the PDF";
   return pass("R2", `${how}, and the sums add up to ${formatRupees(invoice.reading.total.value ?? 0)}.`);
 }
 
@@ -44,7 +44,7 @@ function askAboutInstructions({ facts, quality }: Invoice): RuleResult {
   if (accepted) return note("R2", `The sums add up. The file contains ${words}. ${accepted.personName} expected them, and they had no effect.`);
   const sentence = `The file contains ${words}.`;
   return fail("R2", sentence, {
-    role: "ap_reviewer", text: `${sentence} The amounts were not affected. Did you expect this from the supplier?`,
+    role: "ap_reviewer", text: `${sentence} The words had no effect. Did you expect them from the supplier?`,
     choices: [choice("Yes, continue with the checks", { type: "accept_text" }, "plain"), rejectChoice("No, reject as suspected fraud", "fraud")],
   }, { expected: "No instructions for the AI", found: quote });
 }

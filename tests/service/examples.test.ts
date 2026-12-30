@@ -28,7 +28,7 @@ it("messy: finds the order, a person confirms it, and it is approved", async () 
   expect(asked.stages.map((stage) => stage.summary)).toEqual([
     "PDF, 1 page, 138 KB.",
     "Read 1 page twice, because it is a scan. 1 line, ₹89,680 in total.",
-    "Two readings of this scan agree, and the sums add up to ₹89,680.",
+    "Two readings of this scan agree on the key fields, and the sums add up to ₹89,680.",
     "Nimbus Office Systems Pvt Ltd is an approved supplier.",
     "No PO number is printed. PO-2011 (Furniture for the meeting room) is the only open order that fits.",
     "The bank account matches our record (ending 0033).",
@@ -138,7 +138,7 @@ it("bank: before Farhan agrees, he sees what else the new account changes, and t
 
   const other = new Visitor("examples");
   const { run } = await other.act("start-delivery-3", { type: "bank_genuine", reason: "Called them" });
-  expect(run.alsoChanges).toBe("This also releases SBP-774, ₹1,00,800, and holds SBP-801 and SBP-802.");
+  expect(run.alsoChanges, "SBP-801 and SBP-802 are held already, for their goods").toBe("This also releases SBP-774, ₹1,00,800.");
   const { invoices } = await other.get<DashboardView>("/api/dashboard");
   expect(invoices.find((one) => one.invoiceNumber === "SBP-774")!.outcome, "looking changes nothing").toBe("held");
   expect((await other.run("start-delivery-3")).attempts).toEqual(run.attempts);
@@ -148,6 +148,35 @@ it("bank: before Farhan agrees, he sees what else the new account changes, and t
   expect(agreed.alsoChanges).toBeNull();
   const older = await other.run("start-delivery-1");
   expect(older.sentence).toBe("The invoice shows Sri Balaji Packaging's previous account, ending 0022. Our record now has the account ending 0099.");
+});
+
+it("bank: invoices approved for the old account say that our record changed, and Farhan is told before he agrees", async () => {
+  const visitor = new Visitor("examples");
+  await visitor.deliver(delivery("PO-2015", 10_000));
+  expect((await visitor.run("start-delivery-1")).accountChanged).toBeNull();
+  const { run: asked } = await visitor.act("start-delivery-3", { type: "bank_genuine", reason: "Called them" });
+  expect(asked.alsoChanges).toBe("This also releases SBP-774, ₹1,00,800. SBP-801 and SBP-802 are already approved for the old account. Check with the supplier before paying them.");
+
+  const { run: agreed } = await visitor.act("start-delivery-3", { type: "bank_genuine" });
+  expect([agreed.outcome, agreed.accountChanged], "it was approved for the new account").toEqual(["approved", null]);
+  for (const id of ["start-delivery-1", "start-delivery-2"]) {
+    expect(await visitor.run(id)).toMatchObject({
+      outcome: "approved", accountChanged: "Our record changed to the account ending 0099 after this was approved. Check with the supplier before paying.",
+    });
+  }
+  expect((await visitor.run("start-clean")).accountChanged, "another supplier").toBeNull();
+});
+
+it("bank: an invoice released by a change on another invoice names both people", async () => {
+  const visitor = new Visitor("examples");
+  await visitor.act("start-delivery-3", { type: "bank_genuine", reason: "Called them" });
+  await visitor.act("start-delivery-3", { type: "bank_genuine" });
+  const released = await visitor.run("start-bank");
+  expect(released.timeline.filter((item) => item.whoKind === "person").map((item) => item.text)).toEqual(["On SBP-803, Asha and Farhan agreed that the supplier changed banks."]);
+  const bank = released.checks.find((check) => check.name === "Bank account")!;
+  expect(bank.sentence).toMatch(/^The bank account matches our record, changed on \d+ \w{3} by Asha and Farhan\.$/);
+  expect(bank.recordSays).toMatch(/^Ends 0099, changed on \d+ \w{3} by Asha and Farhan$/);
+  expect((await visitor.run("start-clean")).checks.find((check) => check.name === "Bank account")).toMatchObject({ sentence: "The bank account matches our record (ending 0011).", recordSays: "Ends 0011" });
 });
 
 it("clean: approved without anyone", async () => {
@@ -190,7 +219,7 @@ it("month-end lists what was received and not yet approved, with the reason", as
 
   expect(row("PO-2004")).toEqual([{
     poNumber: "PO-2004", vendorName: "Nimbus Office Systems Pvt Ltd", what: "Ergonomic mesh chair", quantity: "80 chairs", amount: 33_600_000,
-    why: "NOS-355: held. 100 billed, 80 received. 20 chairs haven't arrived.", runId: expect.any(String),
+    why: "NOS-355: held. 100 billed, 80 received. 20 chairs haven't arrived.", runId: expect.any(String), hasOpenInvoice: true,
     debitAccount: "Furniture and equipment", creditAccount: "Goods received, not invoiced", calculation: "80 chairs x ₹4,200", evidence: "GRN-3004, 22 Dec 2026",
   }]);
   expect(row("PO-2003")).toMatchObject([{ what: "Deep cleaning, Unit 2, December 2026", quantity: "1 month", amount: 35_000_000, runId: expect.any(String) }]);

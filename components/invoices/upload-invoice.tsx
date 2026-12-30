@@ -53,6 +53,11 @@ function UploadForm() {
   const look = isOff ? "border-rule-strong bg-sunken text-ink-soft" : isOver ? "cursor-copy border-accent bg-accent-wash" : "cursor-pointer border-control bg-sunken hover:border-accent hover:bg-accent-wash";
   return (
     <div className="grid gap-3">
+      {!isPaused && (
+        <p className="text-ink-soft">
+          Your file is read live. To be approved, an invoice must be addressed to Aurora Labs, our demo company, and match one of its orders. Anything else is stopped, with the reason.
+        </p>
+      )}
       <label htmlFor={id} onDragOver={(event) => { event.preventDefault(); setIsOver(true); }} onDragLeave={() => setIsOver(false)} onDrop={drop}
         className={`flex min-h-34 flex-col items-center justify-center rounded-md border border-dashed p-4 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${look}`}>
         <Icon name={starting ? "working" : isPaused ? "pause" : "upload"} size={20} className={`mb-2 ${isPaused ? "text-ink-faint" : "text-accent"}`} />

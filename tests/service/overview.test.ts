@@ -96,7 +96,7 @@ it("an invoice released by an answer on another one says so, and time saved neve
   await visitor.act("start-delivery-3", { type: "bank_genuine" });
   const view = await overview(visitor);
   const released = view.invoices.find((run) => run.invoiceNumber === "SBP-774")!;
-  expect([released.outcome, released.short]).toEqual(["approved", "Approved after Farhan agreed on SBP-803."]);
+  expect([released.outcome, released.short]).toEqual(["approved", "Approved after Asha and Farhan agreed on SBP-803."]);
   expect(view.approvedWithoutHelp.count).toBe(1);
   expect(view.neededPerson, "SBP-803 now also waits for Ravi, and the old account on SBP-801 and SBP-802 is a new question").toEqual({ invoices: 7, answers: 15 });
 });

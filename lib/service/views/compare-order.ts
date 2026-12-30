@@ -14,9 +14,13 @@ export function comparePoNumber({ reading }: Compared, { rule, expected }: Check
   if (order) return [printed || "Not printed", order.status === "open" ? `${order.number}, ${order.title}` : `${order.number} is closed`];
   if (printed) return [printed, "Not an order with this supplier"];
   if (rule === "R7") return ["Not printed", "No open order fits"];
-  // R7s names the orders that fit, also after the invoice was rejected. A policy that rejects these names none.
-  const fitting = expected?.match(/PO-\d+/g) ?? [];
+  const fitting = fittingOrders(expected);
   return ["Not printed", fitting.length === 0 ? "A PO number is required" : fitting.length === 1 ? `${fitting[0]} fits` : `${fitting.length} open orders fit`];
+}
+
+/** R7s names the orders that fit, also after the invoice was rejected. A policy that rejects these names none. */
+export function fittingOrders(expected: string | null): string[] {
+  return expected?.match(/PO-\d+/g) ?? [];
 }
 
 export function comparePrice({ decision, reading }: Compared, _check: Check, order: PurchaseOrder | null): Values {

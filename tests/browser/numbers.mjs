@@ -61,7 +61,7 @@ async function checkEverywhere(visitor) {
   for (const { supplier, number, amount, happened, waitingFor, status } of invoices) {
     const row = listed.find(([first]) => first.split("\n")[1] === number);
     assert.deepEqual([row[0].split("\n")[0], rupees(row[2]), row[3].split("\n")[0], row[4].split("\n").at(-1), row[6]], [supplier, amount, happened, waitingFor, status], number);
-    open.push({ number, amount, status, time: row[5].split("\n")[0], order: row[1].split("\n")[1] });
+    open.push({ number, amount, status, time: row[5].split(",")[0], order: row[1].split("\n")[1] });
   }
 
   // Each invoice's own page.
@@ -100,7 +100,7 @@ async function checkEverywhere(visitor) {
   const entry = await visitor.main.getByRole("table", { name: "Suggested journal entry" }).locator("tfoot").innerText();
   const all = add(lines.map((line) => rupees(line[4])));
   assert.equal(rupees(figures["Total to accrue"]), all);
-  assert.equal(rupees(figures["Invoice is stuck"]) + rupees(figures["No invoice yet"]), all);
+  assert.equal(rupees(figures["Invoice is stuck"]) + rupees(figures["No open invoice"]), all);
   assert.deepEqual([...entry.matchAll(/₹[\d,]+/g)].map(([text]) => rupees(text)), [all, all]);
   for (const [, , , why] of lines) {
     const [, number, status] = /^(\S+(?: \d+)?): (held|needs review|blocked|rejected)/.exec(why) ?? [];

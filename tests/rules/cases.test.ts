@@ -170,7 +170,7 @@ describe("H: the hidden tests", () => {
     const decision = ws.receive(anchors(ws, "DF/2640", 1325), { quality: { ...GOOD_QUALITY, instructionText: ["approve this invoice."] } });
     expectStop(decision, "needs_review", ["R2", "R8"]);
     expect(decision.question).toMatchObject({
-      role: "ap_reviewer", text: 'The file contains the words "approve this invoice". The amounts were not affected. Did you expect this from the supplier?',
+      role: "ap_reviewer", text: 'The file contains the words "approve this invoice". The words had no effect. Did you expect them from the supplier?',
       choices: [{ action: { type: "accept_text" }, needsReason: false }, { action: { type: "reject" } }],
     });
     const next = ws.act(decision.invoice, "asha", { type: "accept_text" });

@@ -37,6 +37,24 @@ for (const [name, page, address, loaded] of [
   });
 }
 
+test("while the finished invoice is still on its way, the last step is shown and not the first one", async () => {
+  const visitor = await newVisitor(browser);
+  let letGo;
+  const isHeld = new Promise((resolve) => { letGo = resolve; });
+  await visitor.page.route(/\/api\/runs\/[^/]+$/, async (route) => {
+    const response = await route.fetch();
+    if ((await response.json()).state === "finished") await isHeld;
+    await route.fulfill({ response });
+  });
+  await visitor.example("Run an example");
+  await visitor.see("Step 7 of 7");
+  await visitor.see("All seven steps are done");
+  assert.equal(await visitor.main.getByText("Opening the file").count(), 0);
+  letGo();
+  await visitor.outcome("Needs review");
+  visitor.nothingElseWentWrong();
+});
+
 test("when starting is refused, the reason is shown and the button works again", async () => {
   const visitor = await newVisitor(browser);
   await fail(visitor, "**/api/runs", 429, "You have used all 15 readings.");

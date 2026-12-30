@@ -47,6 +47,6 @@ export function Details({ run, checksBefore, mark, onMark }: DetailsProps) {
 /** Scans are compared with a second reading, digital PDFs with their own text. */
 function howItWasRead({ isScan, readings, disagreements, quotesNotFound }: ReadingQuality): string {
   if (isScan && readings === 1) return "Read once.";
-  if (isScan) return disagreements.length === 0 ? "Read twice. Both readings agree." : `Read twice. The readings differ on ${count(disagreements.length, "field")}.`;
+  if (isScan) return disagreements.length === 0 ? "Read twice. Both readings agree on the key fields." : `Read twice. The readings differ on ${count(disagreements.length, "field")}.`;
   return quotesNotFound.length === 0 ? "Read once. The words are in the PDF." : `Read once. ${count(quotesNotFound.length, "value")} not found in the PDF.`;
 }

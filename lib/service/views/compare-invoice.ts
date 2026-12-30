@@ -14,6 +14,8 @@ export interface Compared {
   reading: Reading;
   quality: ReadingQuality;
   original: OriginalInvoice | null;
+  /** "changed on 31 Dec by Asha and Farhan", when two people changed the bank account on our record. */
+  bankChange?: string | null;
 }
 
 /** What the invoice says, what our record says, and a small line under the first when it needs explaining. */
@@ -84,7 +86,7 @@ export function compareBank(all: Compared, { found }: Check): Values {
   if (found?.startsWith("IFSC")) return [found, `IFSC ${vendor.ifsc}`];
   // Another account is printed somewhere, and Claude didn't return it as the bank account.
   if (found?.startsWith("Also")) return [found, endsWith(vendor.bankAccount)];
-  return [says, endsWith(vendor.bankAccount)];
+  return [says, `${endsWith(vendor.bankAccount)}${all.bankChange ? `, ${all.bankChange}` : ""}`];
 }
 
 const endsWith = (account: string) => `Ends ${account.replace(/\s/g, "").slice(-4)}`;

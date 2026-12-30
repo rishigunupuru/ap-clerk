@@ -1601,14 +1601,14 @@
     "results": [
      {
       "invoice": "H14-a",
-      "expected": "approved",
-      "got": "approved",
+      "expected": "held",
+      "got": "held",
       "right": true
      },
      {
       "invoice": "H14-b",
-      "expected": "held",
-      "got": "held",
+      "expected": "approved",
+      "got": "approved",
       "right": true
      }
     ]

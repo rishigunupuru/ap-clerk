@@ -4,6 +4,7 @@ import type { ReactNode, Ref } from "react";
 import { AnswerProblemNote } from "@/components/question/answer-problem";
 import { asHeadline } from "@/components/question/words";
 import { Icon, type IconName } from "@/components/icons";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { DecisionCard } from "@/components/ui/card";
 import type { Tone } from "@/components/ui/tones";
@@ -55,7 +56,8 @@ function Approved({ run, titleRef }: ResultCardProps) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-ink-faint">A person still releases the payment, to the account on file ending {run.vendor?.bankAccountEnding}.</p>
+      {run.accountChanged ? <Banner kind="attention" className="mt-3">{run.accountChanged}</Banner>
+        : <p className="mt-3 text-xs text-ink-faint">A person still releases the payment, to the account on file ending {run.vendor?.bankAccountEnding}.</p>}
     </Result>
   );
 }

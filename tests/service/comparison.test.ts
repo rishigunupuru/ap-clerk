@@ -86,6 +86,17 @@ it("no PO number: the rows that need the order wait, and the suggestion says why
   ]);
 });
 
+it("no PO number and an amount that is close: the reasons say so, and never call it the same", () => {
+  const messyAt = (price: number) => ({ ...SPECS.messy, lines: [{ ...SPECS.messy.lines[0], price }] });
+  const over = tableFor(messyAt(7_676_000)).suggested[0];
+  expect([over.number, over.reasons[1]]).toEqual(["PO-2011", { fits: true, text: "It is worth ₹76,000 before tax. This invoice is close: ₹760 more." }]);
+  expect(tableFor(messyAt(7_524_000)).suggested[0].reasons[1]).toEqual({ fits: true, text: "It is worth ₹76,000 before tax. This invoice is close: ₹760 less." });
+  expect(tableFor(messyAt(7_790_000)).suggested, "2.5% more is too far away").toEqual([]);
+  const { row } = tableFor({ ...messyAt(7_676_000), poNumber: "PO-2011" });
+  expect(row("Price")).toEqual(["₹76,760 for the whole order", "₹76,000 for the whole order", "Meera to answer"]);
+  expect(row("Delivery")).toEqual(["12 pieces", "12 pieces received", "Received"]);
+});
+
 it("a rejected invoice still names the order that fitted, and a printed number that isn't ours is not called missing", async () => {
   const visitor = new Visitor("examples");
   const { run } = await visitor.act("start-messy", { type: "reject", why: "no_po" });
@@ -116,6 +127,10 @@ it("the page of a duplicate names the original and the day it was approved", asy
   const row = run.checks.find((check) => check.name === "Duplicates")!;
   expect([row.invoiceSays, row.recordSays, row.result]).toEqual(["INV 1987, ₹7,31,600", "INV-1987, ₹7,31,600, approved 12 Dec 2026", "Duplicate"]);
   expect(run.steps.map((step) => step.status)).toEqual(["passed", "passed", "passed", "attention", "not_needed", "not_needed", "not_needed"]);
+  const later = run.checks.filter((check) => ["Purchase order", "Price", "Delivery", "Order value", "Bank account"].includes(check.name));
+  expect(later.map((check) => check.result), "the table says the same as the steps").toEqual(Array(5).fill("Not needed"));
+  expect(later.at(-1), "what was compared stays visible").toMatchObject({ invoiceSays: "Ends 0044", recordSays: "Ends 0044", status: "not_run" });
+  expect(run.checks.filter((check) => !later.includes(check)).map((check) => check.result)).not.toContain("Not needed");
 });
 
 it("the AP reviewer picks one of several orders through the API", async () => {

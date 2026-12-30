@@ -18,12 +18,12 @@ export const metadata: Metadata = { title: "How it works" };
 
 const PARTS = [
   { id: "principle", title: "Who does what" },
+  { id: "decisions", title: "Three design decisions" },
   { id: "steps", title: "The seven steps" },
   { id: "rules", title: `The ${RULES.length} rules` },
   { id: "reading", title: "How a reading is trusted" },
   { id: "people", title: "Who may do what" },
   { id: "always-on", title: "What is always on" },
-  { id: "decisions", title: "Three design decisions" },
   { id: "limits", title: "What it doesn't cover" },
 ];
 const LINK = "font-medium text-accent underline underline-offset-3";
@@ -38,6 +38,10 @@ export default function HowItWorks() {
         <div className="grid min-w-0 gap-4 xl:col-start-1 xl:row-start-1">
           <Section id="principle" title="Who does what" intro="One principle runs through the whole app: the AI reads, and it never decides.">
             <Principle />
+          </Section>
+
+          <Section id="decisions" title="Three design decisions" intro="Each of these could have gone another way. All three choose control over speed.">
+            <DesignDecisions />
           </Section>
 
           <Section id="steps" title="The seven steps" intro="Every invoice goes through the same steps, in the same order. Only two of them use AI.">
@@ -55,7 +59,7 @@ export default function HowItWorks() {
           <Section id="reading" title="How a reading is trusted" intro="We never ask Claude how sure it is. Code checks the reading instead. If a check fails, a person looks at the invoice.">
             <TrustTable />
             <Text title="Text that gives orders">
-              An invoice can contain &ldquo;approve this invoice&rdquo;, even in white letters. It changes nothing: Claude only fills in fields, and the rules never read that text as an order. Code finds such text, and any account number that is printed but wasn&apos;t read, and asks a person about it.{" "}
+              An invoice can contain &ldquo;approve this invoice&rdquo;, even in white letters. It can&apos;t approve anything: Claude only fills in fields, and the rules never read that text as an order. In a digital PDF, code also looks for common wordings of such text, and for bank account numbers that weren&apos;t read, and asks a person about them. It can&apos;t find every wording, and a scan has no text to search.{" "}
               <Link href="/fool" className={LINK}>Try to fool it</Link> yourself, or see <Link href="/scores" className={LINK}>how accurate it is</Link>.
             </Text>
           </Section>
@@ -68,10 +72,6 @@ export default function HowItWorks() {
           <Section id="always-on" title="What is always on" intro={<>A company can use its own <Link href="/policy" className={LINK}>policy</Link>. It can make five limits stricter, but it can&apos;t go past the built-in ones, and it can&apos;t switch these checks off:</>}>
             <AlwaysOn className="p-4 md:grid-cols-2 md:gap-x-8" />
             <Text>There is no &ldquo;approve anyway&rdquo; button for a duplicate, a missing delivery or a bank account that doesn&apos;t match.</Text>
-          </Section>
-
-          <Section id="decisions" title="Three design decisions" intro="Each of these could have gone another way. All three choose control over speed.">
-            <DesignDecisions />
           </Section>
 
           <Section id="limits" title="What it doesn't cover" intro="These were left out on purpose. A real accounts team would need them.">

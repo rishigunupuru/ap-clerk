@@ -15,7 +15,7 @@ const PARTS: { icon: IconName; who: string; does: string; never: string }[] = [
   },
   {
     icon: "person", who: "People answer, and people pay",
-    does: "Each question goes to the one person whose job it is. A person also releases the money, outside this app.",
+    does: "Each question goes to the person whose job it is, and some answers need a second person. People also release the money, outside this app.",
     never: "Nobody can approve an exact duplicate, and only the receiver can say that goods arrived.",
   },
 ];

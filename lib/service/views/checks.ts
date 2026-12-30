@@ -5,8 +5,9 @@
 import { formatRupees } from "../../money";
 import { personFor } from "../../people";
 import { dateText } from "../../rules/words";
-import type { Check, CheckStatus, Decision, PurchaseOrder, RuleId } from "../../types";
+import type { Check, CheckStatus, Decision, PurchaseOrder, RuleId, StageKey } from "../../types";
 import type { CheckView } from "../../views";
+import { stepOf } from "../stages";
 import { compareBank, compareBuyer, compareDuplicate, compareGst, compareSums, compareSupplier, compareTaxNumber, type Compared, type Values } from "./compare-invoice";
 import { compareBalance, compareDelivery, comparePoNumber, comparePrice, compareWork } from "./compare-order";
 import { ordersToConfirm } from "./list-item";
@@ -42,7 +43,8 @@ const ROWS: Row[] = [
     [reading.invoiceDate.value ? `Dated ${dateText(reading.invoiceDate.value)}` : "No date", `At most ${facts.settings.maxInvoiceAgeDays} days old`] },
 ];
 
-export function compareChecks(all: Compared): CheckView[] {
+/** `notNeeded` are the steps that no longer matter, after a duplicate or a rejection. The table then says the same as the step bar. */
+export function compareChecks(all: Compared, notNeeded: StageKey[] = []): CheckView[] {
   const { facts, decision } = all;
   const order = facts.purchaseOrders.find((one) => one.number === decision.poNumber) ?? null;
   const isShown = ({ only, rules: [rule] }: Row) => {
@@ -55,8 +57,14 @@ export function compareChecks(all: Compared): CheckView[] {
     const check = mostSerious(row.rules.map((rule) => decision.checks.find((one) => one.rule === rule)!));
     const result = resultOf(row, check, decision);
     const [invoiceSays, recordSays, note] = result === NOT_CHECKED ? ["Not compared", "Not compared"] : row.compare(all, check, order);
-    return { rules: row.rules, name: row.name, status: check.status, invoiceSays, invoiceNote: note || null, recordSays, result, sentence: check.sentence, atRisk: check.atRisk };
+    const view: CheckView = { rules: row.rules, name: row.name, status: check.status, invoiceSays, invoiceNote: note || null, recordSays, result, sentence: sentenceOf(check, all), atRisk: check.atRisk };
+    return notNeeded.includes(stepOf(row.rules[0])) ? { ...view, status: "not_run", result: "Not needed" } : view;
   });
+}
+
+/** When two people changed the account, the sentence names them, like the price check does. */
+function sentenceOf({ rule, status, sentence }: Check, { bankChange }: Compared): string {
+  return rule === "R11" && status === "pass" && bankChange ? `The bank account matches our record, ${bankChange}.` : sentence;
 }
 
 const NOT_CHECKED = "Not checked";

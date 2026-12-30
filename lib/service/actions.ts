@@ -3,12 +3,13 @@
  * who is acting, records it, and checks the invoice and the supplier's other open invoices again. All or nothing.
  */
 import { tx } from "../db/client";
-import { addHumanDecision, listAttempts } from "../db/decisions";
+import { addHumanDecision, listAttempts, listHumanDecisions } from "../db/decisions";
 import { addEvent } from "../db/events";
 import type { StoredRun } from "../db/runs";
+import { twoPeople } from "../rules/decisions";
 import type { Action } from "../types";
 import type { ActionResult } from "../views";
-import { reasonIn, whatTheyDid } from "./action-words";
+import { reasonIn, whatBothDid, whatTheyDid } from "./action-words";
 import { completeAnswer, findButton, whoActs } from "./answers";
 import { checkInvoice, checkWithOthers, isSettled, lockInvoice } from "./decide";
 import { applyEffects } from "./effects";
@@ -42,7 +43,9 @@ export async function act(ws: string, runId: string, sent: Action, attempt: numb
     await applyEffects(q, ws, run, decision, made);
 
     const trigger = `${person.name} ${did}`;
-    const elsewhere = `On ${run.reading?.invoiceNumber.value ?? "another invoice"}, ${trigger}`;
+    const { first, second } = twoPeople(await listHumanDecisions(q, ws, runId), [action.type]);
+    const byWhom = first && second ? whatBothDid(first.personName, second.personName, action) : trigger;
+    const elsewhere = `On ${run.reading?.invoiceNumber.value ?? "another invoice"}, ${byWhom}`;
     return (await checkWithOthers(q, ws, run, { trigger, event: null },
       { trigger: elsewhere, event: { whoKind: "person", who, text: `${elsewhere}.` } })).alsoChanged;
   });

@@ -55,7 +55,7 @@ export function Finished({ run, onChange, onReload }: FinishedProps) {
       title={[shortName(run.vendor?.name ?? reading?.supplierName.value ?? ""), reading?.invoiceNumber.value].filter(Boolean).join(", ") || run.file.name}
       status={<StatusPill kind={statusOf(run.state, run.outcome)} />}
       facts={[
-        { label: "Amount", value: reading && reading.total.value !== null ? <span className="whitespace-nowrap tabular-nums">{formatMoney(reading.total.value, reading.currency.value)}</span> : "Not read" },
+        ...amounts(run),
         { label: "Dated", value: reading?.invoiceDate.value ? formatDate(reading.invoiceDate.value) : "Not printed" },
         { label: "Order", value: run.order ? <Link href={`/orders/${run.order.number}`} className="whitespace-nowrap text-accent hover:underline">{run.order.number}</Link> : <bdi className="wrap-anywhere">{reading?.poNumber.value ?? "Not printed"}</bdi> },
         ...(run.finishedInMs !== null ? [{ label: "Checked in", value: formatSeconds(run.finishedInMs) }] : []),
@@ -84,6 +84,16 @@ export function Finished({ run, onChange, onReload }: FinishedProps) {
       }
     />
   );
+}
+
+/** After a credit note, less is paid than was billed. Then both amounts are shown. */
+function amounts({ reading, decision, outcome }: RunDetail) {
+  const billed = reading?.total.value ?? null;
+  if (!reading || billed === null) return [{ label: "Amount", value: "Not read" }];
+  const write = (amount: number) => <span className="whitespace-nowrap tabular-nums">{formatMoney(amount, reading.currency.value)}</span>;
+  const toPay = decision?.ledger.total ?? billed;
+  if (toPay === billed || outcome === "rejected") return [{ label: "Amount", value: write(billed) }];
+  return [{ label: "Amount to pay", value: write(toPay) }, { label: "Billed", value: write(billed) }];
 }
 
 /** When the bank details are the problem, they are marked on the invoice from the start. */

@@ -1,7 +1,7 @@
 "use client";
 /** What the frame and the screens share: the page name in the breadcrumb, and how many invoices wait for a person. */
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { getJson } from "@/lib/client/api";
 import type { SessionView } from "@/lib/views";
 
@@ -43,7 +43,16 @@ export function usePageName(name: string | null): void {
   const { setPageName } = useShell();
   useEffect(() => {
     setPageName(name);
-    if (name) document.title = `${name} | AP Clerk`;
     return () => setPageName(null);
   }, [name, setPageName]);
+
+  // Next.js sometimes adds its own title just after the page appears. Then ours is written again.
+  useLayoutEffect(() => {
+    if (!name) return;
+    const write = () => { document.title = `${name} | AP Clerk`; };
+    write();
+    const observer = new MutationObserver(write);
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
+  }, [name]);
 }

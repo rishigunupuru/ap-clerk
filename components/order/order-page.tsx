@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shell/page-header";
 import { useShell } from "@/components/shell/shell-state";
 import { Button } from "@/components/ui/button";
+import { NextExample } from "@/components/run/next-steps";
 import { formatDate, midSentence, shortName } from "@/lib/client/format";
 import type { StartedRun } from "@/lib/client/use-order";
 import { formatRupees } from "@/lib/money";
@@ -49,6 +50,9 @@ export function OrderPage({ order, cameFrom, started, isWorking, onChange, onRel
 
   const { checked, saved, savedNow } = delivery;
   const canRunLive = exampleOf(order) === "delivery" && !isWorking && !checked;
+  const hasRunLive = started.length > 0;
+  // While a question is open, the next example is up here. After that it ends the result.
+  const exampleKey = order.invoices.some(isWaiting) ? exampleOf(order) : null;
   // Right after a delivery, an open question or its result comes first. The page source has the order that phones show, and so does the Tab key.
   const hasNews = saved !== null && !checked && (answers.closed !== null || order.invoices.some(isWaiting));
 
@@ -80,9 +84,9 @@ export function OrderPage({ order, cameFrom, started, isWorking, onChange, onRel
 
   return (
     <>
-      <PageHeader title={`${order.number}, ${midSentence(order.title)}`} back={cameFrom ? { href: `/runs/${cameFrom}`, label: "Back to the invoice" } : { href: "/orders", label: "Back to all orders" }} facts={factsAbout(order)}
-        actions={saved && !checked && !isWorking ? <Button icon="refresh" onClick={() => setReplays(replays + 1)}>Show the change again</Button>
-          : canRunLive && <Button icon="play" onClick={() => onStartExample("delivery")}>Run this example live</Button>} />
+      <PageHeader title={`${order.number}, ${midSentence(order.title)}`} back={cameFrom ? { href: `/runs/${cameFrom}`, label: "Back to the invoice", always: true } : { href: "/orders", label: "Back to all orders" }} facts={factsAbout(order)}
+        actions={saved && !checked && !isWorking ? <><Button icon="refresh" onClick={() => setReplays(replays + 1)}>Show the change again</Button>{exampleKey && <NextExample exampleKey={exampleKey} />}</>
+          : canRunLive && <Button icon={hasRunLive ? "refresh" : "play"} onClick={() => onStartExample("delivery")}>{hasRunLive ? "Run again" : "Run this example live"}</Button>} />
 
       {isWorking ? <LiveReadings order={order} started={started} /> : (
         <>

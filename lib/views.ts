@@ -140,7 +140,9 @@ export interface RunDetail {
   acting: PersonView | null;
   /** First approval of a two-person decision, if one is waiting for the second. */
   firstApproval: { person: PersonView; actionLabel: string; reason: string | null } | null;
-  /** While a bank change waits for the second person: "This also releases SBP-774, ₹1,00,800, and holds SBP-801 and SBP-802." */
+  /** On an approved invoice: "Our record changed to the account ending 0099 after this was approved. Check with the supplier before paying." */
+  accountChanged: string | null;
+  /** While a bank change waits for the second person: "This also releases SBP-774, ₹1,00,800. SBP-801 and SBP-802 are already approved for the old account." */
   alsoChanges: string | null;
   timeline: TimelineItem[];
   attempts: AttemptView[];
@@ -328,8 +330,8 @@ export interface MonthEndView {
   total: Paise;
   rows: {
     poNumber: string; vendorName: string; what: string; quantity: string; amount: Paise;
-    /** Why it isn't approved yet. */
-    why: string; runId: string | null;
+    /** Why it isn't approved yet. The link goes to the open invoice, or else to the one that was rejected. */
+    why: string; runId: string | null; hasOpenInvoice: boolean;
     /** The suggested line: both accounts, for the same amount. */
     debitAccount: string;
     creditAccount: string;

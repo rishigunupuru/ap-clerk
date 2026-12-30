@@ -15,7 +15,7 @@ export function suggestedOrders(facts: Facts, question: Question | null, taxable
   const numbers = ordersToConfirm(question);
   return numbers.map((poNumber) => {
     const order = facts.purchaseOrders.find((one) => one.number === poNumber)!;
-    const { checks } = evaluate({ ...facts, decisions: [...facts.decisions, sayYes(poNumber, facts.today)] });
+    const { checks, lineMatches } = evaluate({ ...facts, decisions: [...facts.decisions, sayYes(poNumber, facts.today)] });
     const passes = (rule: string) => checks.find((check) => check.rule === rule)!.status === "pass";
     const { number: poNo, title, value, lines } = order;
     return {
@@ -23,7 +23,7 @@ export function suggestedOrders(facts: Facts, question: Question | null, taxable
       lines: lines.map(({ lineNo, description, qty, unit, unitPrice }) => ({ lineNo, description, qty, unit, amount: Math.round(qty * unitPrice) })),
       reasons: [
         { fits: true, text: numbers.length === 1 ? "It is the only open order from this supplier that fits." : `It is one of ${numbers.length} open orders from this supplier that fit.` },
-        { fits: passes("R10"), text: aboutValue(order, facts, taxable) },
+        { fits: passes("R10"), text: aboutValue(order, facts, taxable, order.kind === "goods" && lineMatches[0]?.how === "bundle") },
         { fits: passes("R9"), text: `${aboutDelivery(order, facts)}${passes("R9") ? "" : " That doesn't cover this invoice."}` },
       ],
     };
@@ -35,9 +35,13 @@ function sayYes(poNumber: string, today: string): HumanDecision {
   return { id: "if-yes", action: { type: "confirm_po", poNumber }, personId: id, personName: name, role, at: today };
 }
 
-function aboutValue(order: PurchaseOrder, facts: Facts, taxable: Paise): string {
+/** `isLumpSum` is true when the rules took one amount for the whole order, because it is the same or close. */
+function aboutValue(order: PurchaseOrder, facts: Facts, taxable: Paise, isLumpSum: boolean): string {
   if (within1Rupee(order.value, taxable)) return `It is worth ${formatRupees(order.value)} before tax, the same as this invoice.`;
-  return `It has ${formatRupees(Math.max(0, order.value - usedOn(order, facts.others)))} left before tax, and this invoice bills ${formatRupees(taxable)}.`;
+  const left = order.value - usedOn(order, facts.others);
+  const more = taxable - order.value;
+  if (isLumpSum && left === order.value) return `It is worth ${formatRupees(order.value)} before tax. This invoice is close: ${formatRupees(Math.abs(more))} ${more > 0 ? "more" : "less"}.`;
+  return `It has ${formatRupees(Math.max(0, left))} left before tax, and this invoice bills ${formatRupees(taxable)}.`;
 }
 
 function aboutDelivery(order: PurchaseOrder, facts: Facts): string {

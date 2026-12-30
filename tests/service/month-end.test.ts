@@ -6,6 +6,7 @@ import { PURCHASE_ORDERS } from "@/lib/demo/data";
 import { debitAccountFor } from "@/lib/demo/accounts";
 import type { MonthEndView } from "@/lib/views";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
+import { fileFor } from "../support/replay";
 import { delivery, Visitor } from "../support/visitor";
 
 setUpServiceDatabase("month_end");
@@ -43,6 +44,31 @@ it("follows what arrives and what is approved", async () => {
   const after = await monthEnd(visitor);
   expect(after.rows.find((row) => row.poNumber === "PO-2015")).toMatchObject({ quantity: "2,500 cartons", amount: 24_000_000, runId: "start-delivery-3" });
   expect(after.total).toBe(before.total + 24_000_000);
+});
+
+it("a rejected invoice did arrive: the line says so, links to it, and isn't counted as an open question", async () => {
+  const visitor = new Visitor("examples");
+  await visitor.act("start-short", { type: "reject", why: "wrong_invoice" });
+  await visitor.act("start-messy", { type: "reject", why: "no_po" });
+  const { rows } = await monthEnd(visitor);
+  const row = (po: string) => rows.find((one) => one.poNumber === po);
+  expect(row("PO-2004")).toMatchObject({ why: "NOS-355 was rejected. Waiting for a corrected invoice.", runId: "start-short", hasOpenInvoice: false, amount: 33_600_000 });
+  expect(row("PO-2011"), "the only order it fitted").toMatchObject({ why: "NOS-360 was rejected. Waiting for a corrected invoice.", runId: "start-messy", hasOpenInvoice: false });
+  expect(row("PO-2009")).toMatchObject({ why: "No invoice has arrived yet.", runId: null, hasOpenInvoice: false });
+  expect(row("PO-2005")).toMatchObject({ runId: "start-bank", hasOpenInvoice: true });
+});
+
+it("a corrected invoice takes the place of the rejected one, and a rejected copy is never waited for", async () => {
+  const visitor = new Visitor("examples");
+  await visitor.act("start-short", { type: "reject", why: "wrong_invoice" });
+  const corrected = await visitor.upload(await fileFor("short"));
+  const why = async (po: string) => (await monthEnd(visitor)).rows.find((one) => one.poNumber === po)!;
+  expect(await why("PO-2004")).toMatchObject({ why: expect.stringMatching(/^NOS-355: held/), runId: corrected.id, hasOpenInvoice: true });
+
+  const [copy] = await visitor.example("bank", true);
+  expect(copy.decision!.headline).toBe("R6");
+  await visitor.act(copy.id, { type: "reject", why: "duplicate" });
+  expect(await why("PO-2005")).toMatchObject({ runId: "start-bank", hasOpenInvoice: true });
 });
 
 const setClock = (day: string) => vi.setSystemTime(new Date(`${day}T12:00:00+05:30`));

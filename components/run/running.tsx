@@ -19,10 +19,11 @@ interface RunningProps {
 }
 
 export function Running({ file, fileName, stages, startedAt }: RunningProps) {
-  const running = stages.findIndex((stage) => stage.status === "running");
   // Between two steps nothing is running for a moment. The next one is about to start.
-  const at = running === -1 ? Math.max(0, stages.findIndex((stage) => stage.status === "waiting")) : running;
-  const { title, text } = nowDoing(stages[at], file);
+  const current = stages.find((stage) => stage.status === "running") ?? stages.find((stage) => stage.status === "waiting");
+  // Without one, all steps are done and only the finished invoice still has to arrive.
+  const { title, text } = current ? nowDoing(current, file) : ALL_DONE;
+  const number = current ? stages.indexOf(current) + 1 : stages.length;
   return (
     <RunLayout
       title={fileName ?? "New invoice"}
@@ -30,9 +31,9 @@ export function Running({ file, fileName, stages, startedAt }: RunningProps) {
       facts={file ? [{ label: "Pages", value: file.pages }] : undefined}
       tracker={<StepTracker stages={stages} outcome={null} startedAt={startedAt} />}
       decision={
-        <DecisionCard tone="accent" icon="working" strip={`Step ${at + 1} of 7`} stripEnd={<span className="max-sm:hidden">No one is needed yet</span>} title={title}>
+        <DecisionCard tone="accent" icon="working" strip={`Step ${number} of 7`} stripEnd={current && <span className="max-sm:hidden">No one is needed yet</span>} title={title}>
           <p className="mt-1 text-base text-ink-soft">{text}</p>
-          <p className="mt-3 text-xs text-ink-faint">You can leave this page. The check carries on, and the invoice will be in your list.</p>
+          {current && <p className="mt-3 text-xs text-ink-faint">You can leave this page. The check carries on, and the invoice will be in your list.</p>}
         </DecisionCard>
       }
       invoice={<InvoiceFile file={file} />}
@@ -41,13 +42,15 @@ export function Running({ file, fileName, stages, startedAt }: RunningProps) {
   );
 }
 
+const ALL_DONE = { title: "All seven steps are done", text: "The result is saved and opens in a moment." };
+
 function nowDoing({ key, summary }: Stage, file: RunDetail["file"] | null): { title: string; text: string } {
   if (key === "receive") return { title: "Opening the file", text: "Checking its type, size and number of pages before anything is read." };
   if (key !== "read") return { title: "Fixed rules are checking the invoice", text: "No AI decides anything. The same facts always give the same answer." };
   return {
     title: `Claude is reading ${file ? count(file.pages, "page") : "the invoice"}`,
     text: summary?.includes("scan")
-      ? "This is a scan, so it is read twice. The two readings must agree before anything is checked."
+      ? "This is a scan, so it is read twice. Both readings must agree on the key fields, such as the total and the bank account."
       : "Every value comes with the exact words it was copied from. Code then looks for those words in the PDF.",
   };
 }
@@ -59,7 +62,7 @@ const WHAT_IT_DOES: Record<StageKey, string> = {
   vendor: "Do we know the supplier? Is the tax right? Have we had this bill before?",
   match: "Does it match the order, the price and what arrived?",
   payment: "Is the bank account the one on file?",
-  decide: "One outcome, and one question to one person if something is wrong.",
+  decide: "One outcome. If something is wrong, one question for the right person. Some answers need a second person.",
 };
 
 const LOOKS: Record<StageStatus, { icon: IconName; colour: string }> = {

@@ -3,7 +3,7 @@ const DECISIONS = [
   {
     choice: "A person decides every price rise",
     instead: "Approving small rises automatically",
-    why: "The order is the price we agreed to pay. A rise of up to 2%, and up to ₹5,000 in total on one order, needs the buyer. Anything larger also needs the finance lead. Rises are added up per order, so ten small ones can't slip through.",
+    why: "The order is the price we agreed to pay. A rise of up to 2%, and up to ₹5,000 in total on one order, needs the buyer. Anything larger also needs the finance lead. Rises are added up per order, so ten small ones can't slip through. The 2% and ₹5,000 limits are our assumption. A company sets its own, stricter ones in its policy.",
     cost: "The buyer gets a question even for a very small rise.",
   },
   {

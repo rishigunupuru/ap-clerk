@@ -25,6 +25,7 @@ interface NextTaskProps {
 
 /** Where the questions on this page are, for a link that jumps to them. */
 export const QUESTIONS_ID = "questions";
+export const DELIVERY_ID = "delivery";
 
 export function NextTask({ order, delivery, answers }: NextTaskProps) {
   const { waiting, sending, problem, closed, answeredId, answer } = answers;
@@ -59,7 +60,11 @@ export function NextTask({ order, delivery, answers }: NextTaskProps) {
         ))}
         {others.map((invoice) => <OtherQuestion key={invoice.id} invoice={invoice} />)}
       </div>
-      {isFormOpen && <DeliveryForm order={order} delivery={delivery} waiting={heldAmount > 0 ? formatRupees(heldAmount) : null} takesFocus={wantsForm || delivery.isBack} />}
+      {isFormOpen && (
+        <div id={DELIVERY_ID} tabIndex={-1} className="scroll-mt-16 outline-none">
+          <DeliveryForm order={order} delivery={delivery} waiting={heldAmount > 0 ? formatRupees(heldAmount) : null} takesFocus={wantsForm || delivery.isBack} />
+        </div>
+      )}
       {canReceive && !isFormOpen && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-ink-soft"><span className="font-medium text-ink">{amountOf(toCome, order.lines)}</span> still to come</p>

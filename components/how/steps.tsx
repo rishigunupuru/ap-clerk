@@ -7,11 +7,11 @@ import type { StageKey } from "@/lib/types";
 const STEPS: Record<StageKey, { does: string; ai: string }> = {
   receive: { ai: "No", does: "Checks the file's type, size and pages, takes a fingerprint of it, and pulls out the PDF's own text." },
   read: { ai: "Yes", does: "Claude returns each field with the words it copied. It doesn't see our records." },
-  check_reading: { ai: "Scans only", does: "Checks that the sums add up and that the copied words are in the PDF. A scan has no text to compare with, so a second Claude model reads it again and both must agree." },
+  check_reading: { ai: "Scans only", does: "Checks that the sums add up and that the copied words are in the PDF. A scan has no text to compare with, so a second Claude model reads it again. Both must agree on the number, date, tax number, PO number, bank account and totals." },
   vendor: { ai: "No", does: "Is the supplier approved? Are the tax number, GST type and rate right? Have we had this invoice before?" },
   match: { ai: "No", does: "Finds the purchase order. Then compares the price, the quantity received and the money left on the order." },
   payment: { ai: "No", does: "Compares the bank account with our record. Applies the sign-off and age limits, if the policy sets them." },
-  decide: { ai: "No", does: "Gives one outcome. If something is wrong, it asks one person one question." },
+  decide: { ai: "No", does: "Gives one outcome. If something is wrong, it asks the right person one question. Some answers need a second person." },
 };
 
 export function SevenSteps() {

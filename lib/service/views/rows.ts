@@ -43,11 +43,11 @@ export function needsPerson({ outcome }: { outcome: Outcome | null }): boolean {
   return outcome === "held" || outcome === "needs_review";
 }
 
-/** "On SBP-803, Farhan confirmed the supplier changed banks" -> "Farhan agreed on SBP-803" */
+/** "On SBP-803, Asha and Farhan agreed that the supplier changed banks" -> "Asha and Farhan agreed on SBP-803" */
 function inShort(trigger: string): string {
-  const [, invoice, who, did] = /^On (.+), (\w+) (.+)$/.exec(trigger) ?? [];
+  const [, invoice, who, did] = /^On (.+), (\w+(?: and \w+)?) (.+)$/.exec(trigger) ?? [];
   if (trigger === "Checked again") return "another check";
   if (!invoice) return trigger.replace(/delivery GRN-\d+$/, "the delivery");
   if (did === "rejected the invoice") return `${who} rejected ${invoice}`;
-  return `${who} ${who === personFor("finance_lead").name ? "agreed" : "answered"} on ${invoice}`;
+  return `${who} ${who.endsWith(personFor("finance_lead").name) ? "agreed" : "answered"} on ${invoice}`;
 }

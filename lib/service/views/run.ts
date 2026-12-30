@@ -11,6 +11,7 @@ import type { ActionType, Decision, Facts, HumanDecision, RuleId, Stage } from "
 import type { OriginalInvoice, RunDetail } from "../../views";
 import { buttonWords, reasonIn } from "../action-words";
 import { whatElseChanges } from "../bank-preview";
+import { accountChangedSince, howAccountChanged } from "../bank-record";
 import { todayInIndia } from "../clock";
 import { noSuchInvoice } from "../errors";
 import { failStuckRuns } from "../stuck";
@@ -36,14 +37,17 @@ export async function runView(ws: string, runId: string): Promise<RunDetail> {
   const shownStages = WAITING_STAGES.map((waiting) => ({ ...waiting, ...stages.find((stage) => stage.key === waiting.key), name: waiting.name }));
 
   const progress = { ...run, mainProblem: decision?.failed[0] ?? null, stages: Object.fromEntries(stages.map((stage) => [stage.key, stage.status])) };
+  const steps = stepsOf(progress);
+  const notNeeded = steps.filter((step) => step.status === "not_needed").map((step) => step.key);
+  const bankChange = vendor ? await howAccountChanged(ws, vendor) : null;
 
   return {
     id: run.id,
     state: run.state,
     stages: shownStages,
-    steps: stepsOf(progress),
+    steps,
     stoppedAt: stoppedAt(progress),
-    checks: facts && decision && read ? compareChecks({ facts, decision, ...read, original }) : [],
+    checks: facts && decision && read ? compareChecks({ facts, decision, ...read, original, bankChange }, notNeeded) : [],
     suggestedOrders: facts && decision ? suggestedOrders(facts, decision.question, decision.ledger.taxable) : [],
     duplicateOf: original,
     outcome: run.outcome,
@@ -56,6 +60,7 @@ export async function runView(ws: string, runId: string): Promise<RunDetail> {
     file: { name: run.file.name, mime: run.file.mime, pages: run.file.pages, url: `/api/runs/${run.id}/file` },
     acting: PEOPLE.find((person) => person.id === decision?.question?.personId) ?? null,
     firstApproval: decision && firstApproval(decision, answers),
+    accountChanged: run.outcome === "approved" && vendor ? await accountChangedSince(ws, vendor) : null,
     alsoChanges: isBankChange(decision) ? await whatElseChanges(ws, runId) : null,
     timeline,
     attempts,

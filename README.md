@@ -1,6 +1,6 @@
 # AP Clerk
 
-**A supplier invoice takes about 10 minutes of a payables team's time. AP Clerk reads and checks it in about 6 seconds, and asks one person one question when something is wrong.**
+**A supplier invoice takes about 10 minutes of a payables team's time. AP Clerk reads and checks it in about 6 seconds, and asks the right person one question when something is wrong.**
 
 [Open the live app](https://ai-ap-clerk.vercel.app) and press **Run an example**. No login needed.
 
@@ -9,8 +9,8 @@
 ## What to try first
 
 1. **A messy scan with no PO number.** It works out which order the invoice belongs to, says why, and asks a person to confirm.
-2. **One delivery, three invoices.** Record 10,000 cartons. Two invoices are approved for payment by themselves. The third stays held, because its bank account isn't the one on file.
-3. **Upload your own invoice,** or use **Try to fool it** to change a price, swap the bank account or hide an instruction in the PDF.
+2. **One delivery, three invoices.** Record 10,000 cartons. Two invoices are then approved with no further question. The third stays held, because its bank account isn't the one on file.
+3. **Try to fool it:** change a price, swap the bank account or hide an instruction in the PDF. You can also upload your own invoice. It's read live, then stopped if it isn't addressed to the demo company.
 
 ## How it works
 
@@ -20,14 +20,14 @@
 flowchart LR
   A[Receive] --> B[Read<br/>Claude] --> C[Check the<br/>reading] --> D[Supplier, tax,<br/>duplicates] --> E[Order and<br/>delivery] --> F[Bank account<br/>and limits] --> G[Decide]
   G -->|everything matches| H[Approved for payment]
-  G -->|something is wrong| I[One question<br/>for one person]
+  G -->|something is wrong| I[One question for<br/>the right person]
   I -->|answer or delivery| C
 ```
 
-- **Claude only copies what is printed.** It never sees our orders or bank records and can't approve anything, so text hidden in a PDF has nothing to control.
-- **The reading is checked by code,** never by asking Claude how sure it is. Quoted words must be in the PDF, scans are read twice by two different models, and the sums must add up.
+- **Claude only copies what is printed.** It never sees our orders or bank records and can't approve anything, so an instruction hidden in a PDF has nothing to control. In a digital PDF, common wordings of such text also go to a person.
+- **The reading is checked by code,** never by asking Claude how sure it is. Quoted words must be in the PDF, and the sums must add up. A small, cheap model (Claude Haiku) reads every invoice. A scan has no text to check against, so a different model (Claude Sonnet) reads it too, and both must agree on the key fields.
 - **17 fixed rules** compare the invoice with our records. The same facts always give the same answer.
-- **An answer or a delivery rechecks every invoice it affects,** without using AI again.
+- **An answer or a delivery rechecks every invoice it affects,** without using AI again. Changing a bank account or accepting a large price rise takes two people.
 
 ## What was measured
 
@@ -47,7 +47,7 @@ The 10 minutes comes from an [APQC benchmark](https://www.cfo.com/news/how-to-bu
 
 | Decision | Why |
 |---|---|
-| Every price rise needs a person, and a large one needs two | Small rises add up, so they're counted per order |
+| Every price rise needs a person, and one above 2% or ₹5,000 needs two | Small rises add up, so they're counted per order. Both limits are assumptions that a company's policy can tighten |
 | No PO number goes to a person, even when only one order fits | Many organisations run "No PO, no pay" |
 | No link for confirming deliveries by phone | Anyone holding the link could confirm goods that never came |
 | A supplier's delivery note is only a claim | The receiver has to enter what they counted |
@@ -87,7 +87,7 @@ The tables and demo data are created on the first visit. Without a Claude key, u
 npm test
 ```
 
-The database tests use `TEST_DATABASE_URL`, or `postgres://clerk:clerk@localhost:5432/clerk_test`.
+The database tests use `TEST_DATABASE_URL`, or `postgres://clerk:clerk@localhost:5432/clerk_test`. `npm run test:browser` clicks through every example. It needs a running copy of the app and Playwright on the machine.
 
 | Setting | For |
 |---|---|

@@ -8,12 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
-    "@pdf-lib/fontkit": "^1.1.1",
-    "geist": "^1.10.0",
     "next": "16.5.3",
     "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",

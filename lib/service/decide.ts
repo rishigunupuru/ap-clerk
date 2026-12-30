@@ -12,7 +12,7 @@ import { livePolicy } from "../db/policies";
 import { getRun, listInvoices, saveStage, type StoredRun } from "../db/runs";
 import { evaluate } from "../rules";
 import { applyCorrections } from "../rules/decisions";
-import type { Decision, OtherInvoice, Outcome, RuleId, Stage } from "../types";
+import type { Decision, OtherInvoice, Outcome, Stage } from "../types";
 import type { ChangedRun } from "../views";
 import { todayInIndia } from "./clock";
 import { noSuchInvoice, outOfDate } from "./errors";
@@ -28,8 +28,6 @@ export interface CheckResult extends ChangedRun {
   poNumber: string | null;
   decision: Decision;
   stages: Stage[];
-  /** The rules that stopped it before. */
-  failedBefore: RuleId[];
   /** False when the rules gave exactly the same answer as last time. Nothing is saved then. */
   isNew: boolean;
 }
@@ -88,7 +86,6 @@ export async function checkInvoice(q: Query, ws: string, runId: string, cause: C
   return {
     runId, invoiceNumber: reading.invoiceNumber.value, total: decision.ledger.total, poNumber: decision.poNumber,
     before: before.outcome, after: decision.outcome, sentence: decision.sentence, decision, stages, isNew,
-    failedBefore: before.decision?.failed ?? [],
   };
 }
 
@@ -115,8 +112,8 @@ export async function recheckOpen(
     for (const { runId } of open) {
       const result = await checkInvoice(q, ws, runId, cause);
       // "Before" always means before the first round.
-      const { before, failedBefore } = results.get(runId) ?? result;
-      results.set(runId, { ...result, before, failedBefore });
+      const { before } = results.get(runId) ?? result;
+      results.set(runId, { ...result, before });
       anyNew ||= result.isNew;
     }
     if (!anyNew) return [...results.values()];

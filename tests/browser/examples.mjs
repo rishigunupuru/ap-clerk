@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { newVisitor, openBrowser } from "./support/visitor.mjs";
+import { newVisitor, openBrowser, PHONE } from "./support/visitor.mjs";
 
 let browser;
 before(async () => { browser = await openBrowser(); });
@@ -92,6 +92,18 @@ test("delivery: the preview saves nothing, then 10,000 cartons approve two invoi
   visitor.nothingElseWentWrong();
 });
 
+test("delivery: on a very narrow screen, words that don't fit in a bar are left out and never cut off", async () => {
+  const visitor = await newVisitor(browser, { width: 320, height: 800 });
+  await visitor.open("/orders/PO-2015");
+  await count(visitor, "10,000");
+  const amount = visitor.main.locator("[title='Held, ₹2,52,000']").getByText("₹2,52,000");
+  await visitor.page.waitForTimeout(700); // the bars grow to their width first
+  const isBelowItsLine = await amount.evaluate((words) => words.getBoundingClientRect().top >= words.parentElement.getBoundingClientRect().bottom);
+  assert.equal(isBelowItsLine, true, "the amount is hidden as a whole");
+  await visitor.see("₹7,56,000 approved for payment, ₹2,52,000 held");
+  visitor.nothingElseWentWrong();
+});
+
 test("delivery: the third invoice is settled on the same page, and a new bank account settles SBP-774 too", async () => {
   const visitor = await newVisitor(browser);
   await visitor.open("/orders/PO-2015");
@@ -138,9 +150,22 @@ test("short: Ravi records the last 20 chairs, and the invoice he came from is ap
   await visitor.see("If you record it, the invoice moves to approved for payment.");
   await visitor.press("Record 20 received and 5 rejected");
   await visitor.see("Ravi recorded 20 chairs received and 5 rejected");
+  await visitor.page.setViewportSize(PHONE); // where the link at the top leads to the orders, not to the invoice
   await visitor.follow("Back to the invoice");
   await visitor.outcome("Approved");
   await visitor.see(/Ravi recorded delivery GRN-3101/);
+  visitor.nothingElseWentWrong();
+});
+
+test("short: after a credit note, the top of the page shows the amount to pay beside the amount billed", async () => {
+  const visitor = await newVisitor(browser);
+  await visitor.example(SHORT);
+  await visitor.main.getByRole("radio", { name: /^Record a credit note for 20 chairs/ }).check();
+  await visitor.main.getByLabel("Credit note number").fill("NOS/CN/12");
+  await visitor.press("Record the answer");
+  await visitor.see("₹3,96,480 is approved against PO-2004");
+  const facts = await visitor.main.locator("dl").first().innerText();
+  assert.match(facts.replace(/\s+/g, " "), /^Amount to pay ₹3,96,480 Billed ₹4,95,600 Dated/);
   visitor.nothingElseWentWrong();
 });
 

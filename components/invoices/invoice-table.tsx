@@ -7,7 +7,7 @@ import { StepBar } from "@/components/ui/step-bar";
 import { stepLabel } from "@/components/ui/steps";
 import { LoadingRows, Row, RowLink, Table, Td, Th } from "@/components/ui/table";
 import { Words } from "@/components/words";
-import { formatCost, formatDate, formatSeconds, shortName } from "@/lib/client/format";
+import { formatCost, formatDate, formatSeconds, formatTime, shortName } from "@/lib/client/format";
 import type { RunListItem } from "@/lib/views";
 import { SortHeading, type Sorting } from "./sort-heading";
 
@@ -27,7 +27,7 @@ export function InvoiceTable({ runs, sorting }: InvoiceTableProps) {
         {sorting ? <SortHeading {...sorting} label="Amount" high="amount_high" low="amount_low" number className="w-22" /> : <Th number className="w-22">Amount</Th>}
         <Th className="md:pl-5">What happened</Th>
         <Th className="w-21">Waiting for</Th>
-        {sorting && <Th number className="w-28 max-xl:hidden">Time and cost</Th>}
+        {sorting && <Th number className="w-36 max-xl:hidden">Time and cost</Th>}
         <Th className={sorting ? "w-36 xl:w-42 xl:pl-6" : "w-36"}>Status and steps</Th>
       </>
     }>
@@ -41,6 +41,7 @@ function InvoiceRow({ run, isFull }: { run: RunListItem; isFull: boolean }) {
   const number = run.invoiceNumber ?? (isRunning ? "Not read yet" : "No number");
   const date = run.invoiceDate && formatDate(run.invoiceDate);
   const work = run.finishedInMs !== null && { time: formatSeconds(run.finishedInMs), cost: run.costMicroUsd === 0 ? "$0" : formatCost(run.costMicroUsd) };
+  const startedAt = `Run ${formatTime(run.createdAt)}`;
   return (
     <Row>
       <Td className="wrap-anywhere max-md:order-1">
@@ -59,12 +60,13 @@ function InvoiceRow({ run, isFull }: { run: RunListItem; isFull: boolean }) {
       <Td wide className="wrap-anywhere text-ink-soft max-md:order-3 md:pl-5">
         <Words>{run.isHistory ? `Approved for payment on ${formatDate(run.createdAt.slice(0, 10))}.` : run.short}</Words>
         <span className="block text-xs/4.5 text-ink-faint">{progressOf(run)}</span>
-        {isFull && work && <span className="block text-xs/4.5 text-ink-faint xl:hidden">Took {work.time}, cost {work.cost}</span>}
+        {isFull && !run.isHistory && <span className="block text-xs/4.5 text-ink-faint xl:hidden">{startedAt}{work && `. Took ${work.time}, cost ${work.cost}`}</span>}
       </Td>
       <Td className="max-md:order-5 max-md:justify-self-end"><span className="sr-only md:hidden">Waiting for: </span><PersonName person={run.waitingFor} /></Td>
       {isFull && (
         <Td number className="first-letter:uppercase max-xl:hidden!">
-          {work ? <>{work.time}<span className="block text-xs/4.5 text-ink-faint">{work.cost}</span></> : <span className="text-ink-faint">{isRunning ? "Running" : run.isHistory ? "Not run here" : "Not finished"}</span>}
+          {work ? `${work.time}, ${work.cost}` : <span className="text-ink-faint">{isRunning ? "Running" : run.isHistory ? "Not run here" : "Not finished"}</span>}
+          {!run.isHistory && <span className="block text-xs/4.5 text-ink-faint">{startedAt}</span>}
         </Td>
       )}
       <Td className={`max-md:order-4 ${isFull ? "xl:pl-6" : ""}`}>
