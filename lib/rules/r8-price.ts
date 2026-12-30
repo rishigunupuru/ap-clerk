@@ -1,0 +1,100 @@
+/**
+ * R8s and R8: is anything billed above the price on the order?
+ * A small rise needs the buyer. A large one, or a charge that isn't on the order, needs the buyer and then the finance lead.
+ */
+import { DEFAULT_SETTINGS } from "../demo/data";
+import { formatRupees } from "../money";
+import { personFor } from "../people";
+import type { Facts, OtherInvoice, Paise, PurchaseOrder } from "../types";
+import type { Bill } from "./bill";
+import { decisionsOf, reasonOf, sinceLastChange, twoPeople } from "./decisions";
+import { choice, fail, note, pass, rejectChoice, type RuleResult } from "./results";
+import { number, plural, thing } from "./words";
+
+export interface PriceRise {
+  amount: Paise;
+  /** How far above the agreed price, in percent. Infinite for a charge that isn't on the order. */
+  percent: number;
+  sentence: string;
+}
+
+/** Every line billed above its agreed price. Up to ₹1 on a line is rounding. */
+export function findPriceRises(bill: Bill, order: PurchaseOrder): PriceRise[] {
+  const higher = bill.lines.map(({ poLine, qty, unitPrice }) => {
+    const agreed = poLine.unitPrice;
+    const billed = unitPrice ?? agreed;
+    return {
+      amount: Math.round((billed - agreed) * (qty ?? 0)),
+      percent: agreed > 0 ? ((billed - agreed) / agreed) * 100 : Infinity,
+      sentence: `${formatRupees(billed)} a ${thing(poLine)} against ${formatRupees(agreed)} on ${order.number}`,
+    };
+  });
+  const notOnOrder = bill.extras.map((line) => ({
+    amount: line.amount ?? 0,
+    percent: Infinity,
+    sentence: `"${line.description}" isn't on ${order.number}`,
+  }));
+  return [...higher, ...notOnOrder].filter((rise) => rise.amount > 100);
+}
+
+export function totalRise(rises: PriceRise[]): Paise {
+  return rises.reduce((sum, rise) => sum + rise.amount, 0);
+}
+
+export function checkPrice(facts: Facts, order: PurchaseOrder, bill: Bill, rises: PriceRise[], approvedOnOrder: OtherInvoice[]): RuleResult[] {
+  if (order.kind === "service") {
+    const reason = "Services are checked by amount, not by unit price.";
+    return [pass("R8s", reason), pass("R8", reason)];
+  }
+  if (rises.length === 0) return [comparePrices(bill, order), pass("R8", `Nothing is above the prices on ${order.number}.`)];
+
+  // A policy can tighten the limits, never loosen them past the defaults.
+  const maxPercent = Math.min(facts.settings.smallPriceRisePct, DEFAULT_SETTINGS.smallPriceRisePct);
+  const maxAmount = Math.min(facts.settings.smallPriceRisePerPo, DEFAULT_SETTINGS.smallPriceRisePerPo);
+
+  // Earlier rises on the same order count too, so ten small ones can't add up unnoticed.
+  const amount = totalRise(rises);
+  const earlier = approvedOnOrder.reduce((sum, other) => sum + other.acceptedPriceRise, 0);
+  const isSmall = amount + earlier <= maxAmount && rises.every((rise) => rise.percent <= maxPercent + 0.0001);
+
+  const [worst] = [...rises].sort((a, b) => b.amount - a.amount);
+  const percent = worst.percent === Infinity ? "" : `, ${number(Math.round(worst.percent * 10) / 10)}% more`;
+  const more = rises.length > 1 ? ` With ${rises.length - 1} more ${plural("line", rises.length - 1)}, that adds ${formatRupees(amount)}.` : ` That adds ${formatRupees(amount)}.`;
+  const before = earlier > 0 ? ` Earlier price rises on this order: ${formatRupees(earlier)}.` : "";
+  const sentence = `${worst.sentence}${percent}.${more}${before}`;
+  const details = { expected: `Prices on ${order.number}`, found: `${formatRupees(amount)} more`, atRisk: amount };
+
+  const decisions = sinceLastChange(facts.decisions);
+  const reject = rejectChoice("Reject, ask for an invoice at the agreed price", "wrong_invoice");
+  const accept = (label: string, needsReason: boolean) => choice(label, { type: "accept_price" }, "main", needsReason);
+
+  if (isSmall) {
+    const accepted = decisionsOf(decisions, "accept_price").find((d) => d.role === "buyer");
+    return [
+      accepted
+        ? note("R8s", `${sentence} ${accepted.personName} accepted it.`, details)
+        : fail("R8s", sentence, { role: "buyer", text: `${sentence} Do you accept this price?`, choices: [accept(`Accept ${formatRupees(amount)} more`, false), reject] }, details),
+      pass("R8", "The price rise is within the small limits."),
+    ];
+  }
+
+  const small = note("R8s", "The price rise is above the small limits, so two people must accept it.");
+  const { first, second } = twoPeople(decisions, ["accept_price"]);
+  if (first && second) return [small, note("R8", `${sentence} ${first.personName} and ${second.personName} accepted it.`, details)];
+  if (first) {
+    return [small, fail("R8", `${sentence} ${first.personName} accepted it. ${personFor("finance_lead").name} must agree too.`, {
+      role: "finance_lead", text: `${first.personName} accepted ${formatRupees(amount)} above the order price${reasonOf(first)}. Do you agree?`,
+      choices: [accept(`Agree to ${formatRupees(amount)} more`, false), reject],
+    }, details)];
+  }
+  return [small, fail("R8", sentence, {
+    role: "buyer", text: `${sentence} Did you agree to this? The finance lead must agree too.`, choices: [accept(`Accept ${formatRupees(amount)} more`, true), reject],
+  }, details)];
+}
+
+/** Paying less than agreed is fine, but worth a note. */
+function comparePrices(bill: Bill, order: PurchaseOrder): RuleResult {
+  const lower = bill.lines.find(({ poLine, unitPrice }) => unitPrice !== null && unitPrice < poLine.unitPrice);
+  if (!lower) return pass("R8s", `Prices match ${order.number}.`);
+  return note("R8s", `${formatRupees(lower.unitPrice!)} a ${thing(lower.poLine)}, below the ${formatRupees(lower.poLine.unitPrice)} on ${order.number}.`);
+}

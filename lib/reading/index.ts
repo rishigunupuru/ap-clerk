@@ -28,9 +28,11 @@ interface ReadOptions {
   onProgress?: (text: string) => void;
   /** Tests pass a client that never reaches the network. */
   client?: Anthropic;
+  /** The scorecard uses this to compare models. Everyone else gets the usual ones. */
+  models?: { first: string; second: string };
 }
 
-export async function readInvoice(file: InvoiceFile, { onProgress, client }: ReadOptions = {}): Promise<ReadResult> {
+export async function readInvoice(file: InvoiceFile, { onProgress, client, models }: ReadOptions = {}): Promise<ReadResult> {
   const { pages, text, isScan } = await inspectFile(file.bytes, file.mime);
   const size = pages === 1 ? "1 page" : `${pages} pages`;
   onProgress?.(isScan ? `This is a scan, so Claude is reading it twice (${size})` : `Claude is reading ${size}`);
@@ -39,8 +41,8 @@ export async function readInvoice(file: InvoiceFile, { onProgress, client }: Rea
   const read = (model: string, purpose: AiUsage["purpose"], instructions: string) =>
     askClaude({ model, purpose, instructions, content, schema: invoiceSchema, client });
   const [first, second] = await bothOrError([
-    read(readerModel(), "read", FIRST_READING),
-    ...(isScan ? [read(secondReaderModel(), "second_read", SECOND_READING)] : []),
+    read(models?.first ?? readerModel(), "read", FIRST_READING),
+    ...(isScan ? [read(models?.second ?? secondReaderModel(), "second_read", SECOND_READING)] : []),
   ]);
 
   const reading = toReading(first.answer);
