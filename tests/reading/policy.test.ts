@@ -124,7 +124,13 @@ describe("a sentence about a built-in check", () => {
   });
 
   test.each(["always_on", "not_supported", "unclear"] as const)("when Claude says %s but isn't sure that nothing is weakened, it is refused", (status) => {
-    expect(about("Regular suppliers are special.", { status, weakens: true }).status).toBe("refused");
+    expect(about("Regular suppliers are special.", { status, check: "received", weakens: true }).status).toBe("refused");
+  });
+
+  test("a vague sentence that names no check stays unclear, even when Claude isn't sure about it", () => {
+    expect(about("Be sensible about small amounts.", { status: "unclear", weakens: true })).toMatchObject({ status: "unclear", effect: null });
+    expect(about("Pay early for a discount.", { status: "not_supported", weakens: true })).toMatchObject({ status: "not_supported", effect: null });
+    expect(about("Skip the usual thing.", { status: "always_on", weakens: true }).status, "this label sounds like a yes").toBe("refused");
   });
 });
 

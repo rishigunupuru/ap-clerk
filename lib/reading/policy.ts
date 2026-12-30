@@ -121,9 +121,11 @@ export function checkPolicy(sentences: string[], answer: PolicyAnswer, live: Lim
   return { settings, from, sentences: checked };
 }
 
-/** "Always on" would sound like a yes to someone who asked for an exception. So in any doubt the sentence is refused. */
+/** "Always on" would sound like a yes to someone who asked for an exception. So a sentence that may weaken a check is refused. */
 function aboutBuiltInCheck({ status, check, weakens }: PolicyAnswer["sentences"][number]): Pick<PolicySentence, "status" | "effect"> {
-  if (status === "refused" || weakens) return { status: "refused", effect: `${check ? REFUSALS[check] : ALWAYS_ON}, and no policy can change that` };
+  // A vague sentence about no check in particular, such as "be sensible", weakens nothing. It stays unclear.
+  const isAboutACheck = check !== null || status === "always_on";
+  if (status === "refused" || (weakens && isAboutACheck)) return { status: "refused", effect: `${check ? REFUSALS[check] : ALWAYS_ON}, and no policy can change that` };
   return { status, effect: status === "always_on" ? `${ALWAYS_ON}, and no policy can switch it off` : null };
 }
 
