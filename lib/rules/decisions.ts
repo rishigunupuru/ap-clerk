@@ -48,9 +48,9 @@ export function applyCorrections(reading: Reading, quality: ReadingQuality, deci
   return { reading: fixed, quality: { ...quality, quotesNotFound, disagreements } };
 }
 
-/** A price approval covers the invoice as it was. If the order, a line or a field changes later, it is asked again. */
+/** A price approval covers the invoice as it was. If the order or a field changes later, it is asked again. */
 export function sinceLastChange(decisions: HumanDecision[]): HumanDecision[] {
-  const changes: ActionType[] = ["confirm_po", "match_line", "correct_field"];
+  const changes: ActionType[] = ["confirm_po", "correct_field"];
   return decisions.slice(decisions.findLastIndex((d) => changes.includes(d.action.type)) + 1);
 }
 

@@ -80,7 +80,7 @@ it("a recheck, a person's action, a restarted example and a reset at the same mo
       await decideInside(q, ws, runId);
     });
     const results = await Promise.allSettled([
-      decide(ws, runId), action(), decide(ws, runId), clearExample(ws, "clean", ["PO-2001"]), resetWorkspace(ws),
+      decide(ws, runId), action(), decide(ws, runId), clearExample(query, ws, "clean", ["PO-2001"]), resetWorkspace(ws),
     ]);
     // Losing to the reset is fine: the invoice is gone. Two requests waiting for each other ("deadlock") is not.
     const errors = results.flatMap((r) => (r.status === "rejected" ? [String(r.reason)] : []));

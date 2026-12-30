@@ -9,18 +9,12 @@ import { EmptyRow, Row, RowLink, Table, Td, Th } from "@/components/ui/table";
 import { Words } from "@/components/words";
 import { formatDate } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
-import { personFor } from "@/lib/people";
 import { number } from "@/lib/rules/words";
-import type { OrderListItem, OrderView } from "@/lib/views";
+import type { OrderView, RunListItem } from "@/lib/views";
 import { capitalised, invoicesInWords, isWaiting, oldestFirst, quantityOf, sum, unitName, type OrderInvoice } from "./words";
 
-interface InvoicesCardProps {
-  order: OrderView;
-  /** Invoices without a PO number that may belong here. A person still has to say so. */
-  toConfirm: OrderListItem["openInvoices"];
-}
-
-export function InvoicesCard({ order, toConfirm }: InvoicesCardProps) {
+export function InvoicesCard({ order }: { order: OrderView }) {
+  const { toConfirm } = order;
   const invoices = oldestFirst(order.invoices);
   const total = sum(invoices.map((invoice) => invoice.total ?? 0));
   const isGoods = order.kind === "goods";
@@ -30,24 +24,16 @@ export function InvoicesCard({ order, toConfirm }: InvoicesCardProps) {
       <Table label="Invoices on this order"
         head={<><Th>Invoice</Th>{isGoods && <Th number>{capitalised(unitName(order.lines))}</Th>}<Th number>Amount</Th><Th className="md:pl-6">What happened</Th><Th>Waiting for</Th><Th>Status and steps</Th></>}>
         {invoices.map((invoice) => <InvoiceRow key={invoice.id} invoice={invoice} isGoods={isGoods} />)}
-        {toConfirm.map(({ runId, invoiceNumber, total, outcome }) => (
-          <Row key={runId}>
-            <Td><RowLink href={`/runs/${runId}`}>{invoiceNumber ?? "No number"}</RowLink></Td>
-            {isGoods && <Td className="max-md:hidden" />}
-            <Td number className="font-medium"><Money paise={total} /></Td>
-            <Td wide className="text-ink-soft md:pl-6"><Words>{`No PO number is printed. Is this ${order.number}?`}</Words></Td>
-            <Td className="max-md:order-2 max-md:text-right"><PersonName person={personFor("ap_reviewer")} /></Td>
-            <Td className="max-md:order-1"><StatusPill kind={outcome} /></Td>
-          </Row>
-        ))}
+        {toConfirm.map((invoice) => <InvoiceRow key={invoice.id} invoice={invoice} isGoods={isGoods} />)}
         {invoices.length + toConfirm.length === 0 && <EmptyRow columns={isGoods ? 6 : 5}>No invoice has come in for this order yet.</EmptyRow>}
       </Table>
     </Card>
   );
 }
 
-function InvoiceRow({ invoice, isGoods }: { invoice: OrderInvoice; isGoods: boolean }) {
-  const { id, invoiceNumber, invoiceDate, total, state, outcome, short, waitingFor, isHistory, steps, stoppedAt } = invoice;
+/** `billed` is missing while nobody knows yet that the invoice is for this order. */
+function InvoiceRow({ invoice, isGoods }: { invoice: RunListItem & Partial<Pick<OrderInvoice, "billed">>; isGoods: boolean }) {
+  const { billed, id, invoiceNumber, invoiceDate, total, state, outcome, short, waitingFor, isHistory, steps, stoppedAt } = invoice;
   const otherProblem = isWaiting(invoice) && steps.find((step, i) => step.status === "attention" && i + 1 !== stoppedAt);
   return (
     <Row>
@@ -56,7 +42,7 @@ function InvoiceRow({ invoice, isGoods }: { invoice: OrderInvoice; isGoods: bool
         {isHistory ? <span className="font-medium">{invoiceNumber}</span> : <RowLink href={`/runs/${id}`}>{invoiceNumber ?? "No number"}</RowLink>}
         {invoiceDate && <span className="block text-xs text-ink-faint">{formatDate(invoiceDate)}</span>}
       </Td>
-      {isGoods && <Td number className="max-md:hidden">{number(quantityOf(invoice))}</Td>}
+      {isGoods && <Td number className="max-md:hidden">{billed ? number(quantityOf({ billed })) : <span className="text-ink-faint">Not known</span>}</Td>}
       <Td number className="font-medium"><Money paise={total} /></Td>
       <Td wide className="text-ink-soft md:pl-6">
         <Words>{short}</Words>

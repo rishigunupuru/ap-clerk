@@ -32,9 +32,10 @@ export function findVendor(reading: Reading, vendors: Vendor[]): Vendor | null {
     ?? null;
 }
 
-/** A real date written as YYYY-MM-DD. */
+/** A real date written as YYYY-MM-DD. JavaScript turns 30 February into 2 March, so the day must come back unchanged. */
 export function isDate(text: string | null): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(text ?? "") && !Number.isNaN(Date.parse(text!));
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(text ?? "") ? text! : NaN);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 
 /** Still waiting for a decision, so it may yet claim goods, work or its invoice number. */

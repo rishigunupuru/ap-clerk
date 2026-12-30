@@ -77,7 +77,7 @@ function runRules(invoice: Invoice): Findings {
   if (!vendor) return { ...nothing, results, skipped: "Not checked: we don't know this supplier." };
 
   const search = findOrder(invoice, vendor);
-  const match = search.order && matchLines(invoice.reading, search.order, facts.decisions);
+  const match = search.order && matchLines(invoice.reading, search.order);
   results.push(
     checkTaxNumber(invoice, vendor), checkGst(invoice, vendor, match), checkPossibleDuplicate(invoice, vendor),
     ...checkOrder(invoice, vendor, search), checkBank(invoice, vendor), checkAge(invoice),

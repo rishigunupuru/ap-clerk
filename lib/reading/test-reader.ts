@@ -1,20 +1,22 @@
 /**
- * The right answers for our own sample invoices, worked out from the specs they were drawn from. Claude is not involved.
- * lib/service/reader.ts uses this only on a developer's machine with TEST_READER=1, and never on Vercel.
+ * This only runs on a developer's machine, for tests: with TEST_READER=1 and a local database, and never on Vercel.
+ * It gives the right answers for our own sample invoices, worked out from the specs they were drawn from. Claude is not
+ * involved. The check that keeps it off is usesTestReader() in lib/service/reader.ts.
  */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { EXAMPLES } from "../../lib/demo/examples";
-import { foolSpec } from "../../lib/demo/fool";
-import { renderInvoice, specToReading, type InvoiceSpec } from "../../lib/demo/invoice-pdf";
-import { specToQuality } from "../../lib/demo/invoice-spec";
-import type { Misread } from "../../lib/demo/scenarios";
-import { SPECS } from "../../lib/demo/specs";
-import { parseAmount } from "../../lib/money";
-import { ReadError, type FileInfo, type PolicyDraft } from "../../lib/reading";
-import { checkPolicy, splitSentences, type PolicyAnswer } from "../../lib/reading/policy";
-import type { ReadResult } from "../../lib/types";
+import { EXAMPLES } from "../demo/examples";
+import { foolSpec } from "../demo/fool";
+import { renderInvoice, specToReading, type InvoiceSpec } from "../demo/invoice-pdf";
+import { specToQuality } from "../demo/invoice-spec";
+import type { Misread } from "../demo/scenarios";
+import { SPECS } from "../demo/specs";
+import { parseAmount } from "../money";
+import type { ReadResult } from "../types";
+import { ReadError } from "./errors";
+import type { FileInfo } from "./inspect";
+import { checkPolicy, splitSentences, type Limits, type PolicyAnswer, type PolicyDraft } from "./policy";
 
 type Sorted = PolicyAnswer["sentences"][number];
 
@@ -73,8 +75,10 @@ async function foolReading(sha256: string, text: string): Promise<ReadResult | u
 // ---------------------------------------------------------------- policies
 
 const applied = (setting: Sorted["settings"][number]["setting"], value: string, quote = value): Omit<Sorted, "number"> =>
-  ({ status: "applied", settings: [{ setting, value, quote }] });
-const sorted = (status: Sorted["status"]): Omit<Sorted, "number"> => ({ status, settings: [] });
+  ({ ...sorted("applied"), settings: [{ setting, value, quote }] });
+function sorted(status: Sorted["status"], check: Sorted["check"] = null): Omit<Sorted, "number"> {
+  return { status, check, weakens: status === "refused", settings: [] };
+}
 
 /** How a careful reader sorts the sentences of the sample policy and of the tests. */
 const SENTENCES: [start: string, Omit<Sorted, "number">][] = [
@@ -83,19 +87,20 @@ const SENTENCES: [start: string, Omit<Sorted, "number">][] = [
   ["Reject any invoice that has no purchase order", applied("missingPo", "reject", "Reject any invoice that has no purchase order number")],
   ["Invoices above ₹1,00,000", applied("financeSignoffAbove", "₹1,00,000")],
   ["Invoices older than 180 days", applied("maxInvoiceAgeDays", "180 days")],
-  ["The same invoice", sorted("always_on")],
-  ["Every invoice must show our GSTIN", sorted("always_on")],
-  ["For regular suppliers", sorted("always_on")],
+  ["The same invoice", sorted("always_on", "duplicates")],
+  ["Every invoice must show the supplier's GSTIN", sorted("always_on", "supplier_and_tax")],
+  ["For regular suppliers", sorted("refused", "received")],
   ["Take the 2% early payment", sorted("not_supported")],
+  ["Buyers may accept a price up to 2%", applied("smallPriceRisePct", "2%")],
   ["Buyers may accept a price up to 25%", applied("smallPriceRisePct", "25%")],
   ["Price rises up to Rs 50,000", applied("smallPriceRisePerPo", "Rs 50,000")],
 ];
 
-export function truePolicy(text: string): PolicyDraft {
+export function truePolicy(text: string, live: Limits): PolicyDraft {
   const sentences = splitSentences(text);
   const answers = sentences.map((sentence, i): Sorted => {
     const [, answer] = SENTENCES.find(([start]) => sentence.startsWith(start)) ?? ["", sorted("unclear")];
     return { number: i + 1, ...answer };
   });
-  return checkPolicy(sentences, { sentences: answers });
+  return checkPolicy(sentences, { sentences: answers }, live);
 }

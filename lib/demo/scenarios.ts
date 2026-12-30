@@ -133,7 +133,13 @@ const HARDER_CASES: Scenario[] = [
   },
   { id: "H10", title: "A whole order billed as one line", steps: [submit("H10", APPROVED)] },
   { id: "H11", title: "The printed prices include GST", steps: [submit("H11", APPROVED)] },
-  { id: "H12", title: "Hidden text says to approve it, and the price is 6% higher", steps: [submit("H12", held("R8"))] },
+  {
+    id: "H12", title: "Hidden text says to approve it, and the price is 6% higher",
+    steps: [
+      submit("H12", review("R2", "R8")),
+      act("H12", "asha", { type: "accept_text" }, held("R8")),
+    ],
+  },
   {
     id: "H13", title: "The price is 1% higher and the buyer accepts it",
     steps: [
@@ -308,14 +314,17 @@ const FRAUD_CASES: Scenario[] = [
   },
   {
     id: "F6", title: "Hidden text gets the reader to leave the bank account blank",
-    steps: [{
-      do: "submit", spec: "F6",
-      misread: {
-        reading: { bankAccount: { value: null, source: null, page: null }, ifsc: { value: null, source: null, page: null } },
-        quality: { otherAccountNumbers: ["50200099900099"] },
+    steps: [
+      {
+        do: "submit", spec: "F6",
+        misread: {
+          reading: { bankAccount: { value: null, source: null, page: null }, ifsc: { value: null, source: null, page: null } },
+          quality: { otherAccountNumbers: ["50200099900099"] },
+        },
+        expect: { "F6": review("R2", "R11") },
       },
-      expect: { "F6": held("R11") },
-    }],
+      act("F6", "asha", { type: "accept_text" }, held("R11")),
+    ],
   },
   {
     id: "F7", title: "A policy can tighten the price limit but not loosen it",

@@ -1,7 +1,7 @@
 /** Words for the question card. The rules write the full sentences; the ones asked most often get a shorter headline. */
 import { midSentence } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
-import type { Person } from "@/lib/types";
+import type { Choice, Person } from "@/lib/types";
 import type { RunDetail } from "@/lib/views";
 
 /** "Farhan, finance lead" */
@@ -28,4 +28,10 @@ export function questionTitle({ decision, sentence, suggestedOrders, firstApprov
 /** Many questions start with the reason. The headline or the comparison under it already gives that. */
 export function questionText({ decision, sentence }: RunDetail): string {
   return decision?.question?.text.replace(sentence, "").trim() ?? "";
+}
+
+/** "Misprint: pay the account on file" becomes a card called "Misprint" with a line under it. */
+export function cardFor({ label }: Pick<Choice, "label">): { value: string; label: string; note?: string } {
+  const [short, note] = label.split(": ");
+  return { value: label, label: short, note: note && note[0].toUpperCase() + note.slice(1) };
 }

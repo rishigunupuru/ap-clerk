@@ -104,3 +104,18 @@ export async function scanPdf(footer?: string): Promise<Uint8Array> {
   if (footer) page.drawText(footer, { x: 40, y: 20, size: 8 });
   return pdf.save();
 }
+
+/** Under 3 KB, but drawing it takes hours: each drawing uses the one before it ten times, `levels` deep. */
+export function endlessPdf(levels: number): Uint8Array {
+  const drawing = (uses: string, content: string) =>
+    `<</Type/XObject/Subtype/Form/BBox[0 0 600 800]/Resources<<${uses}>>/Length ${content.length}>>stream\n${content}\nendstream`;
+  const drawings = Array.from({ length: levels }, (_, i) => drawing(`/XObject<</X ${i + 4} 0 R>>`, "/X Do ".repeat(10)));
+  const last = levels + 4;
+  const objects = [
+    "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 600 800]/Resources<</XObject<</X ${last} 0 R>>>>/Contents ${last + 1} 0 R>>`,
+    drawing("", "0 0 m 9 9 l S"), ...drawings, "<</Length 5>>stream\n/X Do\nendstream",
+  ];
+  const body = objects.map((object, i) => `${i + 1} 0 obj\n${object}\nendobj\n`).join("");
+  return new TextEncoder().encode(`%PDF-1.7\n${body}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\n%%EOF`);
+}

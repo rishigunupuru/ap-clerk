@@ -1,6 +1,6 @@
 /** What happened to the file, in the words used on the timeline and at the first two steps. */
 import type { NewEvent } from "../db/events";
-import { formatRupees } from "../money";
+import { formatMoney } from "../money";
 import type { ReadingQuality, ReadResult } from "../types";
 
 export function pageCount(pages: number): string {
@@ -18,7 +18,7 @@ export function howItWasRead({ pages, readings }: ReadingQuality): string {
 }
 
 /** "1 line, ₹89,680 in total" */
-export function whatWasRead({ reading: { lines, total } }: ReadResult): string {
+export function whatWasRead({ reading: { lines, total, currency } }: ReadResult): string {
   const count = lines.length === 1 ? "1 line" : `${lines.length} lines`;
-  return `${count}, ${total.value === null ? "no total found" : `${formatRupees(total.value)} in total`}`;
+  return `${count}, ${total.value === null ? "no total found" : `${formatMoney(total.value, currency.value)} in total`}`;
 }

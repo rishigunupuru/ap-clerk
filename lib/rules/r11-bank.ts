@@ -26,33 +26,40 @@ export function checkBank({ facts, reading, quality }: Invoice, vendor: Vendor):
       : note("R11", `No bank account is printed. Payment goes to the account on file, ${onFile}.`);
   }
 
-  const problem = accountDiffers ? `The invoice asks for payment to an account ${ending(printed)}. Our record has the account ${onFile}.`
+  // After two people agreed to a new account, older invoices still show the one before. That isn't a misprint.
+  const isPrevious = accountDiffers && (facts.previousAccounts ?? []).some((account) => cleanNumber(account) === printed);
+  const problem = isPrevious ? `The invoice shows ${vendor.name}'s previous account, ${ending(printed)}. Our record now has the account ${onFile}.`
+    : accountDiffers ? `The invoice asks for payment to an account ${ending(printed)}. Our record has the account ${onFile}.`
     : ifscDiffers ? `The IFSC on the invoice is ${ifsc}. Our record has ${vendor.ifsc}.`
     : `The file also shows an account ${ending(unread!)}. Our record has the account ${onFile}.`;
   const details = { expected: `Account ${onFile}`, found: accountDiffers ? `Account ${ending(printed)}` : ifscDiffers ? `IFSC ${ifsc}` : `Also an account ${ending(unread!)}`, atRisk: reading.total.value ?? undefined };
 
   const { first, second } = twoPeople(facts.decisions, ["bank_misprint", "bank_genuine"]);
   if (first?.action.type === "bank_misprint" && second) {
-    return note("R11", `${problem} ${first.personName} and ${second.personName} confirmed a misprint. Payment goes to the account on file, ${onFile}.`, details);
+    return note("R11", `${problem} ${first.personName} and ${second.personName} ${isPrevious ? "agreed to use the new one" : "confirmed a misprint"}. Payment goes to the account on file, ${onFile}.`, details);
   }
 
-  const fraud = rejectChoice("Reject as suspected fraud", "fraud");
   if (first && !second) {
-    const isMisprint = first.action.type === "bank_misprint";
-    const view = isMisprint ? "says it's a misprint" : `says ${vendor.name} really changed banks`;
-    const agree = isMisprint
+    const paysOnFile = first.action.type === "bank_misprint";
+    const view = isPrevious
+      ? paysOnFile ? "says to pay the account on file, not the previous one" : `says ${vendor.name} still uses the previous account`
+      : paysOnFile ? "says it's a misprint" : `says ${vendor.name} really changed banks`;
+    const agree = paysOnFile
       ? choice(`Agree, pay the account on file, ${onFile}`, { type: "bank_misprint" })
       : choice(`Agree, change our record to the account ${ending(printed)}`, { type: "bank_genuine" });
     return fail("R11", `${problem} ${first.personName} ${view}. ${personFor("finance_lead").name} must agree too.`, {
-      role: "finance_lead", text: `${first.personName} ${view}${reasonOf(first)}. Do you agree?`, choices: [agree, fraud],
+      role: "finance_lead", text: `${first.personName} ${view}${reasonOf(first)}. Do you agree?`, choices: [agree, rejectChoice("Reject as suspected fraud", "fraud")],
     }, details);
   }
 
   // Our record can only be changed to an account that was actually read.
-  const genuine: Choice[] = accountDiffers ? [choice("They changed banks: update our record", { type: "bank_genuine" }, "plain", true)] : [];
+  const [payLabel, changeLabel] = isPrevious
+    ? [`Previous account: pay the one on file, ${onFile}`, "They still use it: change our record back"]
+    : [`Misprint: pay the account on file, ${onFile}`, "They changed banks: update our record"];
+  const genuine: Choice[] = accountDiffers ? [choice(changeLabel, { type: "bank_genuine" }, "plain", true)] : [];
   return fail("R11", problem, {
     role: "ap_reviewer",
-    text: `Call ${vendor.name} on ${vendor.phoneOnFile}, the number we have on file. ${accountDiffers ? "Did they change their bank account?" : "Are the bank details on this invoice theirs?"}`,
-    choices: [choice(`Misprint: pay the account on file, ${onFile}`, { type: "bank_misprint" }, "main", true), ...genuine, fraud],
+    text: `Call ${vendor.name} on ${vendor.phoneOnFile}, the number we have on file. ${isPrevious ? "Which account do they use now?" : accountDiffers ? "Did they change their bank account?" : "Are the bank details on this invoice theirs?"}`,
+    choices: [choice(payLabel, { type: "bank_misprint" }, "main", true), ...genuine, rejectChoice("They didn't send this: reject as suspected fraud", "fraud")],
   }, details);
 }

@@ -1,6 +1,6 @@
 /** One row for each value Claude read: the value, the words it came from, and how code confirmed it. */
 import { formatDate } from "@/lib/client/format";
-import { formatRupees } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { monthName } from "@/lib/rules/words";
 import { whatTheyDid } from "@/lib/service/action-words";
 import type { EditableField, Field, ReadLine, Reading } from "@/lib/types";
@@ -26,6 +26,7 @@ const ALWAYS_LISTED = ["invoiceNumber", "invoiceDate", "poNumber", "taxable", "t
 export function fieldRows(run: RunDetail): FieldRow[] {
   const { reading } = run;
   if (!reading) return [];
+  const inMoney = (paise: number) => formatMoney(paise, reading.currency.value);
 
   function row<T>(key: string, label: string, field: Field<T>, write: (value: T) => string = String): FieldRow {
     return { key, label, value: field.value === null || field.value === "" ? null : write(field.value), words: field.source, page: field.page, proof: proofOf(key, run) };
@@ -41,24 +42,24 @@ export function fieldRows(run: RunDetail): FieldRow[] {
     ...reading.challanNumbers.map((challan, i) => row(`challan${i}`, "Delivery challan", challan)),
     row("serviceMonth", "Month of service", reading.serviceMonth, monthName),
     ...reading.lines.map((line) => lineRow(line, reading)),
-    row("taxable", "Before tax", reading.taxable, formatRupees),
-    row("cgst", "CGST", reading.cgst, formatRupees),
-    row("sgst", "SGST", reading.sgst, formatRupees),
-    row("igst", "IGST", reading.igst, formatRupees),
-    row("roundOff", "Round-off", reading.roundOff, formatRupees),
-    row("total", "Total", reading.total, formatRupees),
+    row("taxable", "Before tax", reading.taxable, inMoney),
+    row("cgst", "CGST", reading.cgst, inMoney),
+    row("sgst", "SGST", reading.sgst, inMoney),
+    row("igst", "IGST", reading.igst, inMoney),
+    row("roundOff", "Round-off", reading.roundOff, inMoney),
+    row("total", "Total", reading.total, inMoney),
     row("bankAccount", "Bank account", reading.bankAccount),
     row("ifsc", "IFSC", reading.ifsc),
   ].filter(({ key, value }) => value !== null || ALWAYS_LISTED.includes(key));
 }
 
 /** "100 Nos at ₹4,200" */
-function lineRow({ lineNo, qty, unit, unitPrice, amount, source, page }: ReadLine, { lines }: Reading): FieldRow {
+function lineRow({ lineNo, qty, unit, unitPrice, amount, source, page }: ReadLine, { lines, currency }: Reading): FieldRow {
   const quantity = qty === null ? "" : `${qty.toLocaleString("en-IN")} ${unit ?? ""}`.trim();
   const price = unitPrice === null ? amount : unitPrice;
   return {
     key: `line${lineNo}`, label: lines.length === 1 ? "Invoice line" : `Line ${lineNo}`,
-    value: [quantity, price !== null && formatRupees(price)].filter(Boolean).join(" at ") || null,
+    value: [quantity, price !== null && formatMoney(price, currency.value)].filter(Boolean).join(" at ") || null,
     words: source, page, proof: NOT_COMPARED,
   };
 }

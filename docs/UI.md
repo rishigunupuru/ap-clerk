@@ -56,12 +56,12 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 | `StepBar` | `<StepBar run={run} />` in a table row |
 | `StepTracker` | `<StepTracker stages={stages} steps={run.steps} outcome={run.outcome} stoppedAt={5} waitingFor="Asha" />`. While it runs, leave out `steps` and pass `startedAt` |
 | `Card`, `CardHeader` | `<Card><CardHeader title="Invoices by outcome" end="9 invoices" />…</Card>` |
-| `DecisionCard` | `<DecisionCard tone="review" icon="question" strip="One question for Asha, AP reviewer" title="Is this PO-2011?">…</DecisionCard>` |
+| `DecisionCard` | `<DecisionCard tone="review" icon="question" strip="One question for Asha, AP reviewer" title="Is this PO-2011?">…</DecisionCard>`. `titleRef` lets the keyboard follow to the new headline after an answer |
 | `Tabs`, `TabPanel` | `<Tabs label="Filter invoices" panelId="queue" tabs={[{ key: "all", label: "All", count: 9 }]} value={tab} onChange={setTab} />` and `<TabPanel id="queue" tab={tab}>…</TabPanel>` |
-| `Table`, `Th`, `Row`, `Td` | `<Table label="Invoices" head={<><Th>Supplier</Th><Th number>Amount</Th></>}><Row>…</Row></Table>`. On phones a row becomes a block: use `wide` and `label` on `Td` |
+| `Table`, `Th`, `Row`, `Td` | `<Table label="Invoices" head={<><Th>Supplier</Th><Th number>Amount</Th></>}><Row>…</Row></Table>`. On phones a row becomes a block: use `wide` and `label` on `Td`. `foot` adds a row with totals. To hide a cell on phones, write `max-md:hidden!` |
 | `RowLink` | `<Td><RowLink href={…}>Nimbus Office Systems</RowLink></Td>` makes the whole row clickable |
 | `EmptyRow`, `LoadingRows` | `<EmptyRow columns={5}>No invoices match.</EmptyRow>` |
-| `KeyFigures` | `<KeyFigures figures={[{ label: "Needs a person", value: 5, note: "Asha 3, Ravi 1" }]} />`. A `null` value shows a grey bar |
+| `KeyFigures` | `<KeyFigures figures={[{ label: "Needs a person", value: 5, note: "Asha 3, Ravi 1" }]} />`. A `null` value shows a grey bar. Two to five figures fit |
 | `KeyValues` | `<KeyValues items={[{ label: "Invoice says", value: "…0099" }]} />` |
 | `Money` | `<Money paise={8968000} />` |
 | `Avatar`, `PersonName` | `<PersonName person={run.waitingFor} showTitle />` |
@@ -71,11 +71,13 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 | `Drawer`, `Dialog` | `<Drawer open={open} onClose={close} title="NOS-360" footer={…}>…</Drawer>` |
 | `Tooltip` | `<Tooltip text="Read twice, because it is a scan" focusable>2 readings</Tooltip>` |
 | `Skeleton`, `EmptyState`, `ErrorState` | `<ErrorState message={problem.message} onRetry={reload} />` |
-| `BarList` | Compares amounts: `<BarList items={[{ key, label, value, text: formatRupees(value) }]} />` |
+| `BarList` | Compares amounts: `<BarList items={[{ key, label, value, text: formatRupees(value), note: "NOS-355, SBP-801" }]} />`. The note shows on hover and is read by screen readers |
 | `StackedBar` | How a whole splits by status: `<StackedBar parts={[{ key, label, tone: "held", count: 4, text }]} />` |
 | `ColumnChart` | One column per item: `<ColumnChart columns={…} caption="Seconds, one column per invoice" format={(s) => s.toFixed(1)} />` |
-| `BarRow` | A wide bar with named parts, for before and after: `<BarRow tall name="Now" total={total} parts={…} />` |
+| `BarRow` | A wide bar with named parts, for before and after: `<BarRow tall name="Now" total={total} parts={…} />`. `empty="None yet"` is for a bar with nothing in it |
 | `Icon` | `<Icon name="package" />`. All names are in `components/icons.tsx` |
+
+Words are written the same way everywhere with `lib/client/format.ts`: `formatDate`, `formatTime`, `formatSeconds`, `count`, `midSentence` and `shortName`. Amounts use `formatRupees` or `formatMoney` from `lib/money.ts`.
 
 Charts always print their exact numbers next to the bars, or in a list that screen readers can reach.
 

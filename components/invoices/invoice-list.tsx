@@ -39,7 +39,7 @@ function Results({ search, tab, sort }: { search: string; tab: InvoiceTab; sort:
         <InvoiceTabs tabs={["all", "needs_person", "approved", "blocked", "rejected", "history"]} counts={demo.data?.counts ?? null}
           value={tab} onChange={(next) => setInAddress("tab", next)} panelId="invoice-list" />
         {/* A wide screen sorts with the headings, so it only needs to be told the order. */}
-        <p className="text-xs text-ink-faint max-xl:hidden">{SORTS[sort]}</p>
+        {(tab === "all" || sort !== "needs_person") && <p className="text-xs text-ink-faint max-xl:hidden">{SORTS[sort]}</p>}
         <span className="relative max-sm:w-full xl:hidden">
           <select aria-label="Sort the invoices" value={sort} onChange={(event) => changeSort(event.target.value as Sort)}
             className="h-8 w-full appearance-none rounded-md border border-rule-strong bg-sheet pr-8 pl-2.5 max-lg:h-10 max-lg:text-lg">

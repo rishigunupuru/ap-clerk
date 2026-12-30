@@ -1,5 +1,6 @@
 /** What the journal entry is based on: every item received, how its amount was worked out, and why its invoice isn't approved yet. */
 import Link from "next/link";
+import { Fragment } from "react";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/ui/money";
 import { Row, Table, Td, Th } from "@/components/ui/table";
@@ -17,7 +18,7 @@ export function LinesCard({ view: { rows, total } }: { view: MonthEndView }) {
         foot={<><Td colSpan={4}>Total before tax</Td><Td number><Money paise={total} /></Td></>}>
         {rows.map((row) => (
           <Row key={`${row.poNumber} ${row.what}`}>
-            <Td className="xl:whitespace-nowrap">
+            <Td className="md:whitespace-nowrap">
               <Link href={`/orders/${row.poNumber}`} className={`${LINK} whitespace-nowrap`}>{row.poNumber}</Link>
               <span className="block text-xs text-ink-faint">{shortName(row.vendorName)}</span>
             </Td>
@@ -25,7 +26,10 @@ export function LinesCard({ view: { rows, total } }: { view: MonthEndView }) {
               {row.what}
               <span className="block text-xs text-ink-faint">{row.calculation.replace(" x ", " × ")}</span>
             </Td>
-            <Td wide className="max-md:order-1 max-md:text-xs max-md:text-ink-faint lg:whitespace-nowrap">{row.evidence}</Td>
+            <Td wide className="max-md:order-1 max-md:text-xs max-md:text-ink-faint xl:whitespace-nowrap">
+              {/* "GRN-3004, 22 Dec 2026": the date stays in one piece on a narrow screen. */}
+              {row.evidence.split(", ").map((part, i) => <Fragment key={part}>{i > 0 && ", "}<span className="whitespace-nowrap">{part}</span></Fragment>)}
+            </Td>
             <Td wide className="text-ink-soft max-md:order-2">
               <Words>{row.why}</Words>
               {row.runId && <> <Link href={`/runs/${row.runId}`} className={`${LINK} whitespace-nowrap`}>Open the invoice</Link></>}

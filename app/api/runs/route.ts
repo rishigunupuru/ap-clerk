@@ -3,7 +3,7 @@
  * If the visitor closes the page, the work still finishes, and opening the invoice shows the result.
  */
 import { after, type NextRequest } from "next/server";
-import { deleteOldWorkspaces } from "@/lib/db/workspace";
+import { storable } from "@/lib/db/storable";
 import type { Mime } from "@/lib/reading";
 import { ServiceError } from "@/lib/service/errors";
 import { receive, type RunRequest } from "@/lib/service/intake";
@@ -16,14 +16,12 @@ import { handle, readBody } from "../_lib/handle";
 export const maxDuration = 300;
 
 const TYPES: Mime[] = ["application/pdf", "image/jpeg", "image/png"];
-const KEEP_DAYS = 7;
 
 export const POST = handle(async (request, workspace) => {
-  const received = await receive(workspace.id, await readRequest(request));
+  const received = await receive(workspace, await readRequest(request));
   const { stream, emit, close } = lineStream();
   // Without after(), the server could be stopped as soon as the visitor leaves.
   after(processAll(workspace, received, emit).finally(close));
-  after(() => deleteOldWorkspaces(KEEP_DAYS));
   // "no-transform" stops servers in between from holding lines back to compress them.
   return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform" } });
 });
@@ -34,7 +32,7 @@ async function readRequest(request: NextRequest): Promise<RunRequest> {
   if (!(file instanceof File) || file.size === 0) throw new ServiceError(400, "Choose a file first.");
   const mime = TYPES.find((type) => type === file.type);
   if (!mime) throw new ServiceError(400, `${file.name} isn't a PDF, JPG or PNG. Choose one of those.`);
-  return { upload: { fileName: file.name.slice(-120), mime, bytes: new Uint8Array(await file.arrayBuffer()) } };
+  return { upload: { fileName: storable(file.name.slice(-120)), mime, bytes: new Uint8Array(await file.arrayBuffer()) } };
 }
 
 function lineStream() {

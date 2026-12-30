@@ -8,11 +8,11 @@ import type { ActionType, Role } from "@/lib/types";
 /** Recording a delivery has a rule of its own, and everyone may reject, so both are written out below. */
 const WORDS: Partial<Record<ActionType, string>> = {
   confirm_po: "Confirm which order an invoice is for",
-  match_line: "Match an invoice line to an order line",
   correct_field: "Correct a field that was read wrongly",
   not_duplicate: "Say that a possible duplicate is a different invoice",
   replace_earlier: "Replace an earlier copy with a corrected one",
   accept_age: "Accept an old invoice",
+  accept_text: "Accept a file with text that gives orders to the reader",
   credit_note: "Record a credit note",
   assign_delivery: "Say which invoice a delivery is for",
   confirm_service: "Confirm a month's service",

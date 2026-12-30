@@ -10,6 +10,12 @@ export function formatRupees(paise: number): string {
   return `${sign}₹${text}${rest ? "." + String(rest).padStart(2, "0") : ""}`;
 }
 
+/** An amount as it is on the invoice: "USD 73,160". Without a currency it counts as rupees, and a person is asked about it anyway. */
+export function formatMoney(paise: number, currency: string | null): string {
+  const inRupees = formatRupees(paise);
+  return !currency || currency === "INR" ? inRupees : inRupees.replace("₹", `${currency} `);
+}
+
 /**
  * Turns printed money into paise. Understands "Rs. 1,20,360.00", "₹ 1,03,360/-", "120,360.5",
  * "(500.00)" and "250.00 Dr". Returns null when the text isn't clearly one amount.

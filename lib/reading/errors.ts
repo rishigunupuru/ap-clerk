@@ -6,7 +6,7 @@ import type { AiUsage } from "../types";
 
 export type ReadErrorKind =
   // The file
-  | "too_big" | "too_many_pages" | "locked" | "broken"
+  | "too_big" | "too_many_pages" | "locked" | "broken" | "too_slow"
   // Claude's answer
   | "refused" | "too_long" | "bad_answer"
   // The connection to Claude

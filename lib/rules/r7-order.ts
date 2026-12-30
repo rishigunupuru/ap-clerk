@@ -29,7 +29,7 @@ export function findOrder({ facts, reading }: Invoice, vendor: Vendor): OrderSea
   const wanted = confirmed?.action.poNumber ?? printed;
   if (wanted) return { printed, confirmed, order: orders.find((order) => poKey(order.number) === poKey(wanted)) ?? null, candidates: [] };
 
-  const candidates = orders.filter((order) => order.status === "open" && everyLineFits(matchLines(reading, order, facts.decisions)));
+  const candidates = orders.filter((order) => order.status === "open" && everyLineFits(matchLines(reading, order)));
   return { printed, confirmed, order: null, candidates };
 }
 

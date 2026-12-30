@@ -12,8 +12,8 @@ import type { OrderStripLine, RunDetail } from "@/lib/views";
 type Order = NonNullable<RunDetail["order"]>;
 
 export function OrderStrip({ order, decision }: { order: Order; decision: Decision }) {
-  // Said when one invoice line covers the whole order, when a person matched it, or when it isn't on the order.
-  const notes = decision.lineMatches.filter(({ how }) => how === "bundle" || how === "person" || how === "none").map(({ note }) => note);
+  // Said when one invoice line covers the whole order, or when it isn't on the order.
+  const notes = decision.lineMatches.filter(({ how }) => how === "bundle" || how === "none").map(({ note }) => note);
   return (
     <Card>
       <CardHeader title={`${order.number}, ${midSentence(order.title)}`} end={<Link href={`/orders/${order.number}`} className="font-medium text-accent hover:underline">Open the order</Link>} />
@@ -78,7 +78,7 @@ function Bars({ total, write, rows, billedBefore, thisInvoice, limit, words, not
   const covered = Math.min(thisInvoice, Math.max(0, limit - billedBefore));
   const over = thisInvoice - covered;
   const billed: BarPart[] = [
-    { key: "before", label: "Earlier invoices", value: billedBefore },
+    { key: "before", label: "Earlier", value: billedBefore },
     { key: "covered", label: "This invoice", value: covered, tone: "approved" },
     { key: "over", label: covered > 0 ? words.label : "This invoice", value: over, tone: "held" },
   ];

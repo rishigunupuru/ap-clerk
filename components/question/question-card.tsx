@@ -2,6 +2,7 @@
 /** The one question about an invoice: who has to answer, what they need to know, and their answers. */
 import { useState, type Ref } from "react";
 import { Icon } from "@/components/icons";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { DecisionCard } from "@/components/ui/card";
 import { STATUS, statusOf } from "@/components/ui/status-pill";
@@ -63,6 +64,7 @@ export function QuestionCard({ run, question, titleRef, onDone, onReload }: Ques
           {isCall && run.vendor ? <CallSupplier vendor={run.vendor} /> : <p className="mt-3 text-ink-soft"><Words>{questionText(run)}</Words></p>}
         </>
       )}
+      {run.alsoChanges && <Banner kind="attention" className="mt-3">{run.alsoChanges}</Banner>}
       {mustType ? <AnswerForm {...answers} legend={isCall ? "What did the supplier say?" : `${person.name}'s answer`} /> : <AnswerButtons {...answers} />}
       {problem && <AnswerProblemNote problem={problem} onReload={() => { clearProblem(); onReload(); }} />}
       <p className="mt-3 text-xs text-ink-faint">{whoElse(question)}You answer as {person.name}. The people in this demo are simulated.</p>

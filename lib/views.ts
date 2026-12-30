@@ -1,6 +1,6 @@
 /** What the API sends to the screens. The screens never query the database themselves. */
 import type {
-  CheckStatus, Decision, DocType, Outcome, Paise, PolicySettings, PoLine, Reading, ReadingQuality, Role, RuleId, RunState, Stage, StageKey,
+  CheckStatus, Decision, Outcome, Paise, PolicySettings, PoLine, Reading, ReadingQuality, Role, RuleId, RunState, Stage, StageKey,
 } from "./types";
 
 export interface PersonView { id: string; name: string; title: string; role: Role }
@@ -55,8 +55,6 @@ export interface OrderStripLine {
   rejected: number;
   billedBefore: number;
   thisInvoice: number;
-  poPrice: Paise;
-  invoicePrice: Paise | null;
 }
 
 export interface TimelineItem {
@@ -131,7 +129,6 @@ export interface RunDetail {
   outcome: Outcome | null;
   sentence: string;
   decision: Decision | null;
-  docType: DocType | null;
   reading: Reading | null;
   quality: ReadingQuality | null;
   vendor: { code: string; name: string; bankAccountEnding: string; phoneOnFile: string } | null;
@@ -141,6 +138,8 @@ export interface RunDetail {
   acting: PersonView | null;
   /** First approval of a two-person decision, if one is waiting for the second. */
   firstApproval: { person: PersonView; actionLabel: string; reason: string | null } | null;
+  /** While a bank change waits for the second person: "This also releases SBP-774, ₹1,00,800, and holds SBP-801 and SBP-802." */
+  alsoChanges: string | null;
   timeline: TimelineItem[];
   attempts: AttemptView[];
   ai: { source: "live" | "saved"; readings: number; costMicroUsd: number; ms: number; model: string } | null;
@@ -148,6 +147,8 @@ export interface RunDetail {
   /** An example, or "fool" for an invoice from "Try to fool it". */
   exampleKey: string | null;
   createdAt: string;
+  /** From arrival to the first decision, the same as in the lists. */
+  finishedInMs: number | null;
   errorMessage: string | null;
 }
 
@@ -172,12 +173,13 @@ export interface DashboardView {
   heldByReason: (Total & { rule: RuleId; reason: string; invoiceNumbers: string[] })[];
   /** Only outcomes that occur, in a fixed order. */
   byOutcome: (Total & { outcome: Outcome })[];
-  /** Approved, and nobody had to answer a question about it. `of` is every decided invoice. */
+  /** Approved by its first check, before anyone did anything. `of` is every decided invoice. */
   approvedWithoutHelp: Total & { of: number };
+  /** Invoices that were ever stopped with a question, and the answers those questions need: two where two people must agree. */
+  neededPerson: { invoices: number; answers: number };
   duplicates: Total;
   /** From arrival to the first decision, oldest invoice first. `typicalSeconds` is the median. */
   timeToDecision: { typicalSeconds: number | null; invoices: { runId: string; invoiceNumber: string | null; seconds: number }[] };
-  aiCostMicroUsd: number;
 }
 
 export const INVOICE_TABS = ["all", "needs_person", "approved", "blocked", "rejected", "history"] as const;
@@ -224,6 +226,8 @@ export interface OrderView {
   approvedValue: Paise;
   /** `billed` is the quantity per order line, for the cartons column and the "how they were used" bars. */
   invoices: (RunListItem & { billed: { lineNo: number; qty: number }[] })[];
+  /** Invoices without a PO number that may belong here. A person still has to say so. */
+  toConfirm: RunListItem[];
   receiver: PersonView;
 }
 
@@ -256,8 +260,9 @@ export interface DeliveryResult {
 export interface PolicySentence {
   id: number;
   text: string;
-  status: "applied" | "always_on" | "not_supported" | "unclear";
-  /** Which setting it changed, in words. */
+  /** "always_on" asks for a check we always do. "refused" asks to weaken one, or to go past a built-in limit. */
+  status: "applied" | "always_on" | "refused" | "not_supported" | "unclear";
+  /** What the app does about it: the setting it changed, or why it was refused. */
   effect: string | null;
 }
 
@@ -270,6 +275,8 @@ export interface PolicyVersionView {
   from: Record<keyof PolicySettings, "policy" | "default">;
   sentences: PolicySentence[];
   sourceText: string;
+  /** "saved" means live reading was paused, so an earlier real answer for the same text was used. Null for the built-in limits. */
+  aiSource: "live" | "saved" | null;
   author: PersonView | null;
   approver: PersonView | null;
   /** A draft can be approved only after it was tested on past invoices. */
@@ -293,6 +300,8 @@ export interface PolicyTest {
 export interface PolicyPage {
   live: PolicyVersionView;
   draft: PolicyVersionView | null;
+  /** Limits that apply today and that this draft would loosen. The person who approves it must see them. */
+  loosens: (keyof PolicySettings)[];
   /** Every version, newest first. */
   versions: PolicyVersionView[];
   test: PolicyTest | null;
@@ -301,26 +310,27 @@ export interface PolicyPage {
 
 /**
  * Goods accepted, or work confirmed, that isn't on an approved invoice yet. A draft journal for finance to review:
- * every row debits what was received and credits "Goods received, not invoiced". Nothing is booked.
+ * every row debits what was received, and credits "Goods received, not invoiced" or, for services, "Accrued expenses".
+ * For the first 10 days of a month it is about the month just ended. Nothing is booked.
  */
 export interface MonthEndView {
   asOf: string;
   /** Always "draft". AP Clerk never posts. */
   status: "draft";
-  /** "2026-12" */
+  /** "2026-12". Only what was received by its last day is counted. */
   period: string;
   postingDate: string;
   /** The first day of the next month, when the entry should be reversed. */
   reversesOn: string;
   /** Before tax. Total debit and total credit. */
   total: Paise;
-  creditAccount: string;
   rows: {
     poNumber: string; vendorName: string; what: string; quantity: string; amount: Paise;
     /** Why it isn't approved yet. */
     why: string; runId: string | null;
-    /** The suggested line. The credit is always `creditAccount`, for the same amount. */
+    /** The suggested line: both accounts, for the same amount. */
     debitAccount: string;
+    creditAccount: string;
     /** "80 chairs x ₹4,200" */
     calculation: string;
     /** Receipts, or who confirmed the work. */
@@ -328,13 +338,14 @@ export interface MonthEndView {
   }[];
   /** The rows added up per account to debit. */
   debits: { account: string; amount: Paise }[];
+  /** The same rows added up per account to credit: one for goods and one for services. */
+  credits: { account: string; amount: Paise }[];
   notIncluded: string[];
 }
 
 export interface SessionView {
   pool: "public" | "reviewer" | "owner" | "testing";
   liveReading: boolean;
-  readingsLeft: number | null;
   message: string | null;
   /** Invoices waiting for a person, for the number in the sidebar. */
   needsPerson: number;

@@ -7,12 +7,12 @@ const HEADINGS = [
   "Debit account", "Credit account", "Amount before tax (INR)", "Why it isn't approved yet",
 ];
 
-export function csvRows({ rows, total, postingDate, reversesOn, creditAccount }: MonthEndView): CsvRow[] {
+export function csvRows({ rows, total, postingDate, reversesOn }: MonthEndView): CsvRow[] {
   return [
     HEADINGS,
     ...rows.map((row) => [
       "Draft", postingDate, reversesOn, row.poNumber, row.vendorName, row.what, row.quantity, row.calculation, row.evidence,
-      row.debitAccount, creditAccount, row.amount / 100, row.why,
+      row.debitAccount, row.creditAccount, row.amount / 100, row.why,
     ]),
     ["Total", "", "", "", "", "", "", "", "", "", "", total / 100, "Draft for finance to review. Nothing has been booked."],
   ];

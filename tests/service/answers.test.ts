@@ -6,7 +6,7 @@ import { SPECS } from "@/lib/demo/specs";
 import type { Action, PolicySettings } from "@/lib/types";
 import { fileFor } from "../support/replay";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
-import { drawInvoice } from "../support/truth";
+import { drawInvoice } from "@/lib/reading/test-reader";
 import { delivery, Visitor } from "../support/visitor";
 
 setUpServiceDatabase("answers");
@@ -19,7 +19,7 @@ it("the same answer sent twice at once counts once", async () => {
   for (let round = 0; round < 10; round++) {
     const visitor = new Visitor();
     const [run] = await visitor.example("messy");
-    const press = () => visitor.send("POST", `/api/runs/${run.id}/actions`, { action: { type: "confirm_po", poNumber: "PO-2011" } });
+    const press = () => visitor.send("POST", `/api/runs/${run.id}/actions`, { action: { type: "confirm_po", poNumber: "PO-2011" }, attempt: run.attempts.length });
     const statuses = (await Promise.all([press(), press(), press()])).map((response) => response.status);
     expect(statuses.sort(), `round ${round}`).toEqual([200, 409, 409]);
     const after = await visitor.run(run.id);
@@ -36,10 +36,10 @@ it.each([
 ] as [string, Action][])("a double click on the first of two approvals never counts as the second (%s, $type)", async (spec, action) => {
   const visitor = new Visitor();
   const run = await send(visitor, spec);
-  const press = () => visitor.send("POST", `/api/runs/${run.id}/actions`, { action });
+  const press = () => visitor.send("POST", `/api/runs/${run.id}/actions`, { action, attempt: run.attempts.length });
   const statuses = (await Promise.all([press(), press()])).map((response) => response.status);
   expect(statuses.sort()).toEqual([200, 409]);
-  expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action })).toEqual(OUT_OF_DATE);
+  expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action, attempt: run.attempts.length })).toEqual(OUT_OF_DATE);
   expect(await visitor.run(run.id)).toMatchObject({ outcome: "held", acting: { name: "Farhan" } });
 });
 
@@ -59,12 +59,12 @@ it("an old answer can't be replayed later", async () => {
   const visitor = new Visitor();
   const [run] = await visitor.example("messy");
   await visitor.act(run.id, { type: "confirm_po", poNumber: "PO-2011" });
-  const again = await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "confirm_po", poNumber: "PO-2011" } });
+  const again = await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "confirm_po", poNumber: "PO-2011" }, attempt: run.attempts.length });
   expect(again).toEqual({ status: 409, message: "This invoice is already approved for payment." });
 
   const second = await send(visitor, "wrong-total");
   await visitor.act(second.id, { type: "reject", why: "wrong_invoice" });
-  expect(await visitor.refused(`/api/runs/${second.id}/actions`, { action: { type: "reject", why: "wrong_invoice" } }))
+  expect(await visitor.refused(`/api/runs/${second.id}/actions`, { action: { type: "reject", why: "wrong_invoice" }, attempt: second.attempts.length }))
     .toEqual({ status: 409, message: "This invoice was already rejected." });
 });
 
@@ -84,13 +84,14 @@ it("only what the question offers is accepted", async () => {
     // The right button with another amount.
     [split.id, { type: "raise_po", amount: 90_000_000, reason: "More" }],
     [split.id, { type: "confirm_service", month: "2026-12", amount: 1 }],
-    // Lines and quantities that aren't on this invoice.
-    [short.id, { type: "match_line", invoiceLineNo: 7, poLineNo: 1 }],
-    [short.id, { type: "match_line", invoiceLineNo: 1, poLineNo: 7 }],
+    [short.id, { type: "accept_text" }],
+    // 20 chairs didn't come, so only a credit note for those 20 is offered. More would lower the bill to nothing.
+    [short.id, { type: "credit_note", number: "CN/1", lineNo: 1, qty: 100 }],
+    [short.id, { type: "credit_note", number: "CN/1", lineNo: 1, qty: 19 }],
     [short.id, { type: "credit_note", number: "CN/1", lineNo: 7, qty: 20 }],
   ];
   for (const [id, action] of attempts) {
-    expect(await visitor.refused(`/api/runs/${id}/actions`, { action }), JSON.stringify(action)).toEqual(OUT_OF_DATE);
+    expect(await visitor.refused(`/api/runs/${id}/actions`, { action, attempt: 1 }), JSON.stringify(action)).toEqual(OUT_OF_DATE);
   }
   for (const { id, outcome, attempts: before, timeline } of [short, split, duplicate]) {
     expect(await visitor.run(id)).toMatchObject({ outcome, attempts: before, timeline });
@@ -100,17 +101,17 @@ it("only what the question offers is accepted", async () => {
 it("a request can't say who is acting", async () => {
   const visitor = new Visitor();
   const run = await send(visitor, "N4");
-  await visitor.post(`/api/runs/${run.id}/actions`, { action: { type: "accept_price", reason: "Agreed", personId: "farhan", role: "finance_lead" }, personId: "farhan" });
+  await visitor.post(`/api/runs/${run.id}/actions`, { action: { type: "accept_price", reason: "Agreed", personId: "farhan", role: "finance_lead" }, personId: "farhan", attempt: run.attempts.length });
   const { firstApproval, timeline } = await visitor.run(run.id);
   expect(firstApproval?.person.name).toBe("Meera");
-  expect(timeline.at(-2)).toMatchObject({ who: "Meera, Buyer", text: "Accepted the higher price. Reason: Agreed" });
+  expect(timeline.at(-2)).toMatchObject({ who: "Meera, Buyer", text: "Accepted the price. Reason: Agreed" });
 });
 
 it("asks for a reason where one is needed", async () => {
   const visitor = new Visitor();
   const [run] = await visitor.example("bank");
   for (const reason of [undefined, "", "   "]) {
-    expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "bank_misprint", reason } }))
+    expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "bank_misprint", reason }, attempt: run.attempts.length }))
       .toEqual({ status: 400, message: "Write a short reason first. It is kept in the record." });
   }
   expect((await visitor.run(run.id)).firstApproval).toBeNull();
@@ -119,7 +120,7 @@ it("asks for a reason where one is needed", async () => {
 it("a typed value is read like a printed one, or refused with an example", async () => {
   const visitor = new Visitor();
   const wrong = await send(visitor, "wrong-total");
-  const type = (value: string) => ({ action: { type: "correct_field", field: "total", value } });
+  const type = (value: string) => ({ action: { type: "correct_field", field: "total", value }, attempt: wrong.attempts.length });
   expect(await visitor.refused(`/api/runs/${wrong.id}/actions`, type("about seventy thousand")))
     .toEqual({ status: 400, message: '"about seventy thousand" can\'t be read. Type it like this: 1,20,360.00.' });
   const { run } = await visitor.act(wrong.id, type("Rs. 73,160.00").action as Action);
@@ -152,7 +153,7 @@ it("our bank record is never changed to an account that isn't printed in full", 
     const bytes = await drawInvoice({ ...SPECS["bank"], number: `SBP-78${i}` }, { reading: { bankAccount: field(bankAccount), ifsc: field(ifsc) }, quality: {} });
     const run = await visitor.upload(bytes);
     expect(run.decision!.headline).toBe("R11");
-    const refusal = await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "bank_genuine", reason: "They told us" } });
+    const refusal = await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "bank_genuine", reason: "They told us" }, attempt: run.attempts.length });
     expect(refusal).toMatchObject({ status: 400, message: expect.stringContaining("in full") });
     expect((await visitor.run(run.id)).firstApproval).toBeNull();
     await visitor.act(run.id, { type: "reject", why: "fraud" });
@@ -178,6 +179,25 @@ it("the AP reviewer records a credit note, although the question is for the rece
   expect(done.timeline.find((item) => item.whoKind === "person" && item.text.includes("credit"))?.who).toBe("Asha, AP reviewer");
 });
 
+it("goods that never came can be settled with a credit note for exactly what is missing", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("short");
+  const { run: done } = await visitor.act(run.id, { type: "credit_note", number: "NOS/CN/12", lineNo: 1, qty: 20 });
+  expect(done).toMatchObject({ outcome: "approved", decision: { ledger: { billed: [{ lineNo: 1, qty: 80 }], total: 39_648_000 } } });
+});
+
+it("an answer has to say which check it belongs to", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("bank");
+  const answer = (reason: string) => ({ action: { type: "bank_misprint", reason } });
+  expect((await visitor.refused(`/api/runs/${run.id}/actions`, answer("Called them"))).status).toBe(400);
+  // Two answers at once with different reasons were once taken as two people who agree.
+  const both = await Promise.all(["Called them", "Also called"].map((reason) =>
+    visitor.send("POST", `/api/runs/${run.id}/actions`, { ...answer(reason), attempt: 1 })));
+  expect(both.map((response) => response.status).sort()).toEqual([200, 409]);
+  expect(await visitor.run(run.id)).toMatchObject({ outcome: "held", acting: { name: "Farhan" } });
+});
+
 it("when the policy has changed the question, the old answer is refused and the page then shows the new question", async () => {
   const visitor = new Visitor();
   const changePolicy = (change: Partial<PolicySettings>) =>
@@ -187,14 +207,14 @@ it("when the policy has changed the question, the old answer is refused and the 
 
   // Now it needs a reason and a second person.
   await changePolicy({ smallPriceRisePct: 0.5 });
-  expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "accept_price" } })).toEqual(OUT_OF_DATE);
+  expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "accept_price" }, attempt: run.attempts.length })).toEqual(OUT_OF_DATE);
   const asked = await visitor.run(run.id);
   expect(asked).toMatchObject({ outcome: "held", decision: { headline: "R8", question: { choices: [{ needsReason: true }, {}] } }, firstApproval: null });
   await visitor.act(run.id, { type: "accept_price", reason: "Steel prices went up" });
 
   // Back to the old limits, where one person is enough: Meera's answer already counts.
   await changePolicy({});
-  expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "accept_price" } })).toEqual(OUT_OF_DATE);
+  expect(await visitor.refused(`/api/runs/${run.id}/actions`, { action: { type: "accept_price" }, attempt: asked.attempts.length + 1 })).toEqual(OUT_OF_DATE);
   expect(await visitor.run(run.id)).toMatchObject({ outcome: "approved", acting: null });
 });
 

@@ -2,11 +2,12 @@
 /** The invoice asks for payment to an account we don't have on file. Asha calls the supplier, and Farhan has to agree. */
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { cardFor, questionTitle } from "@/components/question/words";
 import { DecisionCard } from "@/components/ui/card";
 import { RadioCards, TextArea } from "@/components/ui/field";
 import { KeyValues } from "@/components/ui/key-values";
-import { questionTitle } from "@/components/question/words";
 import { focusOnMount } from "@/lib/client/focus";
 import { shortName } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
@@ -77,9 +78,8 @@ function FirstPerson({ run, isSending, onSend }: PersonProps) {
         <span>{run.acting?.name}, call {shortName(run.vendor?.name ?? "the supplier")} on <b className="font-medium whitespace-nowrap text-ink">{run.vendor?.phoneOnFile}</b>. That is the number on file. Don&apos;t use one sent with an invoice.</span>
       </p>
       <form onSubmit={submit} noValidate className="mt-4 grid gap-3">
-        <RadioCards legend="What did the supplier say?" disabled={isSending}
-          choices={choices.map(({ action }) => ({ value: action.type, ...wordsFor(action.type, run) }))}
-          value={chosen?.action.type ?? null} onChange={(type) => setChosen(choices.find(({ action }) => action.type === type)!)} />
+        <RadioCards legend="What did the supplier say?" disabled={isSending} choices={choices.map(cardFor)}
+          value={chosen?.label ?? null} onChange={(label) => setChosen(choices.find((choice) => choice.label === label)!)} />
         {chosen?.needsReason && (
           <TextArea label="Who did you speak to, and what did they say?" hint={`${finance.name} reads this before he agrees.`} rows={2} maxLength={300}
             error={hasTried && isReasonMissing ? `Write it down first. ${finance.name} needs it to decide.` : null} value={reason} onChange={(event) => setReason(event.target.value)} />
@@ -102,6 +102,7 @@ function SecondPerson({ run, isSending, onSend }: PersonProps) {
       <p className="mt-3 text-ink-soft">
         {hasTakenOver ? `You are now standing in for ${finance.name}. Do you agree with ${first.name}?` : `A bank account question needs two people. The invoice stays held until ${personInWords(finance)}, agrees.`}
       </p>
+      {hasTakenOver && run.alsoChanges && <Banner kind="attention" className="mt-3">{run.alsoChanges}</Banner>}
       <div className="mt-4 grid gap-2">
         {!hasTakenOver && <Button tone="primary" size="large" icon="person" onClick={() => setHasTakenOver(true)}>Continue as {finance.name}</Button>}
         {hasTakenOver && run.decision?.question?.choices.map(({ label, action, tone }, i) => (
@@ -127,12 +128,6 @@ function TwoAccounts({ run }: { run: RunDetail }) {
 function Digits({ text, className }: { text: string; className: string }) {
   const [words, digits] = text.split(/(\d{4})$/);
   return <>{words}{digits && <mark className={`rounded-xs px-1 py-0.5 text-ink ${className}`}>{digits}</mark>}</>;
-}
-
-function wordsFor(type: Action["type"], run: RunDetail): { label: string; note: string } {
-  if (type === "bank_misprint") return { label: "Misprint", note: `Pay the account on file, ending ${run.vendor?.bankAccountEnding}` };
-  if (type === "bank_genuine") return { label: "They changed banks", note: "Update our record" };
-  return { label: "They didn't send this", note: "Reject as suspected fraud" };
 }
 
 function firstAnswer(run: RunDetail): string {

@@ -1,12 +1,12 @@
 /** Turns a stored invoice into a row of a list, and puts rows in the order people want to see them. */
-import type { ListedRun } from "../../db/runs";
 import { formatRupees } from "../../money";
 import { isDate } from "../../rules/invoice";
 import type { Question } from "../../types";
 import type { RunListItem, Total } from "../../views";
+import { needsPerson, type InvoiceRow } from "./rows";
 import { stepsOf, stoppedAt } from "./steps";
 
-export function listItem(run: ListedRun): RunListItem {
+export function listItem(run: InvoiceRow): RunListItem {
   const { id, vendorName, invoiceNumber, poNumber, total, state, outcome, headline, sentence, createdAt, finishedInMs, costMicroUsd, exampleKey, isHistory } = run;
   return {
     id, vendorName, invoiceNumber, invoiceDate: isDate(run.invoiceDate) ? run.invoiceDate : null, poNumber, total, state, outcome, headline, sentence,
@@ -18,16 +18,11 @@ export function listItem(run: ListedRun): RunListItem {
   };
 }
 
-/** A blocked invoice is over: a duplicate can't be approved, whoever answers. */
-export function needsPerson({ outcome }: Pick<ListedRun, "outcome">): boolean {
-  return outcome === "held" || outcome === "needs_review";
-}
-
 /** What happened, short enough for one table row. Rules that aren't listed here already have a short sentence. */
-function shortSentence({ state, outcome, headline, headlineCheck, sentence, question, isHistory, answers }: ListedRun): string {
+function shortSentence({ state, outcome, headline, headlineCheck, sentence, question, isHistory, isApprovedAtOnce, lastCause }: InvoiceRow): string {
   if (isHistory) return "Approved before this demo began.";
   if (state === "running") return "Being checked now.";
-  if (outcome === "approved") return answers > 0 ? "Approved after a person answered." : "Everything matches. No one was asked.";
+  if (outcome === "approved") return isApprovedAtOnce ? "Everything matches. No one was asked." : `Approved after ${lastCause}.`;
   const { found, expected, atRisk } = headlineCheck ?? {};
   const orders = ordersToConfirm(question);
   if (headline === "R7s" && orders.length === 1) return `No PO number is printed. Is this ${orders[0]}?`;
@@ -46,8 +41,8 @@ export function ordersToConfirm(question: Question | null): string[] {
 const ORDER = ["running", "could_not_finish", "needs_review", "held", "blocked", "approved", "rejected"];
 
 /** What is still going on first, then what waits for a person. The biggest amount comes first in each group. */
-export function mostUrgentFirst(runs: ListedRun[]): ListedRun[] {
-  const place = (run: ListedRun) => ORDER.indexOf(run.outcome ?? run.state);
+export function mostUrgentFirst(runs: InvoiceRow[]): InvoiceRow[] {
+  const place = (run: InvoiceRow) => ORDER.indexOf(run.outcome ?? run.state);
   return runs.toSorted((a, b) => place(a) - place(b) || (b.total ?? 0) - (a.total ?? 0));
 }
 

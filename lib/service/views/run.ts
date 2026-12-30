@@ -7,9 +7,10 @@ import { getRun, listStages, type StoredRun } from "../../db/runs";
 import { WAITING_STAGES } from "../../client/stages";
 import { PEOPLE } from "../../demo/data";
 import { applyCorrections } from "../../rules/decisions";
-import type { ActionType, Decision, Facts, HumanDecision, RuleId } from "../../types";
+import type { ActionType, Decision, Facts, HumanDecision, RuleId, Stage } from "../../types";
 import type { OriginalInvoice, RunDetail } from "../../views";
 import { buttonWords, reasonIn } from "../action-words";
+import { whatElseChanges } from "../bank-preview";
 import { todayInIndia } from "../clock";
 import { noSuchInvoice } from "../errors";
 import { failStuckRuns } from "../stuck";
@@ -48,7 +49,6 @@ export async function runView(ws: string, runId: string): Promise<RunDetail> {
     outcome: run.outcome,
     sentence: run.sentence || run.errorMessage || "",
     decision,
-    docType: run.reading?.docType ?? null,
     reading: read?.reading ?? null,
     quality: read?.quality ?? null,
     vendor: vendor ? { code: vendor.code, name: vendor.name, bankAccountEnding: vendor.bankAccount.slice(-4), phoneOnFile: vendor.phoneOnFile } : null,
@@ -56,12 +56,14 @@ export async function runView(ws: string, runId: string): Promise<RunDetail> {
     file: { name: run.file.name, mime: run.file.mime, pages: run.file.pages, url: `/api/runs/${run.id}/file` },
     acting: PEOPLE.find((person) => person.id === decision?.question?.personId) ?? null,
     firstApproval: decision && firstApproval(decision, answers),
+    alsoChanges: isBankChange(decision) ? await whatElseChanges(ws, runId) : null,
     timeline,
     attempts,
-    ai: aiFacts(run),
+    ai: aiFacts(run, stages),
     policyVersion: run.policyVersion ?? policy.version,
     exampleKey: run.exampleKey,
     createdAt: run.createdAt,
+    finishedInMs: run.finishedInMs,
     errorMessage: run.errorMessage,
   };
 }
@@ -93,10 +95,6 @@ function orderFigures(facts: Facts, decision: Decision): RunDetail["order"] {
   const approved = approvedOn(order, facts.others);
   const receipts = facts.receipts.filter((receipt) => receipt.poNumber === order.number);
 
-  const priceOf = (lineNo: number) => {
-    const match = decision.lineMatches.find((one) => one.how !== "bundle" && one.poLineNos.includes(lineNo));
-    return facts.reading.lines.find((line) => line.lineNo === match?.invoiceLineNo)?.unitPrice ?? null;
-  };
   return {
     number: order.number, title: order.title, kind: order.kind, value: order.value,
     usedBefore: usedOn(order, facts.others),
@@ -105,7 +103,6 @@ function orderFigures(facts: Facts, decision: Decision): RunDetail["order"] {
       ...countReceived(receipts, line),
       billedBefore: billedBy(approved, line.lineNo),
       thisInvoice: decision.ledger.billed.find((one) => one.lineNo === line.lineNo)?.qty ?? 0,
-      poPrice: line.unitPrice, invoicePrice: priceOf(line.lineNo),
     })),
   };
 }
@@ -120,7 +117,15 @@ function firstApproval({ question }: Decision, answers: HumanDecision[]): RunDet
   return { person: PEOPLE.find((person) => person.id === first.personId)!, actionLabel: buttonWords(first.action), reason: reasonIn(first.action) };
 }
 
-function aiFacts(run: StoredRun): RunDetail["ai"] {
+/** The finance lead is asked to agree that our record gets a new account. */
+function isBankChange(decision: Decision | null): boolean {
+  const { role, choices } = decision?.question ?? {};
+  return role === "finance_lead" && choices?.[0].action.type === "bank_genuine";
+}
+
+function aiFacts(run: StoredRun, stages: Stage[]): RunDetail["ai"] {
   if (!run.quality || !run.aiSource) return null;
-  return { source: run.aiSource, readings: run.quality.readings, costMicroUsd: run.costMicroUsd, ms: run.aiMs, model: run.aiModel ?? "unknown model" };
+  // The two readings of a scan run at the same time, so the step's own time counts and not their sum.
+  const ms = stages.find((stage) => stage.key === "read")?.ms ?? run.aiMs;
+  return { source: run.aiSource, readings: run.quality.readings, costMicroUsd: run.costMicroUsd, ms, model: run.aiModel ?? "unknown model" };
 }

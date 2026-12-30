@@ -39,9 +39,10 @@ export function Checks({ run, before }: { run: RunDetail; before: CheckView[] | 
 }
 
 function lookOf({ status, rules, result }: CheckView, { outcome, decision }: RunDetail): Look {
-  const isMain = decision?.headline != null && rules.includes(decision.headline);
   if (status === "fail") {
-    const isAsked = isMain && outcome !== "blocked";
+    // The main problem comes first, also when the invoice was rejected for it.
+    const isMain = decision !== null && rules.includes(decision.failed[0]);
+    const isAsked = isMain && decision.question !== null && outcome !== "blocked";
     return { place: isMain ? 0 : 1, icon: isAsked ? "question" : isMain ? "cross-circle" : "alert", tone: isMain && outcome ? STATUS[outcome].tone : "held" };
   }
   if (status === "not_run") return result === "Waiting" ? { place: 2, icon: "clock", tone: null } : { place: 5, icon: "dash", tone: null };

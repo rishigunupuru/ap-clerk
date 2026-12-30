@@ -43,14 +43,19 @@ function findUncountable(order: PurchaseOrder, bill: Bill): string | null {
 
 function notEnough(short: GoodsLine[], challans: string[], bill: Bill): RuleResult {
   const [line] = short;
-  const { poLine, billed, accepted, rejected, free } = line;
+  const { poLine, billed, accepted, rejected, free, usedUpBy } = line;
   const more = short.length > 1 ? ` ${short.length - 1} more ${plural("item", short.length - 1)} on this invoice ${short.length === 2 ? "is" : "are"} short too.` : "";
   const verb = rejected > 0 ? "accepted" : "received";
   const received = accepted === 0 ? `none ${verb}${rejected > 0 ? "" : " yet"}` : `${number(accepted)} ${verb}`;
   const challan = challans.length > 0 ? ` on challan ${list(challans)}` : "";
-  const sentence = `${accepted === 0 ? countOf(billed, poLine) : number(billed)} billed, ${received}${challan}.${whyShort(line)}${more}`;
+  const sentence = usedUpBy.length > 0
+    ? `All ${countOf(accepted, poLine)} received were already billed on ${list(usedUpBy)}.${more}`
+    : `${accepted === 0 ? countOf(billed, poLine) : number(billed)} billed, ${received}${challan}.${whyShort(line)}${more}`;
+  const ask = usedUpBy.length > 0 ? "Has another delivery arrived?" : accepted === 0 ? "Have they arrived?" : "Has the rest arrived?";
 
-  const credit = Math.min(billed - free, rejected);
+  // The supplier can settle a shortage with a credit note, as long as something is left to pay for.
+  const billedInAll = bill.lines.reduce((sum, item) => sum + (item.qty ?? 0), 0);
+  const credit = accepted < billed && billed - free < billedInAll ? billed - free : 0;
   const choices: Choice[] = [
     // The delivery form opens instead, so this empty receipt number is never sent.
     { ...choice("Record a delivery", { type: "assign_delivery", grn: "" }), opens: "delivery" },
@@ -58,7 +63,7 @@ function notEnough(short: GoodsLine[], challans: string[], bill: Bill): RuleResu
     ...(credit > 0 ? [choice(`Record a credit note for ${countOf(credit, poLine)} (${personFor("ap_reviewer").name})`, { type: "credit_note", number: "", lineNo: poLine.lineNo, qty: credit }, "plain")] : []),
     REJECT,
   ];
-  return fail("R9", sentence, { role: "receiver", text: `${sentence} ${accepted === 0 ? "Have they arrived?" : "Has the rest arrived?"}`, choices }, {
+  return fail("R9", sentence, { role: "receiver", text: `${sentence} ${ask}`, choices }, {
     expected: `${countOf(free, poLine)} left to bill`, found: `${countOf(billed, poLine)} billed`,
     atRisk: short.reduce((sum, item) => sum + Math.round((item.billed - item.free) * priceOf(item.poLine, bill)), 0),
   });

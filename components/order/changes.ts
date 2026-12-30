@@ -1,4 +1,5 @@
 /** What a delivery does to each invoice, as rows for the "before and now" table. */
+import { asHeadline } from "@/components/question/words";
 import type { BarPart } from "@/components/ui/bar-row";
 import { STATUS } from "@/components/ui/status-pill";
 import { count } from "@/lib/client/format";
@@ -43,7 +44,7 @@ function changeOf(order: OrderView, row: Checked, now: OrderInvoice | undefined,
   const quantity = now ? quantityOf(now) : null;
   return {
     runId: row.runId, invoiceNumber: row.invoiceNumber ?? "No number", quantity, total: row.total, before: row.before, after,
-    why: why ?? (quantity ? `${amountOf(quantity, order.lines)} received` : "Everything matches"),
+    why: why ? asHeadline(why) : (quantity ? `${amountOf(quantity, order.lines)} received` : "Everything matches"),
   };
 }
 

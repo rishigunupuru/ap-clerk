@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { inspectFile } from "../../lib/reading";
-import { PNG, scanPdf, textPdf } from "./helpers";
+import { endlessPdf, PNG, scanPdf, textPdf } from "./helpers";
 
 /** One blank page, saved with the password "secret". */
 const LOCKED_PDF = "JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgPDZkMWI1MDBmNDQ+Cj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovQ291bnQgMQovS2lkcyBbIDQgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMC4wIDAuMCAxMDAgMTAwIF0KL1BhcmVudCAyIDAgUgo+PgplbmRvYmoKNSAwIG9iago8PAovViAyCi9SIDMKL0xlbmd0aCAxMjgKL1AgNDI5NDk2NzI5MgovRmlsdGVyIC9TdGFuZGFyZAovTyA8MGRiNTg1NWZjNTMyNjU2OWU3NjU5MDZjYWY2NGU0NDI5YTRjMjBkNmU5OTZmZGVmOTYzZTliNTA4MGY5ZTA4Mz4KL1UgPDQ3NmIwNjhiYzQ0ZTIwMWNlNmQ1YWM2YjNmY2RiMDJlMjhiZjRlNWU0ZTc1OGE0MTY0MDA0ZTU2ZmZmYTAxMDg+Cj4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA1OSAwMDAwMCBuIAowMDAwMDAwMTE4IDAwMDAwIG4gCjAwMDAwMDAxNjcgMDAwMDAgbiAKMDAwMDAwMDI2MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKL0lEIFsgPDMwMzkzNTMzMzE2NjYzMzg2MTM3MzAzMTYzMzczMDYyMzc2MzM3MzIzMzMwMzAzNjM4MzUzNjMyMzYzODY0NjM+IDwzMDM5MzUzMzMxNjY2MzM4NjEzNzMwMzE2MzM3MzA2MjM3NjMzNzMyMzMzMDMwMzYzODM1MzYzMjM2Mzg2NDYzPiBdCi9FbmNyeXB0IDUgMCBSCj4+CnN0YXJ0eHJlZgo0NzYKJSVFT0YK";
@@ -37,3 +37,21 @@ test("files that can't be read say why", async () => {
   expect(await error(new Uint8Array())).toMatchObject({ kind: "broken" });
   expect(await error(PNG, "image/jpeg")).toMatchObject({ kind: "broken" });
 });
+
+test("a tiny file that would take hours is stopped, and other visitors never wait for it", async () => {
+  expect((await inspectFile(endlessPdf(2), "application/pdf")).pages, "the same kind of file, but harmless").toBe(1);
+
+  let longestWait = 0;
+  let last = performance.now();
+  const others = setInterval(() => {
+    longestWait = Math.max(longestWait, performance.now() - last);
+    last = performance.now();
+  }, 20);
+  const started = performance.now();
+  const error = await inspectFile(endlessPdf(9), "application/pdf").catch((e) => e);
+  clearInterval(others);
+
+  expect(error).toMatchObject({ kind: "too_slow", canRetry: false, message: expect.stringContaining("took too long to open") });
+  expect(performance.now() - started).toBeLessThan(11_000);
+  expect(longestWait).toBeLessThan(1_000);
+}, 20_000);

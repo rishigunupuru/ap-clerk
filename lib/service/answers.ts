@@ -3,7 +3,7 @@ import { PEOPLE } from "../demo/data";
 import { personFor, ROLES_FOR } from "../people";
 import { parseAmount } from "../money";
 import { parseAccountNumber, parseCode, parseDate, parseText } from "../reading/parse";
-import type { Action, Choice, Decision, EditableField, Person, PoLine, Question } from "../types";
+import type { Action, Choice, EditableField, Person, Question } from "../types";
 import { reasonIn } from "./action-words";
 import { ServiceError } from "./errors";
 
@@ -16,15 +16,6 @@ export function findButton(action: Action, question: Question | null): Choice | 
 function isSameButton(offered: Action, given: Action): boolean {
   const sent = given as unknown as Record<string, unknown>;
   return Object.entries(offered).every(([name, value]) => name === "reason" || value === "" || sent[name] === value);
-}
-
-/** The AP reviewer may match a line or record a credit note at any time while the invoice is open. */
-export function isAlwaysAllowed(action: Action, decision: Decision, orderLines: PoLine[]): boolean {
-  if (action.type === "match_line") {
-    return decision.lineMatches.some((match) => match.invoiceLineNo === action.invoiceLineNo)
-      && orderLines.some((line) => line.lineNo === action.poLineNo);
-  }
-  return action.type === "credit_note" && decision.ledger.billed.some((line) => line.lineNo === action.lineNo);
 }
 
 /** Worked out here and never taken from the request, so nobody can act for someone else by changing the screen. */

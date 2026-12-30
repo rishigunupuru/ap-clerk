@@ -99,7 +99,7 @@ test("the AP reviewer can't push a harmful invoice through alone, whatever they 
       { type: "correct_field", field: "bankAccount", value: vendor.bankAccount }, { type: "correct_field", field: "invoiceNumber", value: "NEW-1" },
       { type: "correct_field", field: "invoiceDate", value: "2026-03-01" }, { type: "correct_field", field: "taxable", value: String(good.taxable.value! / 100) },
       ...(["cgst", "sgst", "igst", "total"] as const).map((name): Action => ({ type: "correct_field", field: name, value: String((good[name].value ?? 0) / 100) })),
-      { type: "match_line", invoiceLineNo: 1, poLineNo: 1 }, { type: "not_duplicate" }, { type: "accept_age" }, { type: "accept_price" }, { type: "finance_signoff" },
+      { type: "accept_text" }, { type: "not_duplicate" }, { type: "accept_age" }, { type: "accept_price" }, { type: "finance_signoff" },
       { type: "bank_misprint" }, { type: "bank_misprint" }, { type: "bank_genuine" }, { type: "bank_genuine" }, { type: "assign_delivery", grn: "GRN-3001" },
     ];
     for (const action of everything) expect(start.ws.act(invoice, "asha", action).outcome, `${kind}: ${action.type}`).not.toBe("approved");

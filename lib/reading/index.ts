@@ -8,19 +8,21 @@ import { askClaude } from "./claude";
 import { toReading } from "./convert";
 import { readerModel, secondReaderModel } from "./cost";
 import { ReadError } from "./errors";
-import { inspectFile, type Mime } from "./inspect";
+import type { FileInfo, Mime } from "./inspect";
 import { FIRST_READING, SECOND_READING } from "./prompt";
 import { disagreements, instructionText, otherAccountNumbers, quotesNotFound } from "./quality";
 import { invoiceSchema, type InvoiceAnswer } from "./schema";
 
 export { ReadError } from "./errors";
 export { inspectFile, type FileInfo, type Mime } from "./inspect";
-export { readPolicy, type PolicyDraft } from "./policy";
+export { loosenedLimits, readPolicy, type PolicyDraft } from "./policy";
 export { maxCostMicroUsd, maxPolicyCostMicroUsd } from "./estimate";
 
 export interface InvoiceFile {
   bytes: Uint8Array;
   mime: Mime;
+  /** What inspectFile() found. It has to run first, because the budget depends on it. */
+  info: FileInfo;
 }
 
 interface ReadOptions {
@@ -33,7 +35,7 @@ interface ReadOptions {
 }
 
 export async function readInvoice(file: InvoiceFile, { onProgress, client, models }: ReadOptions = {}): Promise<ReadResult> {
-  const { pages, text, isScan } = await inspectFile(file.bytes, file.mime);
+  const { pages, text, isScan } = file.info;
   const size = pages === 1 ? "1 page" : `${pages} pages`;
   onProgress?.(isScan ? `This is a scan, so Claude is reading it twice (${size})` : `Claude is reading ${size}`);
 

@@ -24,7 +24,7 @@ export function suggestedOrders(facts: Facts, question: Question | null, taxable
       reasons: [
         { fits: true, text: numbers.length === 1 ? "It is the only open order from this supplier that fits." : `It is one of ${numbers.length} open orders from this supplier that fit.` },
         { fits: passes("R10"), text: aboutValue(order, facts, taxable) },
-        { fits: passes("R9"), text: aboutDelivery(order, facts) },
+        { fits: passes("R9"), text: `${aboutDelivery(order, facts)}${passes("R9") ? "" : " That doesn't cover this invoice."}` },
       ],
     };
   });

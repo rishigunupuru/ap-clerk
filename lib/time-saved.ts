@@ -19,6 +19,9 @@ export const MINUTES_BY_HAND = Math.round((HOURS_PER_YEAR * 60) / INVOICES_PER_P
 /** Our assumption, until a real team is timed: reading one question and answering it. */
 export const MINUTES_PER_QUESTION = 2;
 
+/** Our assumption, to stay cautious: work that stays with a person on every invoice, such as payments and calls from suppliers. */
+export const MINUTES_ALWAYS = 3;
+
 export interface TimeSaved {
   byHand: number;
   withClerk: number;
@@ -27,10 +30,15 @@ export interface TimeSaved {
   percent: number;
 }
 
-/** All in minutes. Claude's reading time isn't staff time, so nobody's minutes are counted for it. */
-export function timeSaved(invoices: number, questions: number, minutesByHand = MINUTES_BY_HAND, minutesPerQuestion = MINUTES_PER_QUESTION): TimeSaved {
+/**
+ * All in minutes. `answers` counts two where two people must agree.
+ * Claude's reading time isn't staff time, so nobody's minutes are counted for it.
+ */
+export function timeSaved(
+  invoices: number, answers: number, minutesByHand = MINUTES_BY_HAND, minutesPerQuestion = MINUTES_PER_QUESTION, minutesAlways = MINUTES_ALWAYS,
+): TimeSaved {
   const byHand = invoices * minutesByHand;
-  const withClerk = questions * minutesPerQuestion;
+  const withClerk = invoices * minutesAlways + answers * minutesPerQuestion;
   const saved = Math.max(0, byHand - withClerk);
   return { byHand, withClerk, saved, percent: byHand === 0 ? 0 : Math.round((saved / byHand) * 100) };
 }

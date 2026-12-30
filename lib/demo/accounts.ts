@@ -1,7 +1,7 @@
 /** The accounts the month-end draft suggests. A real company would use the names in its own ledger. */
 
-/** Credited for everything received that isn't on an approved invoice yet. */
-export const RECEIVED_NOT_INVOICED = "Goods received, not invoiced";
+/** Credited for what we received but haven't approved an invoice for. Services are not goods, so they have an account of their own. */
+export const CREDIT = { goods: "Goods received, not invoiced", service: "Accrued expenses" };
 
 const EQUIPMENT = "Furniture and equipment";
 const PARTS = "Inventory, assembly parts";

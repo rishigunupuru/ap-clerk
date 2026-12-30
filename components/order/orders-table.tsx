@@ -29,7 +29,7 @@ function OrderRow({ order }: { order: OrderListItem }) {
         <span className="block text-ink-soft">{order.title}{order.status === "closed" && ", closed"}</span>
         <span className="block text-xs text-ink-faint xl:hidden">{shortName(order.vendorName)}</span>
       </Td>
-      <Td className="max-xl:hidden">{shortName(order.vendorName)}</Td>
+      <Td className="max-xl:hidden!">{shortName(order.vendorName)}</Td>
       <Td number className="font-medium"><Money paise={order.value} /></Td>
       <Td className="max-md:order-2 max-md:mt-1.5 lg:pl-6">
         <Progress value={received} of={ordered} colour="bg-chart" text={isGoods ? `${number(received)} of ${number(ordered)} ${unit}` : `${formatRupees(received)} confirmed`} phoneLabel="Received" />

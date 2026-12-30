@@ -28,7 +28,8 @@ export const POLICY_READING = `You sort the sentences of a company's accounts pa
 
 Return every sentence number once, with one status:
 - applied: the sentence sets one or more of the five settings below. List each setting it sets.
-- always_on: the sentence is about a check that is always on, whether it asks for that check, asks for an exception or asks to switch it off.
+- always_on: the sentence asks for a check that is always on.
+- refused: the sentence asks to skip, soften or switch off a check that is always on, or to make an exception to it.
 - not_supported: the sentence is a clear rule, but it is about something else.
 - unclear: the sentence is vague, is not a rule, or could mean two things.
 
@@ -39,6 +40,18 @@ The five settings:
 - financeSignoffAbove: invoices above this amount need the finance lead's sign-off.
 - maxInvoiceAgeDays: invoices older than this need a person.
 
-Checks that are always on: duplicate invoices, the supplier's bank account, goods or services received, required invoice fields, money left on the purchase order, approved supplier, tax number and GST. A price rise always needs a person, a missing purchase order number always needs a person, and two-person decisions always need two different people.
+Checks that are always on:
+- duplicates: the same invoice is never approved twice.
+- bank_account: money only goes to the supplier's bank account on file.
+- received: goods must arrive, or the work must be confirmed, before an invoice is approved.
+- order_value: an invoice may not bill more than the purchase order has left.
+- supplier_and_tax: the supplier is approved, and its tax number and the GST are right.
+- required_fields: number, date, supplier and total are there.
+- price_rise: a price above the purchase order always needs a person.
+- missing_po: an invoice without a purchase order number always needs a person.
+- two_people: decisions that need two people need two different people.
+For always_on and refused, say which check the sentence is about.
+
+For every sentence also say whether it weakens a check that is always on. When you are not sure, say that it does.
 
 For each setting give the value exactly as written, such as "1%", "Rs 2 lakh" or "90 days", and a quote copied from the sentence that contains that value. Report the value even when it seems too high: the app checks the limits. Leave the list of settings empty for every status except applied.`;

@@ -58,6 +58,8 @@ function withRate(type: string, rates: (number | null)[]): string {
 }
 
 export function compareSums({ reading, quality }: Compared, check: Check): Values {
+  // Only text that gives orders to the reader comes with both values.
+  if (check.found && check.expected) return [check.found, check.expected];
   const [differs] = quality.disagreements;
   if (differs) return [`Read as ${differs.first ?? "nothing"} and as ${differs.second ?? "nothing"}`, "Both readings must agree"];
   if (quality.quotesNotFound.length > 0) return ["A value that isn't in the PDF's text", "Every value must be in the PDF"];

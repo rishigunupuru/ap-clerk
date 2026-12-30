@@ -1,7 +1,10 @@
 /** A new policy: read, tested on past invoices, approved by someone else, and only then used. */
 import { expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "@/lib/demo/data";
-import type { PolicyPage } from "@/lib/views";
+import savedPolicy from "@/lib/demo/saved-policy.json";
+import { splitSentences } from "@/lib/reading/policy";
+import { SAMPLE_POLICY } from "@/lib/service/sample-policy";
+import type { PolicyPage, PolicyVersionView } from "@/lib/views";
 import { fileFor } from "../support/replay";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
 import { Visitor } from "../support/visitor";
@@ -26,10 +29,16 @@ it("the sample policy has one of everything", async () => {
     settings: { smallPriceRisePct: 1, smallPriceRisePerPo: 200_000, missingPo: "reject", financeSignoffAbove: 10_000_000, maxInvoiceAgeDays: 180 },
   });
   expect(draft!.sentences.map((sentence) => sentence.status)).toEqual([
-    "applied", "applied", "applied", "applied", "applied", "always_on", "always_on", "always_on", "not_supported", "unclear",
+    "applied", "applied", "applied", "applied", "applied", "always_on", "always_on", "refused", "not_supported", "unclear",
   ]);
   expect(live.settings, "nothing has changed yet").toEqual(DEFAULT_SETTINGS);
   expect(test).toBeNull();
+});
+
+it("the saved reading of the sample policy, once there is one, belongs to today's sample", () => {
+  if (savedPolicy === null) return; // Until a real one is made, a paused demo says that it is paused.
+  const { sentences } = savedPolicy as unknown as PolicyVersionView;
+  expect(sentences.map((sentence) => sentence.text)).toEqual(splitSentences(SAMPLE_POLICY));
 });
 
 it("testing shows what would have ended differently, and changes nothing", async () => {
@@ -49,7 +58,7 @@ it("testing shows what would have ended differently, and changes nothing", async
       { runId: clean.id, invoiceNumber: "DF/2612", vendorName: "Deccan Fasteners Pvt Ltd", total: 12_036_000, before: "approved", after: "needs_review", isHistory: false,
         sentence: "₹1,20,360 is above ₹1,00,000, so the finance lead must sign it off." },
     ],
-    untested: ["Small price rise", "Invoice age"],
+    untested: ["Small price difference", "Invoice age"],
   });
   expect([await visitor.run(messy.id), await visitor.run(clean.id)]).toEqual(before);
 });
@@ -67,10 +76,29 @@ it("a new visitor can test a policy at once, on the starting queue and the sampl
   expect(test!.changes[0].sentence).toBe("₹3,54,000 is above ₹1,00,000, so the finance lead must sign it off.");
 });
 
-it("says that a check is always on, whatever the sentence asks for", async () => {
+it("asking for a check is not the same as asking for an exception", async () => {
   const { draft } = await draftOf(new Visitor());
-  const effects = draft!.sentences.filter((sentence) => sentence.status === "always_on").map((sentence) => sentence.effect);
-  expect(new Set(effects)).toEqual(new Set(["This check is always on, and no policy can switch it off"]));
+  expect(draft!.sentences.slice(5, 8).map(({ text, status, effect }) => [text, status, effect])).toEqual([
+    ["The same invoice must never be approved twice.", "always_on", "This check is always on, and no policy can switch it off"],
+    ["Every invoice must show the supplier's GSTIN.", "always_on", "This check is always on, and no policy can switch it off"],
+    ["For regular suppliers, invoices may be approved before the goods arrive.", "refused", "Goods must arrive first, and no policy can change that"],
+  ]);
+});
+
+it("a second policy keeps every limit it doesn't mention, and names the ones it loosens", async () => {
+  const visitor = new Visitor();
+  const { draft: first } = await draftOf(visitor);
+  const { live } = await approve(visitor, first!.id);
+
+  const harmless = await draftOf(visitor, "The same invoice must never be approved twice.");
+  expect(harmless.draft).toMatchObject({ settings: live.settings, from: live.from });
+  expect(harmless.loosens).toEqual([]);
+
+  const looser = await draftOf(visitor, "Buyers may accept a price up to 2% above the purchase order.");
+  expect(looser.draft!.settings).toEqual({ ...live.settings, smallPriceRisePct: 2 });
+  expect(looser.draft!.sentences[0].effect).toBe("Small price rise: up to 2%, looser than now");
+  expect(looser.loosens).toEqual(["smallPriceRisePct"]);
+  expect((await approve(visitor, looser.draft!.id)).loosens, "nothing is left to approve").toEqual([]);
 });
 
 it("goes live only when a different person approves it, and old decisions keep their version", async () => {

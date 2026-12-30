@@ -125,7 +125,8 @@ test("two deliveries can be linked to one invoice, and used-up ones aren't offer
   const [a, b] = [40, 35].map((qty, i) => ws.add(invoiceFor(order, { number: `SBP-${800 + i}`, qty })));
   ws.settle();
   expect(ws.act(a, "ravi", { type: "assign_delivery", grn: one }).sentence).toBe("40 billed, 30 received. 10 boxes haven't arrived.");
-  expect(a.result!.question!.choices.map((choice) => choice.action)).toEqual([{ type: "assign_delivery", grn: "" }, { type: "assign_delivery", grn: two }, { type: "reject", why: "wrong_invoice" }]);
+  expect(a.result!.question!.choices.map((choice) => choice.action)).toEqual([{ type: "assign_delivery", grn: "" }, { type: "assign_delivery", grn: two },
+    { type: "credit_note", number: "", lineNo: 1, qty: 10 }, { type: "reject", why: "wrong_invoice" }]);
   expect(ws.act(a, "ravi", { type: "assign_delivery", grn: two }).outcome).toBe("approved");
   expect(ws.check(b).question!.choices.map((choice) => choice.action.type)).toEqual(["assign_delivery", "reject"]);
 });
@@ -151,7 +152,7 @@ test("goods are never counted below zero", () => {
   ws.deliver("PO-2099", 60, { challanNo: "DC-A" });
   expect(ws.receive(invoiceFor(order, { number: "SBP-800", qty: 60 })).outcome).toBe("approved");
   ws.receive(invoiceFor(order, { number: "SBP-801", qty: 40 }, { challanNumbers: [field("DC-A")] }));
-  expect(ws.receive(invoiceFor(order, { number: "SBP-802", qty: 10 })).sentence).toBe("10 billed, 60 received. 60 of those are for other invoices, so 10 boxes aren't covered.");
+  expect(ws.receive(invoiceFor(order, { number: "SBP-802", qty: 10 })).sentence).toBe("All 60 boxes received were already billed on SBP-800.");
 });
 
 test("an invoice held for its bank details keeps its goods, so a later one can't take them", () => {

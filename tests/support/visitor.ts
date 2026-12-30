@@ -110,8 +110,10 @@ export class Visitor {
     return this.get(`/api/runs/${id}`);
   }
 
-  act(id: string, action: Action): Promise<ActionResult> {
-    return this.post(`/api/runs/${id}/actions`, { action });
+  /** Answers from a page that was just reloaded, so it shows the newest question. */
+  async act(id: string, action: Action): Promise<ActionResult> {
+    const { attempts } = await this.run(id);
+    return this.post(`/api/runs/${id}/actions`, { action, attempt: attempts.length });
   }
 
   order(number: string): Promise<OrderView> {

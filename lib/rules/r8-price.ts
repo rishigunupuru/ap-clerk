@@ -1,12 +1,12 @@
 /**
- * R8s and R8: is anything billed above the price on the order?
- * A small rise needs the buyer. A large one, or a charge that isn't on the order, needs the buyer and then the finance lead.
+ * R8s and R8: is everything billed at the price on the order?
+ * A small rise, or a price so low that it looks like a slip, needs the buyer. A large rise, or a charge that isn't on the order, needs the buyer and then the finance lead.
  */
 import { DEFAULT_SETTINGS } from "../demo/data";
 import { formatRupees } from "../money";
 import { personFor } from "../people";
 import type { Facts, OtherInvoice, Paise, PurchaseOrder } from "../types";
-import type { Bill } from "./bill";
+import type { Bill, BilledLine } from "./bill";
 import { decisionsOf, reasonOf, sinceLastChange, twoPeople } from "./decisions";
 import { choice, fail, note, pass, rejectChoice, type RuleResult } from "./results";
 import { number, plural, thing } from "./words";
@@ -41,12 +41,27 @@ export function totalRise(rises: PriceRise[]): Paise {
   return rises.reduce((sum, rise) => sum + rise.amount, 0);
 }
 
+/** Lower than this, in percent, and the price looks like a slip. */
+const FAR_BELOW = 10;
+
+/** The first line that looks like a slip, in words: "₹1 a box is far below the ₹1,250 on PO-2012." */
+function findSlip(bill: Bill, order: PurchaseOrder): { price: string; sentence: string } | null {
+  const slip = bill.lines.find(({ poLine, unitPrice }) => unitPrice !== null && unitPrice < poLine.unitPrice * (1 - FAR_BELOW / 100));
+  if (!slip) return null;
+  const price = priceEach(slip);
+  return { price, sentence: `${price} is far below the ${formatRupees(slip.poLine.unitPrice)} on ${order.number}.` };
+}
+
+function priceEach({ unitPrice, poLine }: BilledLine): string {
+  return `${formatRupees(unitPrice!)} a ${thing(poLine)}`;
+}
+
 export function checkPrice(facts: Facts, order: PurchaseOrder, bill: Bill, rises: PriceRise[], approvedOnOrder: OtherInvoice[]): RuleResult[] {
   if (order.kind === "service") {
     const reason = "Services are checked by amount, not by unit price.";
     return [pass("R8s", reason), pass("R8", reason)];
   }
-  if (rises.length === 0) return [comparePrices(bill, order), pass("R8", `Nothing is above the prices on ${order.number}.`)];
+  if (rises.length === 0) return [checkLowPrices(facts, bill, order), pass("R8", `Nothing is above the prices on ${order.number}.`)];
 
   // A policy can tighten the limits, never loosen them past the defaults.
   const maxPercent = Math.min(facts.settings.smallPriceRisePct, DEFAULT_SETTINGS.smallPriceRisePct);
@@ -61,7 +76,8 @@ export function checkPrice(facts: Facts, order: PurchaseOrder, bill: Bill, rises
   const percent = worst.percent === Infinity ? "" : `, ${number(Math.round(worst.percent * 10) / 10)}% more`;
   const more = rises.length > 1 ? ` With ${rises.length - 1} more ${plural("line", rises.length - 1)}, that adds ${formatRupees(amount)}.` : ` That adds ${formatRupees(amount)}.`;
   const before = earlier > 0 ? ` Earlier price rises on this order: ${formatRupees(earlier)}.` : "";
-  const sentence = `${worst.sentence}${percent}.${more}${before}`;
+  const slip = findSlip(bill, order);
+  const sentence = `${worst.sentence}${percent}.${more}${before}${slip ? ` ${slip.sentence}` : ""}`;
   const details = { expected: `Prices on ${order.number}`, found: `${formatRupees(amount)} more`, atRisk: amount };
 
   const decisions = sinceLastChange(facts.decisions);
@@ -92,9 +108,22 @@ export function checkPrice(facts: Facts, order: PurchaseOrder, bill: Bill, rises
   }, details)];
 }
 
-/** Paying less than agreed is fine, but worth a note. */
-function comparePrices(bill: Bill, order: PurchaseOrder): RuleResult {
-  const lower = bill.lines.find(({ poLine, unitPrice }) => unitPrice !== null && unitPrice < poLine.unitPrice);
-  if (!lower) return pass("R8s", `Prices match ${order.number}.`);
-  return note("R8s", `${formatRupees(lower.unitPrice!)} a ${thing(lower.poLine)}, below the ${formatRupees(lower.poLine.unitPrice)} on ${order.number}.`);
+/** Paying a little less than agreed is fine, but worth a note. Paying far less is probably a slip, so the buyer is asked. */
+function checkLowPrices(facts: Facts, bill: Bill, order: PurchaseOrder): RuleResult {
+  const lower = bill.lines.filter(({ poLine, unitPrice }) => unitPrice !== null && unitPrice < poLine.unitPrice);
+  if (lower.length === 0) return pass("R8s", `Prices match ${order.number}.`);
+
+  const slip = findSlip(bill, order);
+  if (!slip) return note("R8s", `${priceEach(lower[0])}, below the ${formatRupees(lower[0].poLine.unitPrice)} on ${order.number}.`);
+
+  const confirmed = decisionsOf(sinceLastChange(facts.decisions), "accept_price").find((d) => d.role === "buyer");
+  if (confirmed) return note("R8s", `${slip.sentence} ${confirmed.personName} confirmed the price.`);
+  const less = lower.reduce((sum, { poLine, qty, unitPrice }) => sum + Math.round((poLine.unitPrice - unitPrice!) * (qty ?? 0)), 0);
+  return fail("R8s", slip.sentence, {
+    role: "buyer", text: `${slip.sentence} It looks like a slip. Is the price right?`,
+    choices: [
+      choice(`Yes, ${slip.price} is right`, { type: "accept_price" }, "plain", true),
+      rejectChoice("No, ask for a corrected invoice", "wrong_invoice"),
+    ],
+  }, { expected: `Prices on ${order.number}`, found: `${formatRupees(less)} less`, atRisk: less });
 }

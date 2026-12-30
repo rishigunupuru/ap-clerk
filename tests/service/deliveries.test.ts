@@ -17,6 +17,8 @@ it.each([
   ["a closed order", delivery("PO-1990", 1), "PO-1990 is closed, so nothing more can be received on it."],
   ["a date in the future", delivery("PO-2004", 5, { receivedOn: "2026-12-31" }), "31 Dec 2026 hasn't happened yet. Choose the day it arrived."],
   ["a date that doesn't exist", delivery("PO-2004", 5, { receivedOn: "2026-13-40" }), "Choose the day it arrived."],
+  ["30 February", delivery("PO-2004", 5, { receivedOn: "2026-02-30" }), "Choose the day it arrived."],
+  ["a date before the order was made", delivery("PO-2015", 5, { receivedOn: "2026-12-07" }), "PO-2015 was only created on 8 Dec 2026. Choose the day it arrived."],
   ["nothing counted", delivery("PO-2004", 0), "Type how many you counted."],
   ["half a chair", delivery("PO-2004", 2.5), "Count whole chairs. 2.5 isn't possible."],
   ["fewer than none", delivery("PO-2004", -3, { rejectedQty: 5 }), "A count can't be below zero."],
@@ -38,6 +40,11 @@ it("accepts a unit written differently, and warns when the challan says somethin
   const { order } = await visitor.deliver(input);
   expect(order.lines[0]).toMatchObject({ accepted: 95, rejected: 3 });
   expect(order.receipts.at(-1)).toMatchObject({ grn: "GRN-3101", recordedBy: "Ravi" });
+});
+
+it("warns when more was counted than the order is for", async () => {
+  const { warnings } = await preview(new Visitor(), delivery("PO-2015", 10_000, { rejectedQty: 999_999 }));
+  expect(warnings).toEqual(["10,09,999 cartons were counted, but PO-2015 is only for 10,000. Check the numbers."]);
 });
 
 it("refuses to save when anything about the order changed since the preview", async () => {

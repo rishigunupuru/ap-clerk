@@ -1,6 +1,6 @@
 /** The overview, the lists and the sidebar. Every total must be the sum of the rows it stands for. */
 import { expect, it } from "vitest";
-import type { DashboardView, InvoiceListView, OrderListItem, OrderView, SessionView } from "@/lib/views";
+import type { DashboardView, InvoiceListView, OrderListItem, OrderView, PolicyPage, SessionView } from "@/lib/views";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
 import { delivery, Visitor } from "../support/visitor";
 
@@ -14,7 +14,7 @@ const add = (rows: { count: number; amount: number }[]) => ({
 });
 
 function expectSumsToMatch(view: DashboardView): void {
-  const { invoices, needsPerson, held, heldByReason, byOutcome, approvedWithoutHelp, timeToDecision, aiCostMicroUsd } = view;
+  const { invoices, needsPerson, held, heldByReason, byOutcome, approvedWithoutHelp, timeToDecision } = view;
   expect({ count: needsPerson.count, amount: needsPerson.amount }).toEqual(total(invoices.filter((run) => run.waitingFor)));
   expect(add(needsPerson.people)).toEqual({ count: needsPerson.count, amount: needsPerson.amount });
   expect(held).toEqual(total(invoices.filter((run) => run.outcome === "held")));
@@ -23,7 +23,6 @@ function expectSumsToMatch(view: DashboardView): void {
   expect(add(byOutcome)).toEqual(total(invoices));
   expect(approvedWithoutHelp.of).toBe(invoices.length);
   expect(timeToDecision.invoices).toHaveLength(invoices.length);
-  expect(aiCostMicroUsd).toBe(invoices.reduce((sum, run) => sum + run.costMicroUsd, 0));
 }
 
 it("a new visitor's overview adds up", async () => {
@@ -48,6 +47,7 @@ it("a new visitor's overview adds up", async () => {
     ["Goods or work not received", 125_160_000], ["Over the order value", 41_300_000], ["Bank account doesn't match", 35_280_000],
   ]);
   expect(view.approvedWithoutHelp).toEqual({ count: 1, amount: 12_036_000, of: 9 });
+  expect(view.neededPerson, "two people each for CFS/083, SBP-803 and SBP-774").toEqual({ invoices: 7, answers: 10 });
   expect(view.duplicates).toEqual({ count: 1, amount: 73_160_000 });
   const seconds = view.timeToDecision.invoices.map((one) => one.seconds).sort((a, b) => a - b);
   expect(view.timeToDecision.typicalSeconds).toBe(seconds[4]);
@@ -62,7 +62,7 @@ it("the seven steps show what passed, what needs attention and what waits", asyn
   expect(steps("DF/2612")).toEqual(Array(7).fill("passed"));
 });
 
-it("follows a delivery and an answer: only an answered question counts as help", async () => {
+it("follows a delivery and an answer: whatever people did is never counted as done without help", async () => {
   const visitor = new Visitor("examples");
   const { invoices, ms, order } = await visitor.deliver(delivery("PO-2015", 10_000));
   expect(invoices).toHaveLength(3);
@@ -72,18 +72,42 @@ it("follows a delivery and an answer: only an answered question counts as help",
 
   const delivered = await overview(visitor);
   expectSumsToMatch(delivered);
-  expect(delivered.approvedWithoutHelp).toEqual({ count: 3, amount: 87_636_000, of: 9 });
+  expect(delivered.approvedWithoutHelp, "Ravi had to record the delivery first").toEqual({ count: 1, amount: 12_036_000, of: 9 });
+  expect(delivered.neededPerson).toEqual({ invoices: 7, answers: 10 });
+  const short = (view: DashboardView, number: string) => view.invoices.find((run) => run.invoiceNumber === number)!.short;
+  expect(short(delivered, "SBP-801")).toBe("Approved after Ravi recorded the delivery.");
 
   await visitor.act("start-messy", { type: "confirm_po", poNumber: "PO-2011" });
   await visitor.act("start-duplicate", { type: "reject", why: "duplicate" });
   const answered = await overview(visitor);
   expectSumsToMatch(answered);
-  expect(answered.approvedWithoutHelp.count).toBe(3);
+  expect(answered.approvedWithoutHelp.count).toBe(1);
+  expect(answered.neededPerson, "closing a duplicate is not a question").toEqual({ invoices: 7, answers: 10 });
   expect(answered.byOutcome.map((one) => [one.outcome, one.count])).toEqual([["approved", 4], ["held", 4], ["rejected", 1]]);
   expect(answered.duplicates.count).toBe(1);
   const rejected = answered.invoices.find((run) => run.invoiceNumber === "INV 1987")!;
   expect([rejected.stoppedAt, rejected.steps.map((step) => step.status).slice(3)], "it still shows where it stopped").toEqual([4, ["attention", "not_needed", "not_needed", "not_needed"]]);
-  expect(answered.invoices.find((run) => run.invoiceNumber === "NOS-360")!.short).toBe("Approved after a person answered.");
+  expect(short(answered, "NOS-360")).toBe("Approved after Asha confirmed the order is PO-2011.");
+});
+
+it("an invoice released by an answer on another one says so, and time saved never rises", async () => {
+  const visitor = new Visitor("examples");
+  await visitor.act("start-delivery-3", { type: "bank_genuine", reason: "Confirmed by phone" });
+  await visitor.act("start-delivery-3", { type: "bank_genuine" });
+  const view = await overview(visitor);
+  const released = view.invoices.find((run) => run.invoiceNumber === "SBP-774")!;
+  expect([released.outcome, released.short]).toEqual(["approved", "Approved after Farhan agreed on SBP-803."]);
+  expect(view.approvedWithoutHelp.count).toBe(1);
+  expect(view.neededPerson, "SBP-803 now also waits for Ravi, and the old account on SBP-801 and SBP-802 is a new question").toEqual({ invoices: 7, answers: 15 });
+});
+
+it("an invoice that a policy rejects by itself needed nobody", async () => {
+  const visitor = new Visitor();
+  const { draft } = await visitor.post<PolicyPage>("/api/policy/draft", { text: "Reject any invoice that has no purchase order number and send it back to the supplier." });
+  await visitor.post("/api/policy/test", { id: draft!.id });
+  await visitor.post("/api/policy/approve", { id: draft!.id });
+  await visitor.example("messy");
+  expect(await overview(visitor)).toMatchObject({ byOutcome: [{ outcome: "rejected", count: 1 }], approvedWithoutHelp: { count: 0, of: 1 }, neededPerson: { invoices: 0, answers: 0 } });
 });
 
 it("the invoice list searches and filters, and its counts follow the search", async () => {

@@ -1,6 +1,17 @@
 /**
  * Whose goods are they? Counts, for each order line, what was accepted and how much of it this invoice may bill.
  * The answer must not depend on which invoice is checked first, so every other open invoice is counted too.
+ *
+ * An example: 10,000 cartons arrive. SBP-801 bills 4,000, SBP-802 bills 3,500 and SBP-803 bills 2,500. We check SBP-801.
+ * - free: accepted, less what approved invoices billed. Nothing is approved yet, so 10,000 are free and 4,000 fit.
+ * - shared: the other open invoices want 6,000 of the same cartons. 4,000 + 6,000 is no more than 10,000, so it is approved.
+ *   Had only 7,000 arrived, SBP-801 would still fit, but not all three. Then rule R9q asks whose cartons they are.
+ * - kept: say SBP-803 names challan DC-313, and 2,500 of the cartons came with it. Those are kept for SBP-803, so 7,500 are
+ *   free for the other two, even while SBP-803 waits for its bank account.
+ *
+ * Deliveries are counted in groups, because challans can overlap. If one invoice names DC-311 and DC-314, and another names
+ * DC-314 and DC-315, nobody can say how much of DC-314 each one took. So the first must fit in its own two deliveries, and
+ * both together must fit in all three.
  */
 import { cleanNumber, normalizeUnit } from "../text";
 import type { OtherInvoice, PoLine, PurchaseOrder, Receipt, ReceiptLine } from "../types";
@@ -18,6 +29,8 @@ export interface GoodsLine {
   free: number;
   /** Where other open invoices want the same goods: what is left there, how many invoices, and how much they bill. */
   shared: { left: number; rivals: number; rivalQty: number };
+  /** The approved invoices that billed all of these goods already. Empty while something is left. */
+  usedUpBy: string[];
   /** Set when a delivery was counted in another unit, so it can't be used: "packet". */
   otherUnit: string | null;
   /** Deliveries that would help if our receiver said they came with this invoice. */
@@ -79,9 +92,11 @@ export function countGoods({ facts, reading }: Invoice, order: PurchaseOrder, bi
     const inOtherUnit = mine.flatMap((receipt) => receipt.lines).find((line) => line.lineNo === lineNo && !sameUnit(line, poLine));
     // When goods are short, only a further delivery helps. When it's unclear whose they are, confirming one of ours does too.
     const alreadyCounted = moreThan(qty, free) ? mine : deliveriesFor(assigned);
+    const accepted = acceptedOn(mine, poLine);
+    const users = approved.filter((other) => isInside(sourcesOf(other), mine) && billedBy([other], poLine) > 0);
     return {
-      poLine, billed: qty, free,
-      accepted: acceptedOn(mine, poLine),
+      poLine, billed: qty, free, accepted,
+      usedUpBy: accepted > 0 && billedBy(users, poLine) >= accepted ? users.map((other) => other.invoiceNumber ?? "another invoice") : [],
       rejected: sum(linesFor(mine, poLine).map((line) => line.rejectedQty)),
       shared: room.reduce((a, b) => (b.left - b.rivalQty < a.left - a.rivalQty ? b : a)),
       otherUnit: inOtherUnit ? normalizeUnit(inOtherUnit.unit) : null,

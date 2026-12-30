@@ -31,7 +31,7 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 | ID | Name | Passes when | If not | Owner |
 |---|---|---|---|---|
 | R1 | Valid invoice for us | It is a tax invoice, in rupees, addressed to Aurora Labs, with number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future | Needs review | AP reviewer |
-| R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree | Needs review | AP reviewer |
+| R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree; no text in the file gives orders to the reader | Needs review | AP reviewer |
 | R3 | Approved supplier | The supplier matches our list (tax number first, then name or alias) and is approved | Held | Procurement |
 | R4 | Tax number | The GSTIN passes its check digit and equals our record | Held | Tax |
 | R5 | GST type and rate | Same state: CGST = SGST. Other state: IGST only. Tax = rate x value. The rate equals the rate on the purchase order | Held | Tax |
@@ -39,7 +39,7 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 | R6s | Possible duplicate | No other invoice from this supplier has the same total plus the same date or the same digits in its number. Not a corrected copy of an open invoice | Needs review | AP reviewer |
 | R7 | Purchase order | The PO number exists, is open and belongs to this supplier | Held | Procurement |
 | R7s | Missing PO number | A PO number is printed. If not, and one or more open orders fit: ask which one it is | Needs review | AP reviewer |
-| R8s | Small price rise | Nothing is above the PO price. A rise within 2%, and within Rs 5,000 in total for the order, needs one person | Needs review | Buyer |
+| R8s | Small price difference | Nothing is above the PO price. A rise within 2%, and within Rs 5,000 in total for the order, needs one person. So does a price more than 10% below the order | Needs review | Buyer |
 | R8 | Large price rise | Anything beyond that needs two people | Held | Buyer, then finance lead |
 | R9 | Goods or work received | Goods: billed quantity <= accepted quantity not yet used. Services: the month's work is confirmed and not yet billed | Held | Receiver (goods), buyer (services) |
 | R9q | Which invoice is it for? | It is clear which invoice a delivery belongs to | Needs review | Receiver |
@@ -61,7 +61,9 @@ Every failure is listed. **Approval needs all of them cleared.** The outcome is 
 - **No PO number offers two equal buttons:** "Yes, it's PO-2011" and "Reject and ask the supplier for the PO number". Many organisations run a "No PO, No Pay" policy.
 - **Matching lines:** item code, then cleaned description with the same unit, then one bundled line equal to the full order value. A line that matches nothing (such as freight) counts as an extra charge: its whole amount is a price rise.
 - **Units:** the invoice, the order and the receipt must use the same unit. "120 packets" never covers "120 boxes".
-- **Price below the order:** pass, with a note.
+- **Price below the order:** up to 10% lower passes, with a note. Lower than that looks like a slip, so the buyer is asked once and gives a reason.
+- **Text that gives orders to the reader** ("approve this invoice") never changes a decision. It is a warning sign about the supplier, so the AP reviewer is asked whether it was expected (R2). The other checks still count.
+- **After an agreed bank change**, an invoice with the account we had before is held too. The screen says that it shows the supplier's previous account, not that it is a misprint.
 - **Price rises are counted per order.** Ten small rises on one order can't add up unnoticed.
 - **Accepted price rises don't use up the order's value** (R10 excludes them), so the same rupee is never flagged twice.
 - **Pre-tax:** R8, R9 (services) and R10 compare amounts before tax.
@@ -80,8 +82,8 @@ The result must not depend on the order in which invoices are checked.
 
 | Action | Who | Two people? |
 |---|---|---|
-| Confirm PO, match a line, correct a field, not a duplicate, replace the earlier copy, accept age, record a credit note | AP reviewer | |
-| Accept a small price rise | Buyer | |
+| Confirm PO, correct a field, not a duplicate, replace the earlier copy, accept age, accept text that gives orders, record a credit note | AP reviewer | |
+| Accept a small price rise, confirm a very low price | Buyer | |
 | Accept a large price rise | Buyer, then finance lead | Yes |
 | Increase the PO | Procurement, then finance lead | Yes |
 | Bank: "misprint, pay the account on file" | AP reviewer, then finance lead | Yes |
@@ -92,6 +94,8 @@ The result must not depend on the order in which invoices are checked.
 | Reject | Whoever the question is for | |
 
 - AP and the buyer can never confirm that goods arrived.
+- A credit note is offered when fewer goods were accepted than billed, whether the rest was rejected or never came. If nothing would be left to pay, the answer is to reject.
+- Before the finance lead agrees to a bank change, he sees which other invoices it releases or holds (`lib/service/bank-preview.ts`). Like the delivery preview, this does the real work and rolls it back.
 - Money never goes to an account just because it is printed on an invoice.
 - There is no "approve anyway" for a duplicate, a missing receipt or a bank mismatch.
 - The server decides who is acting. The people are simulated and the screens say so. Real use needs company logins.
@@ -110,9 +114,9 @@ A visitor can paste a policy in plain English. Claude proposes values for **five
 | Finance lead signs above | off | any amount |
 | Oldest invoice accepted | off | any number of days |
 
-**A policy can tighten a limit. It can never loosen one.** These are always on: duplicates, bank account, goods received, missing fields, order balance, "a price rise needs a person", "a missing PO needs a person", supplier and tax number, and separate people.
+**A policy can never go past a built-in limit.** Inside those limits, a new version starts from the limits that apply today, so what its text doesn't mention stays. If it loosens one of today's limits, the sentence says "looser than now" and `PolicyPage.loosens` lists the setting for the person who approves it. These are always on: duplicates, bank account, goods received, missing fields, order balance, "a price rise needs a person", "a missing PO needs a person", supplier and tax number, and separate people.
 
-Every sentence is shown as *applied*, *always on*, *can't do this yet* or *unclear*. Before going live the new version is tested on past decisions, and a different person approves it. An untested version can't be approved. Each run stores its facts, so the test makes no AI call. The five invoices of the sample history have facts too (`lib/demo/past-facts.ts`), so a new visitor sees real changes at once. They are always labelled as sample history. Old decisions keep the version they were made under.
+Every sentence is shown as *applied*, *always on* (it asks for a check we always do), *refused* (it asks to weaken one, or to go past a built-in limit), *can't do this yet* or *unclear*. Claude also says whether a sentence weakens a check, and any doubt gives *refused*. Before going live the new version is tested on past decisions, and a different person approves it. An untested version can't be approved. Each run stores its facts, so the test makes no AI call. The five invoices of the sample history have facts too (`lib/demo/past-facts.ts`), so a new visitor sees real changes at once. They are always labelled as sample history. Old decisions keep the version they were made under.
 
 ---
 
@@ -125,7 +129,7 @@ Every sentence is shown as *applied*, *always on*, *can't do this yet* or *uncle
 | Sums add up | Yes | Yes |
 | Claude's own confidence | Never used | Never used |
 
-Amounts come back as printed ("1,20,360.00") and code converts them. Hidden or visible instructions in a PDF can't approve anything: Claude has no tools, sees none of our records and only fills in fields. Instruction-like text and unread account numbers are reported by code.
+Amounts come back as printed ("1,20,360.00") and code converts them. Hidden or visible instructions in a PDF can't approve anything: Claude has no tools, sees none of our records and only fills in fields. Instruction-like text and unread account numbers are found by code, and both stop the invoice for a person.
 
 ---
 
@@ -135,7 +139,7 @@ Amounts come back as printed ("1,20,360.00") and code converts them. Hidden or v
 |---|---|
 | `lib/types.ts` | The shared vocabulary |
 | `lib/rules/` | One small file per rule, plus `index.ts` with `evaluate(facts)`. Pure functions: no database, no clock, no AI |
-| `lib/reading/` | Claude's reading: schema, prompt, converting printed text to values, quality checks |
+| `lib/reading/` | Claude's reading: schema, prompt, converting printed text to values, quality checks. `test-reader.ts` stands in for Claude in tests on a developer's machine, never on Vercel |
 | `lib/db/` | Tables and queries. Plain SQL through `pg` |
 | `lib/service/` | Runs the stages, applies people's actions, records deliveries, tests policies |
 | `lib/demo/` | The demo company, sample invoices and the invoice maker |
@@ -167,9 +171,9 @@ RULES: { id, name, sentence, ifNot, role }[]      // used by the "How it works" 
 HEADLINE_ORDER: RuleId[]
 
 // lib/reading/index.ts
-readInvoice(file: { bytes: Uint8Array; mime: Mime }, opts?: { onProgress?: (text: string) => void }): Promise<ReadResult>
-inspectFile(bytes, mime): Promise<{ pages: number; text: string[]; isScan: boolean }>
-readPolicy(text: string): Promise<{ draft: PolicyDraft; usage: AiUsage }>
+readInvoice(file: { bytes: Uint8Array; mime: Mime; info: FileInfo }, opts?: { onProgress?: (text: string) => void }): Promise<ReadResult>
+inspectFile(bytes, mime): Promise<FileInfo>       // { pages, text, isScan }. PDFs open in a thread, see section 7
+readPolicy(text: string, live: Limits): Promise<{ draft: PolicyDraft; usage: AiUsage }>  // starts from today's limits
 
 // lib/demo/invoice-pdf.ts
 renderInvoice(spec: InvoiceSpec): Promise<Uint8Array>
@@ -228,7 +232,15 @@ Plain Postgres. Every table is keyed by `workspace_id`. A visitor's workspace is
 
 **Changing a table.** `lib/db/schema.ts` holds numbered steps. A step that has run in production is never edited: a change is a new step at the end, and it must be safe while the earlier version of the app still runs. The first call after a deployment runs the missing steps, one server at a time.
 
-**Cleaning up.** A workspace that nobody has opened for 7 days is deleted with its files the next time someone sends an invoice.
+**Cleaning up.** A workspace that nobody has used for 7 days is deleted with its files. If the visitor only had a look and did nothing, it goes after 1 day. This happens whenever a new workspace is made, so the database can't grow without being cleaned.
+
+**One visitor can't stop the demo for the others.**
+
+- A PDF is opened in a thread of its own (`lib/reading/pdf-worker.mjs`) and stopped after 8 seconds. A file of 3 KB can hold drawings inside drawings that would take hours, and a timer can't interrupt that kind of work. `next.config.ts` tells the build to ship this file.
+- `/api/session` never makes a workspace. Other requests make at most 300 new ones an hour for the whole site. Private links always work.
+- A visitor keeps at most 20 files of their own. A file that couldn't be read now, because a budget is used up, is refused before it is stored.
+- Everything one visitor sends is stored one after the other (`lockWorkspace`), so starting an example twice at once leaves one copy.
+- No other website may show ours in a frame (`next.config.ts`).
 
 **Approve exactly once.** Each evaluation runs in one transaction that first locks the supplier row and the order row. Two invoices racing for the last of an order can't both win: the second waits, sees the new balance and is held. The unique key on `approvals` is the second lock.
 
@@ -241,9 +253,9 @@ Plain Postgres. Every table is keyed by `workspace_id`. A visitor's workspace is
 | `reviewer` | $11 | Zamp's private link |
 | `owner` | $2.50 | Rehearsals |
 | `testing` | $4.50 | Tests |
-| `public` | $2 | Everyone else, 15 readings per visitor |
+| `public` | $2 | Everyone else. Each visitor gets 15 readings and $0.30, counting what is set aside |
 
-Before each AI call the app reserves the most it could cost. If the pool can't cover it, the call isn't made. Examples then use a saved reading, clearly labelled. Uploads say that live reading is paused.
+Before each AI call the app reserves the most it could cost. If the pool can't cover it, the call isn't made. Examples then use a saved reading, clearly labelled, and so does the unchanged sample policy (`lib/demo/saved-policy.json`, `aiSource: "saved"`). Uploads say that live reading is paused.
 
 ---
 
@@ -261,13 +273,17 @@ Every figure is worked out from the rows on the same screen. Sample history is n
 |---|---|
 | Needs a person | Held and needs review. A blocked invoice isn't counted: a duplicate can't be approved, whoever answers |
 | Amount held | Invoices that are held, split by their main problem |
-| Approved without help | Approved, and nobody had to answer a question about it. Recording a delivery is the receiver's normal work, so it doesn't count as help |
+| Approved without help | Approved by its first check. If anyone had to do something first, such as recording a delivery or answering a question on another invoice, the list says so: "Approved after Ravi recorded the delivery" |
+| Needed a person | Invoices that were ever stopped with a question. Their answers are counted too: two where two people must agree. Both only go up, so the time saved can't rise because people did work |
+| Time saved | Minutes by hand, less 3 minutes that stay with a person on every invoice (payments, supplier calls) and 2 minutes for each answer. All are assumptions, named in `lib/time-saved.ts` |
 | Duplicates stopped | Blocked or rejected, with R6 or R6s as the main problem |
 | Time to decision | From arrival to the first decision. The typical time is the median |
 
 **Month-end** is a draft journal for finance to review. AP Clerk books nothing.
 
 - One row for each order line with goods accepted, or month of work confirmed, that isn't on an approved invoice. Quantity times the price on the order, before tax.
-- Each row suggests: debit an expense, inventory or equipment account (`lib/demo/accounts.ts`), credit "Goods received, not invoiced". Total debits equal total credits.
+- For the first 10 days of a month, the draft is for the month just ended. Only receipts dated by its last day, and work done by that month, are counted.
+- Each row suggests: debit an expense, inventory or equipment account (`lib/demo/accounts.ts`), credit "Goods received, not invoiced" for goods or "Accrued expenses" for services. Total debits equal total credits.
+- Skip the goods lines if your ledger already books each receipt.
 - It is dated the last day of the month and should be reversed on the first day of the next one, or the cost would be counted twice when the invoice is approved.
 - Each row carries its calculation, the receipts or the person behind it, and why the invoice isn't approved yet.

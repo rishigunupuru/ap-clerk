@@ -19,7 +19,7 @@ import { approvePolicy, draftPolicy, testPolicy } from "../../lib/service/policy
 import { runView } from "../../lib/service/views/run";
 import type { Outcome, PolicySettings, RuleId } from "../../lib/types";
 import type { DeliveryInput } from "../../lib/views";
-import { drawInvoice, sampleFile } from "./truth";
+import { drawInvoice, sampleFile } from "../../lib/reading/test-reader";
 
 export interface Finding {
   /** Which step of the scenario, counted from 1. */
@@ -44,7 +44,7 @@ export async function fileFor(specKey: string, misread?: Misread): Promise<Uint8
 /** Uploads one invoice, waits until it is finished and returns its id. */
 export async function upload(workspace: Workspace, specKey: string, misread?: Misread): Promise<string> {
   const bytes = await fileFor(specKey, misread);
-  const received = await receive(workspace.id, { upload: { fileName: `${specKey}.pdf`, mime: "application/pdf", bytes } });
+  const received = await receive(workspace, { upload: { fileName: `${specKey}.pdf`, mime: "application/pdf", bytes } });
   await processAll(workspace, received, () => {});
   return received[0].runId;
 }
@@ -96,7 +96,8 @@ async function answer(ws: string, step: Extract<Step, { do: "act" }>, runs: Map<
   let { action } = step;
   if (action.type === "assign_delivery" && action.grn === LAST_DELIVERY) action = { ...action, grn: lastGrn };
   if (action.type === "replace_earlier") action = { ...action, runId: runs.get(action.runId)! };
-  const { run } = await act(ws, runs.get(step.invoice)!, action);
+  const runId = runs.get(step.invoice)!;
+  const { run } = await act(ws, runId, action, (await runView(ws, runId)).attempts.length);
   const person = PEOPLE.find((one) => one.id === step.by)!;
   const who = run.timeline.findLast((item) => item.whoKind === "person")?.who;
   if (who !== `${person.name}, ${person.title}`) throw new Error(`${person.name} should have answered, but it was ${who}`);

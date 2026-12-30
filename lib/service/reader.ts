@@ -3,25 +3,24 @@
  * file is used, and the screens say so.
  */
 import savedReadings from "../demo/saved-readings.json";
+import { query } from "../db/client";
+import { whyNot } from "../db/spend";
 import type { Workspace } from "../db/workspace";
-import { maxCostMicroUsd, ReadError, readInvoice, type FileInfo, type Mime } from "../reading";
+import { maxCostMicroUsd, ReadError, readInvoice, type InvoiceFile } from "../reading";
 import type { ReadResult } from "../types";
 import { ServiceError } from "./errors";
-import { withinBudget } from "./spending";
+import { PAUSED, withinBudget } from "./spending";
 
-export interface InvoiceFile {
-  bytes: Uint8Array;
-  mime: Mime;
+export interface StoredInvoice extends InvoiceFile {
   /** Fingerprint of the bytes. */
   sha256: string;
-  info: FileInfo;
 }
 
 /** Real answers from Claude, kept by the fingerprint of the file. Never written by hand. */
 const SAVED = savedReadings as unknown as Record<string, ReadResult>;
 
-export async function readFile(workspace: Workspace, file: InvoiceFile, onProgress: (text: string) => void): Promise<ReadResult> {
-  if (usesTestReader()) return (await import("../../tests/support/truth")).trueReading(file);
+export async function readFile(workspace: Workspace, file: StoredInvoice, onProgress: (text: string) => void): Promise<ReadResult> {
+  if (usesTestReader()) return (await import("../reading/test-reader")).trueReading(file);
   try {
     return await withinBudget(workspace, maxCostMicroUsd(file.info), () => readInvoice(file, { onProgress }));
   } catch (error) {
@@ -29,6 +28,13 @@ export async function readFile(workspace: Workspace, file: InvoiceFile, onProgre
     if (!saved || !(error instanceof ReadError || error instanceof ServiceError)) throw error;
     return { ...saved, source: "saved", usage: saved.usage.map((one) => ({ ...one, costMicroUsd: 0 })) };
   }
+}
+
+/** Refuses a file that couldn't be read now. Asked before it is stored, because files nobody can read would only fill the database. */
+export async function checkCanRead({ id, pool }: Workspace, { sha256, info }: Pick<StoredInvoice, "sha256" | "info">): Promise<void> {
+  if (usesTestReader() || savedReading(sha256)) return;
+  const reason = await whyNot(query, pool, id, maxCostMicroUsd(info));
+  if (reason) throw new ServiceError(503, PAUSED[reason]);
 }
 
 /**

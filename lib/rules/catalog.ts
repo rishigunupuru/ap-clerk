@@ -18,9 +18,9 @@ export interface RuleInfo {
 
 export const RULES: RuleInfo[] = [
   { id: "R1", name: "Valid invoice for us", ifNot: "needs_review", role: "ap_reviewer", secondRole: null,
-    sentence: "It is a tax invoice, in rupees, addressed to Aurora Labs, with a number, date, supplier and total. The date isn't in the future." },
+    sentence: "It is a tax invoice, in rupees, addressed to Aurora Labs, with a number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future." },
   { id: "R2", name: "Reading is reliable", ifNot: "needs_review", role: "ap_reviewer", secondRole: null,
-    sentence: "The sums add up to within ₹1, the round-off is at most ₹1, the quoted words were found in the PDF, and two readings of a scan agree." },
+    sentence: "The sums add up to within ₹1, the round-off is at most ₹1, the quoted words were found in the PDF, and two readings of a scan agree. No text in the file gives orders to the reader." },
   { id: "R3", name: "Approved supplier", ifNot: "held", role: "procurement", secondRole: null,
     sentence: "The supplier matches our list by tax number, name or alias, and is approved." },
   { id: "R4", name: "Tax number", ifNot: "held", role: "tax", secondRole: null,
@@ -35,8 +35,8 @@ export const RULES: RuleInfo[] = [
     sentence: "The purchase order exists, is open and belongs to this supplier." },
   { id: "R7s", name: "Missing PO number", ifNot: "needs_review", role: "ap_reviewer", secondRole: null,
     sentence: "A PO number is printed. If not, and one or more open orders fit, a person is asked which one it is." },
-  { id: "R8s", name: "Small price rise", ifNot: "needs_review", role: "buyer", secondRole: null,
-    sentence: "Nothing is above the PO price. A rise within 2%, and within ₹5,000 in total for the order, needs one person." },
+  { id: "R8s", name: "Small price difference", ifNot: "needs_review", role: "buyer", secondRole: null,
+    sentence: "Nothing is above the PO price. A rise within 2%, and within ₹5,000 in total for the order, needs one person. So does a price more than 10% below the order." },
   { id: "R8", name: "Large price rise", ifNot: "held", role: "buyer", secondRole: "finance_lead",
     sentence: "Nothing is above the small-rise limits. Anything beyond them, or not on the order at all, needs two people." },
   { id: "R9", name: "Goods or work received", ifNot: "held", role: "receiver", secondRole: null,

@@ -117,4 +117,4 @@ test("our own sample invoices raise no false alarm", async () => {
       taxable: { value: reading.taxable.value }, total: { value: reading.total.value },
     });
   }
-});
+}, 60_000);

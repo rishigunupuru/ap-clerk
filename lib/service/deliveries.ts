@@ -71,7 +71,7 @@ async function fingerprint(q: Query, ws: string, input: DeliveryInput, order: Pu
 }
 
 /** Does the work for real, then rolls all of it back and returns only the answer. */
-async function tryOut<T>(work: (q: Query) => Promise<T>): Promise<T> {
+export async function tryOut<T>(work: (q: Query) => Promise<T>): Promise<T> {
   const answer: { value?: T } = {};
   const undo = new Error("Rolled back on purpose");
   try {

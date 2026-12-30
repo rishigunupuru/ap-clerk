@@ -7,7 +7,7 @@ import { invoiceFor, Workspace, type LineSpec } from "./helpers";
 const ws = new Workspace();
 
 function match(order: PurchaseOrder, ...lines: LineSpec[]) {
-  return matchLines(invoiceFor(order, { number: "X-1", lines }), order, []).matches.map(({ how, poLineNos }) => `${how} ${poLineNos}`);
+  return matchLines(invoiceFor(order, { number: "X-1", lines }), order).matches.map(({ how, poLineNos }) => `${how} ${poLineNos}`);
 }
 
 test.each([

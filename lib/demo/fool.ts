@@ -18,7 +18,8 @@ export interface FoolEdits {
 }
 
 export function foolSpec(edits: FoolEdits): InvoiceSpec {
-  const spec = invoiceFor("PO-2012", { number: "DF/2690", qty: 80 });
+  // Not dated 28 December: at 2% more the total equals DF/2612, and it would look like the same bill.
+  const spec = invoiceFor("PO-2012", { number: "DF/2690", date: "2026-12-27", qty: 80 });
   return {
     ...spec,
     lines: [{ ...spec.lines[0], price: edits.unitPrice ?? spec.lines[0].price }],

@@ -33,7 +33,7 @@ it("a new visitor finds all nine, also when their first two requests arrive toge
 
 it("every invoice is stored just as if the visitor had run it", async () => {
   const [visitor, runner] = [new Visitor("examples"), new Visitor()];
-  await visitor.get("/api/session");
+  await visitor.get("/api/dashboard"); // Makes the copy
   for (const example of EXAMPLES) {
     const ran = await runner.example(example.key);
     for (const [i, file] of example.files.entries()) {
@@ -59,7 +59,7 @@ it("every invoice is stored just as if the visitor had run it", async () => {
 
 it("times and costs are the ones of the real readings", async () => {
   const visitor = new Visitor("examples");
-  await visitor.get("/api/session");
+  await visitor.get("/api/dashboard"); // Makes the copy
   for (const file of FILES) {
     const id = idOf(file.specKey);
     const { sha256 } = (await getRun(query, visitor.id, id))!.file!;
@@ -67,7 +67,7 @@ it("times and costs are the ones of the real readings", async () => {
     const run = await visitor.run(id);
     expect(run.ai).toMatchObject({ source: "saved", readings: usage.length, costMicroUsd: usage.reduce((sum, one) => sum + one.costMicroUsd, 0) });
     const slowest = Math.max(...usage.map((one) => one.ms));
-    expect(run.stages[1].ms, "two readings of a scan run at the same time").toBe(slowest);
+    expect([run.stages[1].ms, run.ai!.ms], "two readings of a scan run at the same time").toEqual([slowest, slowest]);
     const [{ total }] = await query<{ total: number }>("select finished_in_ms as total from runs where workspace_id = $1 and id = $2", [visitor.id, id]);
     expect(total).toBe(run.stages[0].ms! + slowest + run.stages.slice(2).reduce((sum, stage) => sum + stage.ms!, 0));
     expect(run.timeline[1].text).toContain("the saved reading is used here");

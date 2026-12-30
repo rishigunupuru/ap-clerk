@@ -1,8 +1,7 @@
 /** Matches each invoice line to a line of the purchase order. */
 import { cleanNumber, descriptionWords, normalizeUnit } from "../text";
 import { within1Rupee } from "../money";
-import type { HumanDecision, LineMatch, PoLine, PurchaseOrder, Reading, ReadLine } from "../types";
-import { decisionsOf } from "./decisions";
+import type { LineMatch, PoLine, PurchaseOrder, Reading, ReadLine } from "../types";
 
 export interface OrderMatch {
   order: PurchaseOrder;
@@ -10,18 +9,14 @@ export interface OrderMatch {
 }
 
 /**
- * In order: a person's match, the item code, the description with the same unit, one lump sum equal to the whole order.
+ * In order: the item code, the description with the same unit, one lump sum equal to the whole order.
  * Last, the right item in another unit. It still matches, so that R9 can say the units differ.
  */
-export function matchLines(reading: Reading, order: PurchaseOrder, decisions: HumanDecision[]): OrderMatch {
-  const byPerson = decisionsOf(decisions, "match_line");
+export function matchLines(reading: Reading, order: PurchaseOrder): OrderMatch {
   const all = order.lines.map((line) => line.lineNo);
 
   const matches = reading.lines.map((line): LineMatch => {
     const found = (how: LineMatch["how"], poLineNos: number[], note: string) => ({ invoiceLineNo: line.lineNo, poLineNos, how, note });
-
-    const chosen = byPerson.findLast((d) => d.action.invoiceLineNo === line.lineNo && all.includes(d.action.poLineNo));
-    if (chosen) return found("person", [chosen.action.poLineNo], `${chosen.personName} matched invoice line ${line.lineNo} to this order.`);
 
     const byCode = order.lines.find((poLine) => cleanNumber(line.itemCode) !== "" && cleanNumber(line.itemCode) === cleanNumber(poLine.itemCode));
     const alike = order.lines.filter((poLine) => sameItem(line.description, poLine.description));

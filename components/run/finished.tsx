@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { QuestionCard } from "@/components/question/question-card";
 import { Banner } from "@/components/ui/banner";
-import { Money } from "@/components/ui/money";
 import { StatusPill, statusOf } from "@/components/ui/status-pill";
 import { StepTracker } from "@/components/ui/step-tracker";
-import { formatDate, shortName } from "@/lib/client/format";
+import { formatDate, formatSeconds, shortName } from "@/lib/client/format";
+import { formatMoney } from "@/lib/money";
 import type { ActionResult, ChangedRun, CheckView, RunDetail } from "@/lib/views";
 import { Details } from "./details";
 import { InvoiceFile, type Mark } from "./invoice-file";
@@ -55,9 +55,10 @@ export function Finished({ run, onChange, onReload }: FinishedProps) {
       title={[shortName(run.vendor?.name ?? reading?.supplierName.value ?? ""), reading?.invoiceNumber.value].filter(Boolean).join(", ") || run.file.name}
       status={<StatusPill kind={statusOf(run.state, run.outcome)} />}
       facts={[
-        { label: "Amount", value: <Money paise={reading?.total.value ?? null} /> },
+        { label: "Amount", value: reading && reading.total.value !== null ? <span className="whitespace-nowrap tabular-nums">{formatMoney(reading.total.value, reading.currency.value)}</span> : "Not read" },
         { label: "Dated", value: reading?.invoiceDate.value ? formatDate(reading.invoiceDate.value) : "Not printed" },
         { label: "Order", value: run.order ? <Link href={`/orders/${run.order.number}`} className="whitespace-nowrap text-accent hover:underline">{run.order.number}</Link> : reading?.poNumber.value ?? "Not printed" },
+        ...(run.finishedInMs !== null ? [{ label: "Checked in", value: formatSeconds(run.finishedInMs) }] : []),
       ]}
       actions={<HeaderSteps exampleKey={run.exampleKey} isOpen={question !== null} />}
       tracker={
@@ -71,7 +72,8 @@ export function Finished({ run, onChange, onReload }: FinishedProps) {
       invoice={<InvoiceFile file={run.file} mark={mark} />}
       details={
         <>
-          {run.quality?.instructionText.map((text) => (
+          {/* Left out while the question itself is about these words. */}
+          {run.quality?.instructionText.filter((text) => !run.sentence.includes(text.replace(/\.$/, ""))).map((text) => (
             <Banner key={text} kind="attention" title="This file contains text that tries to give orders">
               The words &ldquo;{text}&rdquo; have no effect. Claude only copies fields, and fixed rules decide.
             </Banner>

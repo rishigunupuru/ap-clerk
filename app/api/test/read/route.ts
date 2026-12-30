@@ -20,9 +20,9 @@ export async function POST(request: Request) {
   const models = first && second ? { first, second } : undefined;
   try {
     const bytes = new Uint8Array(await request.arrayBuffer());
-    const mostMicroUsd = maxCostMicroUsd(await inspectFile(bytes, mime));
+    const info = await inspectFile(bytes, mime);
     await ensureSchema();
-    return Response.json(await withinBudget(TESTING, mostMicroUsd, () => readInvoice({ bytes, mime }, { models })));
+    return Response.json(await withinBudget(TESTING, maxCostMicroUsd(info), () => readInvoice({ bytes, mime, info }, { models })));
   } catch (error) {
     if (error instanceof ServiceError) return Response.json({ message: error.message }, { status: error.status });
     if (!(error instanceof ReadError)) throw error;

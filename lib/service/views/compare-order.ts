@@ -36,9 +36,10 @@ export function comparePrice({ decision, reading }: Compared, _check: Check, ord
     return [`${amount} for the whole order`, `${formatRupees(agreed)} for the whole order`];
   }
 
-  // With several lines, the one that is furthest above its price on the order.
-  const rise = ({ line, poLine }: (typeof pairs)[number]) => (line.unitPrice ?? 0) - poLine.unitPrice;
-  const [{ line, poLine }] = pairs.toSorted((a, b) => rise(b) - rise(a));
+  // With several lines, the one that is furthest above its price on the order. If none is, the one furthest below.
+  const rise = ({ line, poLine }: (typeof pairs)[number]) => (line.unitPrice ?? poLine.unitPrice) - poLine.unitPrice;
+  const highestFirst = pairs.toSorted((a, b) => rise(b) - rise(a));
+  const { line, poLine } = rise(highestFirst[0]) > 0 ? highestFirst[0] : highestFirst.at(-1)!;
   const each = `a ${thing(poLine)}`;
   return [line.unitPrice === null ? "No unit price" : `${formatRupees(line.unitPrice)} ${each}`, `${formatRupees(poLine.unitPrice)} ${each}`];
 }
@@ -68,11 +69,18 @@ export function compareWork({ facts, decision: { poNumber, ledger: { serviceMont
   return [`${formatRupees(taxable)} for ${monthName(serviceMonth)}`, confirmed === 0 ? "No work confirmed yet" : `${formatRupees(confirmed)} confirmed`];
 }
 
+/** The amount as printed. What rule R10 leaves out of it is said right after it. */
 export function compareBalance({ facts, decision: { ledger }, reading }: Compared, _check: Check, order: PurchaseOrder | null): Values {
   if (!order) return [reading.taxable.value === null ? "No amount before tax" : `${formatRupees(reading.taxable.value)} before tax`, NOT_KNOWN];
-  // Price rises are left out on both sides, the same as in rule R10.
+  const printed = reading.taxable.value ?? ledger.taxable;
+  const credited = printed - ledger.taxable;
+  const says = [
+    `${formatRupees(printed)} before tax`,
+    ...(credited > 0 ? [`${formatRupees(credited)} of it credited`] : []),
+    ...(ledger.acceptedPriceRise > 0 ? [`${formatRupees(ledger.acceptedPriceRise)} of it above the order price`] : []),
+  ];
   const left = order.value - usedOn(order, facts.others);
-  return [`${formatRupees(ledger.taxable - ledger.acceptedPriceRise)} before tax`, `${formatRupees(Math.max(0, left))} left on ${order.number}`];
+  return [says.join(", "), `${formatRupees(Math.max(0, left))} left on ${order.number}`];
 }
 
 /** "1 set", in the invoice's own unit. */

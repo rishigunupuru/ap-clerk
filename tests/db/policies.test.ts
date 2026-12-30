@@ -14,7 +14,7 @@ const strict: NewPolicy = {
   from: { smallPriceRisePct: "policy", smallPriceRisePerPo: "default", missingPo: "default", financeSignoffAbove: "default", maxInvoiceAgeDays: "policy" },
   sentences: [{ id: 1, text: "Reject invoices older than 90 days.", status: "applied", effect: "Oldest invoice accepted: 90 days" }],
   sourceText: "Reject invoices older than 90 days.",
-  authorId: "asha",
+  authorId: "asha", aiSource: "live",
 };
 
 it("starts with the default policy live", async () => {

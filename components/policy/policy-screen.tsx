@@ -46,7 +46,7 @@ export function PolicyScreen() {
   }
 
   if (!page) return loadProblem ? <Card><ErrorState message={loadProblem.message} onRetry={reload} /></Card> : <PolicyLoading />;
-  const { live, draft, versions, test, sample } = page;
+  const { live, draft, loosens, versions, test, sample } = page;
   const shown = draft ?? live;
   const applied = shown.sentences.filter((sentence) => sentence.status === "applied").length;
   // Version 1 is the built-in limits. It has no sentences, so the box to paste a policy takes their place.
@@ -61,7 +61,7 @@ export function PolicyScreen() {
       {/* On phones the question comes first. On wide screens it sits at the top of the right column. */}
       <div className={`grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] ${draft ? "xl:grid-rows-[auto_1fr]" : ""}`}>
         {draft && (
-          <GoLiveCard live={live} draft={draft} test={test} applied={applied} busy={busy} className="xl:col-start-2"
+          <GoLiveCard live={live} draft={draft} test={test} loosens={loosens} applied={applied} busy={busy} className="xl:col-start-2"
             onTest={() => send("test", { id: draft.id })}
             onApprove={() => send("approve", { id: draft.id }, (next) => `Version ${next.live.version} now applies to every new check.`)} />
         )}

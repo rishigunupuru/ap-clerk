@@ -36,7 +36,8 @@ function PreviewBanner({ checked: { preview, isRefreshed } }: { checked: Checked
   const approved = preview.invoices.filter(({ before, after }) => before !== "approved" && after === "approved").length;
   const result = all === 0 ? "No invoice is waiting for this delivery."
     : approved === 0 ? "If you record it, no invoice can be approved yet. The table says why."
-    : `If you record it, ${inWords(approved)} of ${inWords(all)} ${all === 1 ? "invoice" : "invoices"} ${approved === 1 ? "moves" : "move"} to approved for payment.`;
+    : all === 1 ? "If you record it, the invoice moves to approved for payment."
+    : `If you record it, ${inWords(approved)} of ${inWords(all)} invoices ${approved === 1 ? "moves" : "move"} to approved for payment.`;
   return <Banner className="mb-4" title="Nothing is saved yet">{result}</Banner>;
 }
 

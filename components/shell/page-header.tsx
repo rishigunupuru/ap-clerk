@@ -41,7 +41,7 @@ export function PageHeader({ title, status, children, facts, actions, back }: Pa
           )}
         </div>
       </div>
-      {actions && <div className="flex shrink-0 gap-2 max-sm:w-full max-sm:*:flex-1 lg:ml-auto lg:pt-1.5">{actions}</div>}
+      {actions && <div className="flex shrink-0 gap-2 empty:hidden max-sm:w-full max-sm:*:flex-1 lg:ml-auto lg:pt-1.5">{actions}</div>}
     </div>
   );
 }

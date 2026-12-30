@@ -18,7 +18,7 @@ describe("bank details need two different people", () => {
     const { decision } = changedBank();
     expect(decision.question).toMatchObject({ role: "ap_reviewer", personId: "asha" });
     expect(decision.question!.text).toContain("040-5550-0222, the number we have on file");
-    expect(labels(decision)).toEqual(["Misprint: pay the account on file, ending 0022", "They changed banks: update our record", "Reject as suspected fraud"]);
+    expect(labels(decision)).toEqual(["Misprint: pay the account on file, ending 0022", "They changed banks: update our record", "They didn't send this: reject as suspected fraud"]);
   });
 
   test("a misprint: the second person is told who agreed first, and payment goes to the account on file", () => {
@@ -38,6 +38,21 @@ describe("bank details need two different people", () => {
     const approved = ws.act(invoice, "farhan", { type: "bank_genuine" });
     expect(approved.outcome).toBe("approved");
     expect(ruleOf(approved, "R11").sentence).toBe("The bank account matches our record (ending 0099).");
+  });
+
+  test("after a genuine change, an invoice with the account we had before is not called a misprint", () => {
+    const { ws, invoice } = changedBank();
+    ws.act(invoice, "asha", { type: "bank_genuine" });
+    ws.act(invoice, "farhan", { type: "bank_genuine" });
+    ws.deliver("PO-2015", 4000);
+    const old = ws.receive(invoiceFor(ws.order("PO-2015"), { number: "SBP-801", qty: 4000 }, { bankAccount: field("50200022200022") }));
+    expect(old).toMatchObject({ outcome: "held", failed: ["R11"], sentence: "The invoice shows Sri Balaji Packaging's previous account, ending 0022. Our record now has the account ending 0099." });
+    expect(labels(old)).toEqual(["Previous account: pay the one on file, ending 0099", "They still use it: change our record back", "They didn't send this: reject as suspected fraud"]);
+    const waiting = ws.act(old.invoice, "asha", { type: "bank_misprint", reason: "called them" });
+    expect(waiting.question!.text).toBe('Asha says to pay the account on file, not the previous one ("called them"). Do you agree?');
+    const approved = ws.act(old.invoice, "farhan", { type: "bank_misprint" });
+    expect(approved.outcome).toBe("approved");
+    expect(approved.checks.map((check) => check.sentence).join(" ")).not.toMatch(/misprint/i);
   });
 
   test.each([["asha", "asha"], ["farhan", "asha"], ["meera", "farhan"], ["farhan", "farhan"]])("%s then %s isn't enough", (one, two) => {
@@ -187,16 +202,29 @@ describe("corrections settle a doubtful reading", () => {
     expect(ws.act(invoice, "asha", { type: "correct_field", field: "invoiceNumber", value: " " }).headline).toBe("R1");
   });
 
-  test("a line with an unknown description is matched by a person", () => {
+  test("a line with an unknown description counts as an extra charge, so two people must accept it", () => {
     const ws = new Workspace();
-    const { invoice, headline } = ws.receive(invoiceFor(ws.order("PO-2001"), { number: "DF/2612", lines: [{ description: "Fixing kit", unit: "box", qty: 120, price: 850 }] }));
+    const { headline } = ws.receive(invoiceFor(ws.order("PO-2001"), { number: "DF/2612", lines: [{ description: "Fixing kit", unit: "box", qty: 120, price: 850 }] }));
     expect(headline).toBe("R8");
-    const decision = ws.act(invoice, "asha", { type: "match_line", invoiceLineNo: 1, poLineNo: 1 });
-    expect(decision).toMatchObject({ outcome: "approved", lineMatches: [{ how: "person", poLineNos: [1] }] });
   });
 });
 
 describe("credit notes", () => {
+  const offered = (decision: Decision) => labels(decision)!.filter((label) => label.startsWith("Record a credit note"));
+
+  test("goods that never arrived can be settled with a credit note, not only goods that were rejected", () => {
+    const ws = new Workspace();
+    const { invoice, ...decision } = ws.receive(invoiceFor(ws.order("PO-2004"), { number: "NOS-355", qty: 100 }));
+    expect(offered(decision)).toEqual(["Record a credit note for 20 chairs (Asha)"]);
+    expect(ws.act(invoice, "asha", { type: "credit_note", number: "CN-1", lineNo: 1, qty: 20 })).toMatchObject({ outcome: "approved", ledger: { total: rupees(396480) } });
+  });
+
+  test("it isn't offered when nothing would be left to pay, or when enough arrived but is spoken for", () => {
+    const ws = new Workspace();
+    expect(offered(ws.receive(invoiceFor(ws.order("PO-2015"), { number: "SBP-801", qty: 4000 }))), "nothing arrived").toEqual([]);
+    expect(offered(ws.receive(invoiceFor(ws.order("PO-2002"), { number: "INV-2000", qty: 10 }))), "used by INV-1987").toEqual([]);
+  });
+
   test("the same credit note counts once, and one without a number doesn't count", () => {
     const ws = new Workspace();
     const { invoice } = ws.receive(invoiceFor(ws.order("PO-2004"), { number: "NOS-355", qty: 100 }));

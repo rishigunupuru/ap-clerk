@@ -12,7 +12,7 @@ import { livePolicy } from "../db/policies";
 import { getRun, listInvoices, saveStage, type StoredRun } from "../db/runs";
 import { evaluate } from "../rules";
 import { applyCorrections } from "../rules/decisions";
-import type { Decision, OtherInvoice, Outcome, Stage } from "../types";
+import type { Decision, OtherInvoice, Outcome, RuleId, Stage } from "../types";
 import type { ChangedRun } from "../views";
 import { todayInIndia } from "./clock";
 import { noSuchInvoice, outOfDate } from "./errors";
@@ -28,6 +28,8 @@ export interface CheckResult extends ChangedRun {
   poNumber: string | null;
   decision: Decision;
   stages: Stage[];
+  /** The rules that stopped it before. */
+  failedBefore: RuleId[];
   /** False when the rules gave exactly the same answer as last time. Nothing is saved then. */
   isNew: boolean;
 }
@@ -61,7 +63,8 @@ export async function checkInvoice(q: Query, ws: string, runId: string, cause: C
   const before = (await getRun(q, ws, runId))!;
   const policy = await livePolicy(q, ws);
   const decideNow = async () => {
-    const facts = await loadFacts(q, ws, runId, { today: todayInIndia(), settings: policy.settings });
+    const loaded = await loadFacts(q, ws, runId, { today: todayInIndia(), settings: policy.settings });
+    const facts = { ...loaded, previousAccounts: await previousAccounts(q, ws, before.vendorCode) };
     return { facts, decision: evaluate(facts) };
   };
   let { facts, decision } = await decideNow();
@@ -85,7 +88,14 @@ export async function checkInvoice(q: Query, ws: string, runId: string, cause: C
   return {
     runId, invoiceNumber: reading.invoiceNumber.value, total: decision.ledger.total, poNumber: decision.poNumber,
     before: before.outcome, after: decision.outcome, sentence: decision.sentence, decision, stages, isNew,
+    failedBefore: before.decision?.failed ?? [],
   };
+}
+
+/** Accounts we had on file for this supplier before two people agreed to change them. */
+async function previousAccounts(q: Query, ws: string, vendorCode: string | null): Promise<string[]> {
+  const changes = await q<{ account: string }>("select old_bank_account as account from vendor_changes where workspace_id = $1 and vendor_code = $2", [ws, vendorCode]);
+  return changes.map(({ account }) => account);
 }
 
 const MAX_ROUNDS = 10;
@@ -104,8 +114,9 @@ export async function recheckOpen(
     const open = (await listInvoices(q, ws)).filter((one) => one.outcome !== null && !isSettled(one.outcome) && isAffected(one));
     for (const { runId } of open) {
       const result = await checkInvoice(q, ws, runId, cause);
-      const before = results.has(runId) ? results.get(runId)!.before : result.before;
-      results.set(runId, { ...result, before });
+      // "Before" always means before the first round.
+      const { before, failedBefore } = results.get(runId) ?? result;
+      results.set(runId, { ...result, before, failedBefore });
       anyNew ||= result.isNew;
     }
     if (!anyNew) return [...results.values()];
@@ -113,16 +124,17 @@ export async function recheckOpen(
   throw new Error(`The invoices still changed after ${MAX_ROUNDS} rounds`);
 }
 
-/** Checks one invoice, then every other open invoice of the same supplier. Returns the others whose outcome changed. */
+/** Checks one invoice, then every other open invoice of the same supplier. `alsoChanged` are the others whose outcome changed. */
 export async function checkWithOthers(
   q: Query, ws: string, run: StoredRun, cause: Cause, causeForOthers: Cause,
-): Promise<{ own: CheckResult; alsoChanged: ChangedRun[] }> {
+): Promise<{ own: CheckResult; others: CheckResult[]; alsoChanged: ChangedRun[] }> {
   let own = await checkInvoice(q, ws, run.id, cause);
   const isRelated = (other: OtherInvoice) =>
     other.runId === run.id || other.sha256 === run.file!.sha256 || (other.vendorCode !== null && other.vendorCode === own.decision.vendorCode);
   const all = await recheckOpen(q, ws, isRelated, causeForOthers);
   own = all.find((one) => one.runId === run.id) ?? own;
-  return { own, alsoChanged: outcomesChanged(all.filter((one) => one.runId !== run.id)) };
+  const others = all.filter((one) => one.runId !== run.id);
+  return { own, others, alsoChanged: outcomesChanged(others) };
 }
 
 export function outcomesChanged(results: CheckResult[]): ChangedRun[] {

@@ -1,6 +1,6 @@
 /** What is measured, what is assumed and what this leaves out, so nobody has to guess. */
 import { Card, CardHeader } from "@/components/ui/card";
-import { INVOICES_PER_PERSON, MINUTES_BY_HAND, SOURCE } from "@/lib/time-saved";
+import { INVOICES_PER_PERSON, MINUTES_ALWAYS, MINUTES_BY_HAND, MINUTES_PER_QUESTION, SOURCE } from "@/lib/time-saved";
 
 export function WhereItComesFrom() {
   return (
@@ -20,11 +20,11 @@ export function WhereItComesFrom() {
         </div>
         <div>
           <dt className="font-medium">Assumed</dt>
-          <dd className="mt-0.5 text-ink-soft">2,000 working hours a year, two minutes to answer a question, and one invoice in five needing a person. Time these with a real team before relying on them.</dd>
+          <dd className="mt-0.5 text-ink-soft">2,000 working hours a year, {MINUTES_ALWAYS} minutes that stay with a person on every invoice, {MINUTES_PER_QUESTION} minutes for each answer, and one invoice in five needing one. Time these with a real team before relying on them.</dd>
         </div>
         <div>
           <dt className="font-medium">Why it says &ldquo;up to&rdquo;</dt>
-          <dd className="mt-0.5 text-ink-soft">The {MINUTES_BY_HAND} minutes cover the whole payables job. AP Clerk does the reading, checking and routing. It doesn&apos;t release payments or handle supplier calls.</dd>
+          <dd className="mt-0.5 text-ink-soft">The {MINUTES_BY_HAND} minutes cover the whole payables job. AP Clerk does the reading, checking and routing. Payments and calls from suppliers stay with people, and we only guess how long those take.</dd>
         </div>
       </dl>
     </Card>

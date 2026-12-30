@@ -311,8 +311,16 @@ create index on workspaces (last_used_at);
 drop index workspaces_created_at_idx;
 `;
 
+/**
+ * Step 3: a policy version remembers whether Claude sorted its sentences just then ("live") or an earlier real answer for
+ * the same text was used ("saved"). Null for the built-in limits. Safe while the version before this one still runs.
+ */
+const ADD_POLICY_SOURCE = `
+alter table policy_versions add column ai_source text check (ai_source in ('live', 'saved'));
+`;
+
 /** To change a table later, add a step here. Never edit a step that has already run in production. */
-const STEPS = [CREATE_TABLES, ADD_LAST_USED];
+const STEPS = [CREATE_TABLES, ADD_LAST_USED, ADD_POLICY_SOURCE];
 
 const SCHEMA_LOCK = 4207001;
 

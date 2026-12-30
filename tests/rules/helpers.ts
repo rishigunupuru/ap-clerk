@@ -91,6 +91,7 @@ export class Workspace {
   receipts = structuredClone(RECEIPTS);
   confirmations = structuredClone(SERVICE_CONFIRMATIONS);
   settings: PolicySettings = { ...DEFAULT_SETTINGS };
+  previousAccounts: string[] = [];
   invoices: TestInvoice[] = [];
   history: OtherInvoice[] = PAST_INVOICES.map((past, i) => ({
     runId: past.key, seq: i + 1, sha256: past.key, vendorCode: past.vendorCode, invoiceNumber: past.number, invoiceDate: past.date,
@@ -150,7 +151,11 @@ export class Workspace {
     const { second } = twoPeople(invoice.decisions, [action.type]);
     const isSecond = second === invoice.decisions.at(-1);
     if (action.type === "raise_po" && isSecond) this.order(invoice.result!.poNumber!).value += action.amount;
-    if (action.type === "bank_genuine" && isSecond) this.vendors.find((v) => v.code === invoice.result!.vendorCode)!.bankAccount = invoice.reading.bankAccount.value!;
+    if (action.type === "bank_genuine" && isSecond) {
+      const vendor = this.vendors.find((v) => v.code === invoice.result!.vendorCode)!;
+      this.previousAccounts.push(vendor.bankAccount);
+      vendor.bankAccount = invoice.reading.bankAccount.value!;
+    }
     if (action.type === "confirm_service") this.confirmations.push({ poNumber: invoice.result!.poNumber!, month: action.month, amount: action.amount, confirmedBy: person.name });
     if (action.type === "replace_earlier") this.invoices.find((other) => other.runId === action.runId)!.result!.outcome = "rejected";
     return this.check(invoice);
@@ -172,6 +177,7 @@ export class Workspace {
     return {
       runId, seq, sha256, today: TODAY, company: COMPANY, settings: this.settings, reading, quality, vendors: this.vendors,
       purchaseOrders: this.orders, receipts: this.receipts, serviceConfirmations: this.confirmations, decisions,
+      previousAccounts: this.previousAccounts,
       others: [...this.history, ...this.invoices.filter((other) => other !== invoice).map(asOther)],
     };
   }

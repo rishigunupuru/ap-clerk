@@ -6,7 +6,7 @@ import { SPECS } from "@/lib/demo/specs";
 import type { DeliveryPreview } from "@/lib/views";
 import { fileFor } from "../support/replay";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
-import { drawInvoice } from "../support/truth";
+import { drawInvoice } from "@/lib/reading/test-reader";
 import { backgroundWork, delivery, fileForm, Visitor } from "../support/visitor";
 
 setUpServiceDatabase("races");
@@ -49,7 +49,7 @@ it("two answers at once count once, even when neither the supplier nor the order
     const visitor = new Visitor();
     const run = await visitor.upload(file);
     expect(run).toMatchObject({ outcome: "held", decision: { headline: "R3" }, vendor: null });
-    const press = () => visitor.send("POST", `/api/runs/${run.id}/actions`, { action: { type: "reject", why: "wrong_invoice" } });
+    const press = () => visitor.send("POST", `/api/runs/${run.id}/actions`, { action: { type: "reject", why: "wrong_invoice" }, attempt: run.attempts.length });
     expect((await Promise.all([press(), press()])).map((response) => response.status).sort(), `round ${round}`).toEqual([200, 409]);
   }
 });
@@ -64,9 +64,9 @@ it("answers, deliveries and new invoices at once never bill more than arrived", 
     const { token } = await visitor.post<DeliveryPreview>("/api/receipts/preview", truck);
     const responses = await Promise.all([
       visitor.send("POST", "/api/receipts", { ...truck, token }),
-      visitor.send("POST", `/api/runs/${runs[2].id}/actions`, { action: { type: "bank_misprint", reason: "Called them" } }),
+      visitor.send("POST", `/api/runs/${runs[2].id}/actions`, { action: { type: "bank_misprint", reason: "Called them" }, attempt: 1 }),
       visitor.send("POST", `/api/runs/${runs[0].id}/recheck`),
-      visitor.send("POST", `/api/runs/${runs[1].id}/actions`, { action: { type: "reject", why: "wrong_invoice" } }),
+      visitor.send("POST", `/api/runs/${runs[1].id}/actions`, { action: { type: "reject", why: "wrong_invoice" }, attempt: 1 }),
       visitor.send("POST", "/api/runs", fileForm(file)),
     ]);
     await backgroundWork();

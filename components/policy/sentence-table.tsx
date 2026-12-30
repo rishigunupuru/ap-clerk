@@ -6,6 +6,7 @@ import type { PolicySentence } from "@/lib/views";
 const RESULTS: Record<PolicySentence["status"], { word: string; icon: IconName; colour: string; meaning: string }> = {
   applied: { word: "Applied", icon: "check-circle", colour: "text-approved", meaning: "" },
   always_on: { word: "Always on", icon: "lock", colour: "text-accent", meaning: "A built-in check decides this, and no policy can change it" },
+  refused: { word: "Refused", icon: "cross-circle", colour: "text-held", meaning: "It asks to weaken a built-in check, and no policy can do that" },
   not_supported: { word: "Can't do this yet", icon: "dash", colour: "text-ink-faint", meaning: "AP Clerk has no check for this, so a person still has to do it" },
   unclear: { word: "Unclear", icon: "question", colour: "text-review", meaning: "Not a fixed rule. Write it with a number, or leave it to people" },
 };

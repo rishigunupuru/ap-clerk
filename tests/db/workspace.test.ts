@@ -13,7 +13,7 @@ import { getRun, listRuns } from "../../lib/db/runs";
 import { reserve, spentByPool } from "../../lib/db/spend";
 import { addBankChange, listVendors } from "../../lib/db/vendors";
 import {
-  clearExample, createWorkspace, deleteOldWorkspaces, findWorkspace, resetWorkspace, setWorkspacePool,
+  clearExample, countNewVisitors, createWorkspace, deleteOldWorkspaces, findWorkspace, resetWorkspace, setWorkspacePool,
 } from "../../lib/db/workspace";
 import { arrive, BOLTS, madeByHand, newWorkspace, TODAY, type SampleInvoice } from "./samples";
 import { setUpTestDatabase } from "./test-database";
@@ -128,7 +128,7 @@ describe("two visitors", () => {
       .rejects.toThrow("foreign key");
     // B does everything in its own copy, on the same order and with the same invoice number.
     await useEverything(b, BOLTS);
-    await clearExample(b, "clean", ["PO-2001"]);
+    await clearExample(query, b, "clean", ["PO-2001"]);
     await resetWorkspace(b);
 
     expect(await everyRow(a)).toEqual(before);
@@ -160,7 +160,7 @@ describe("starting an example again", () => {
     expect((await listOrders(query, ws)).find((o) => o.number === "PO-2001")!.value).toBe(10_200_000 + 700_000);
     expect((await listVendors(query, ws)).find((v) => v.code === "DEC")!.bankAccount).toBe("999");
 
-    await clearExample(ws, "clean", ["PO-2001"]);
+    await clearExample(query, ws, "clean", ["PO-2001"]);
 
     await expectSampleRecords(ws);
     const after = await everyRow(ws);
@@ -186,7 +186,7 @@ describe("starting an example again", () => {
     const runId = await useEverything(ws, nuts);
     const before = await everyRow(ws);
 
-    await clearExample(ws, "clean", ["PO-2001"]);
+    await clearExample(query, ws, "clean", ["PO-2001"]);
 
     expect(await everyRow(ws)).toEqual(before);
     expect((await getRun(query, ws, runId))!.archived).toBe(false);
@@ -197,7 +197,7 @@ describe("starting an example again", () => {
     const runId = await arrive(ws, { ...BOLTS, exampleKey: "clean" });
     const facts = await loadFacts(query, ws, runId, { today: TODAY });
 
-    await clearExample(ws, "clean", ["PO-2001"]);
+    await clearExample(query, ws, "clean", ["PO-2001"]);
 
     expect(await tx((q) => saveDecision(q, ws, {
       facts, decision: madeByHand(facts, "approved"), policyVersionId: "policy-1", trigger: "Invoice received",
@@ -206,18 +206,35 @@ describe("starting an example again", () => {
   });
 });
 
-it("deletes only old workspaces that nobody has used lately", async () => {
-  const [unused, stillUsed, recent] = [await newWorkspace(), await newWorkspace(), await newWorkspace()];
-  await query("update workspaces set created_at = now() - interval '40 days', last_used_at = now() - interval '31 days' where id = any($1)",
-    [[unused, stillUsed]]);
-  await arrive(unused, BOLTS);
-  // Opening any page counts as use.
-  await findWorkspace(stillUsed);
-  await createWorkspace(recent, "test", "testing"); // Already there, so nothing happens.
+it("deletes workspaces that nobody has used for a week, and after a day those that were only looked at once", async () => {
+  const ids = { old: await newWorkspace(), stillUsed: await newWorkspace(), onlySeen: await newWorkspace(), worked: await newWorkspace(), fresh: await newWorkspace() };
+  const age = (id: string, created: string, used: string) =>
+    query("update workspaces set created_at = now() - $2::interval, last_used_at = now() - $3::interval where id = $1", [id, created, used]);
+  await age(ids.old, "9 days", "8 days");
+  await age(ids.stillUsed, "9 days", "8 days");
+  await age(ids.onlySeen, "25 hours", "25 hours");
+  await age(ids.worked, "25 hours", "25 hours");
+  await arrive(ids.old, BOLTS);
+  // Opening a page after a while counts as use, and so does sending anything at all.
+  await findWorkspace(ids.stillUsed);
+  await query("update workspaces set last_used_at = created_at where id = $1", [ids.fresh]);
+  await findWorkspace(ids.fresh, true);
+  await age(ids.worked, "25 hours", "24 hours 59 minutes");
 
-  expect(await deleteOldWorkspaces(30)).toBe(1);
+  expect(await deleteOldWorkspaces()).toBe(2);
 
-  const left = await query<{ id: string }>("select id from workspaces where id = any($1)", [[unused, stillUsed, recent]]);
-  expect(left.map((w) => w.id).sort()).toEqual([stillUsed, recent].sort());
-  for (const [table, rows] of Object.entries(await everyRow(unused))) expect(rows, table).toEqual([]);
+  const left = await query<{ id: string }>("select id from workspaces where id = any($1)", [Object.values(ids)]);
+  expect(left.map((w) => w.id).sort()).toEqual([ids.stillUsed, ids.worked, ids.fresh].sort());
+  for (const [table, rows] of Object.entries(await everyRow(ids.old))) expect(rows, table).toEqual([]);
+});
+
+it("counts new public visitors of the last hour, and a reset is not a new visitor", async () => {
+  const before = await countNewVisitors();
+  const [visitor, invited] = [randomUUID(), randomUUID()];
+  await createWorkspace(visitor, "visitor", "public");
+  await createWorkspace(invited, "visitor", "reviewer");
+  expect(await countNewVisitors()).toBe(before + 1);
+  await query("update workspaces set created_at = now() - interval '2 hours' where id = $1", [visitor]);
+  await resetWorkspace(visitor);
+  expect(await countNewVisitors()).toBe(before);
 });

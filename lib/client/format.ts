@@ -7,10 +7,8 @@ export function formatSeconds(ms: number): string {
   return seconds < 10 ? `${seconds.toFixed(1)} s` : `${Math.round(seconds)} s`;
 }
 
-/** "2026-12-28" -> "28 Dec 2026". */
-export function formatDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
+/** "2026-12-28" -> "28 Dec 2026", the same as in the sentences of the rules. */
+export { dateText as formatDate } from "../rules/words";
 
 /** An ISO time -> "30 Dec, 5:41 pm". */
 export function formatTime(iso: string): string {

@@ -8,7 +8,7 @@ import { formatDate, midSentence, shortName } from "@/lib/client/format";
 import type { StartedRun } from "@/lib/client/use-order";
 import { formatRupees } from "@/lib/money";
 import { number } from "@/lib/rules/words";
-import type { OrderListItem, OrderView } from "@/lib/views";
+import type { OrderView } from "@/lib/views";
 import { ChangeCard } from "./change-card";
 import { previewedChanges, savedChanges, type Change } from "./changes";
 import { DeliveriesCard } from "./deliveries-card";
@@ -32,13 +32,12 @@ interface OrderPageProps {
   /** Invoices of an example that this page has just started. */
   started: StartedRun[];
   isWorking: boolean;
-  toConfirm: OrderListItem["openInvoices"];
   onChange: (order: OrderView) => void;
   onReload: () => void;
   onStartExample: (key: string) => void;
 }
 
-export function OrderPage({ order, cameFrom, started, isWorking, toConfirm, onChange, onReload, onStartExample }: OrderPageProps) {
+export function OrderPage({ order, cameFrom, started, isWorking, onChange, onReload, onStartExample }: OrderPageProps) {
   const { refreshWaiting } = useShell();
   const delivery = useDelivery(order, { onSaved: (next) => { onChange(next); refreshWaiting(); }, onStale: onReload });
   const answers = useAnswers(order, () => { onReload(); refreshWaiting(); });
@@ -69,7 +68,7 @@ export function OrderPage({ order, cameFrom, started, isWorking, toConfirm, onCh
                 <ChangeCard key={replays} title={isUntouched(order, saved) ? "What the delivery changed" : "Before the delivery and now"} order={order}
                   changes={savedChanges(order, saved.invoices)} notes={notesFor(order, order.receipts.at(-1)!)} isPreview={false} plays={savedNow || replays > 0} />
               ) : (
-                <InvoicesCard order={order} toConfirm={toConfirm} />
+                <InvoicesCard order={order} />
               )}
               <div className="grid min-w-0 gap-4 max-xl:order-2">
                 {order.kind === "service" ? <ServiceCard order={order} waiting={answers.waiting} /> : order.lines.length > 1 ? <LinesCard order={order} /> : <UsageCard order={order} />}
@@ -79,7 +78,7 @@ export function OrderPage({ order, cameFrom, started, isWorking, toConfirm, onCh
             <div className={`grid min-w-0 gap-4 ${saved && !checked ? "max-xl:order-3" : "max-xl:order-1"}`}>
               {checked
                 ? <DeliveryConfirm checked={checked} receiver={order.receiver} isSaving={delivery.isBusy} problem={delivery.problem} onSave={() => delivery.save(checked)} onBack={delivery.backToForm} />
-                : <NextTask order={order} toConfirm={toConfirm} delivery={delivery} answers={answers} />}
+                : <NextTask order={order} delivery={delivery} answers={answers} />}
             </div>
           </div>
         </>
@@ -102,7 +101,7 @@ function factsAbout(order: OrderView) {
 
 function Preview({ order, checked: { delivery, preview } }: { order: OrderView; checked: CheckedDelivery }) {
   const changes: Change[] = previewedChanges(order, preview.invoices);
-  if (changes.length === 0) return <InvoicesCard order={order} toConfirm={[]} />;
+  if (changes.length === 0) return <InvoicesCard order={order} />;
   const { accepted } = totalsOf(delivery);
   const before = sum(order.lines.map((line) => line.accepted));
   return <ChangeCard title="What this delivery would change" order={order} changes={changes} notes={{ before: receivedWords(order, before), after: receivedWords(order, before + accepted) }} isPreview plays={false} />;

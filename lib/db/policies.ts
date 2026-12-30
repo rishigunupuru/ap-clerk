@@ -4,6 +4,7 @@ import { PEOPLE } from "../demo/data";
 import type { PolicyVersionView } from "../views";
 import { type Query, tx } from "./client";
 import { storable } from "./storable";
+import { lockWorkspace } from "./workspace";
 
 type PolicyRow = Omit<PolicyVersionView, "author" | "approver"> & { authorId: string | null; approverId: string | null };
 
@@ -11,7 +12,7 @@ type PolicyRow = Omit<PolicyVersionView, "author" | "approver"> & { authorId: st
 export async function listPolicyVersions(q: Query, ws: string): Promise<PolicyVersionView[]> {
   const rows = await q<PolicyRow>(
     `select id, version, status, settings, set_by as "from", sentences, source_text as "sourceText",
-            author_id as "authorId", approver_id as "approverId", tested, created_at as "createdAt"
+            author_id as "authorId", approver_id as "approverId", ai_source as "aiSource", tested, created_at as "createdAt"
      from policy_versions where workspace_id = $1 order by version desc`,
     [ws],
   );
@@ -27,19 +28,19 @@ export async function livePolicy(q: Query, ws: string): Promise<PolicyVersionVie
   return live;
 }
 
-export type NewPolicy = Pick<PolicyVersionView, "settings" | "from" | "sentences" | "sourceText"> & { authorId: string };
+export type NewPolicy = Pick<PolicyVersionView, "settings" | "from" | "sentences" | "sourceText" | "aiSource"> & { authorId: string };
 
 /** Saves a draft in place of any earlier draft, and returns its id. */
 export async function saveDraft(ws: string, policy: NewPolicy): Promise<string> {
-  const { settings, from, sentences, sourceText, authorId } = storable(policy);
+  const { settings, from, sentences, sourceText, authorId, aiSource } = storable(policy);
   const id = randomUUID();
   await tx(async (q) => {
     await lockWorkspace(q, ws);
     await q("delete from policy_versions where workspace_id = $1 and status = 'draft'", [ws]);
     await q(
-      `insert into policy_versions (workspace_id, id, version, status, settings, set_by, sentences, source_text, author_id)
-       select $1, $2, max(version) + 1, 'draft', $3, $4, $5, $6, $7 from policy_versions where workspace_id = $1`,
-      [ws, id, JSON.stringify(settings), JSON.stringify(from), JSON.stringify(sentences), sourceText, authorId],
+      `insert into policy_versions (workspace_id, id, version, status, settings, set_by, sentences, source_text, author_id, ai_source)
+       select $1, $2, max(version) + 1, 'draft', $3, $4, $5, $6, $7, $8 from policy_versions where workspace_id = $1`,
+      [ws, id, JSON.stringify(settings), JSON.stringify(from), JSON.stringify(sentences), sourceText, authorId, aiSource],
     );
   });
   return id;
@@ -61,9 +62,4 @@ export async function publishDraft(ws: string, draftId: string, approverId: stri
       [ws, draftId, approverId]);
     return true;
   });
-}
-
-/** One policy change at a time per workspace. */
-async function lockWorkspace(q: Query, ws: string): Promise<void> {
-  await q("select 1 from workspaces where id = $1 for no key update", [ws]);
 }

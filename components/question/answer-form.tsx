@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { RadioCards, TextArea, TextInput } from "@/components/ui/field";
 import type { AnswersProps } from "./answer-buttons";
 import { typedPart } from "./typed-part";
+import { cardFor } from "./words";
 
 export function AnswerForm({ legend, choices, sending, onSend, deliveryHref }: AnswersProps & { legend: string }) {
   const [label, setLabel] = useState<string | null>(null);
@@ -37,10 +38,4 @@ export function AnswerForm({ legend, choices, sending, onSend, deliveryHref }: A
         : <Button type="submit" tone="primary" size="large" disabled={!chosen} loading={sending !== null} className="w-full sm:w-auto">Record the answer</Button>}
     </form>
   );
-}
-
-/** "Misprint: pay the account on file" becomes a card called "Misprint" with a line under it. */
-function cardFor({ label }: { label: string }) {
-  const [short, note] = label.split(": ");
-  return { value: label, label: short, note: note && note[0].toUpperCase() + note.slice(1) };
 }

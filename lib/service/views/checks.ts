@@ -25,7 +25,7 @@ interface Row {
 
 const ROWS: Row[] = [
   { name: "Purchase order", rules: ["R7", "R7s"], good: "Match", bad: "No match", compare: comparePoNumber },
-  { name: "Price", only: "goods", rules: ["R8", "R8s"], good: "Match", bad: "Higher", compare: comparePrice },
+  { name: "Price", only: "goods", rules: ["R8", "R8s"], good: "Match", bad: "Not as agreed", compare: comparePrice },
   { name: "Delivery", only: "goods", rules: ["R9", "R9q"], good: "Received", bad: "Not covered", compare: compareDelivery },
   { name: "Work done", only: "service", rules: ["R9"], good: "Confirmed", bad: "Not confirmed", compare: compareWork },
   { name: "Order value", rules: ["R10"], good: "Within the order", bad: "Over the order", compare: compareBalance },

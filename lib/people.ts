@@ -5,11 +5,11 @@ import type { ActionType, Person, Role } from "./types";
 /** Two roles mean two different people must agree, in this order. "anyone" is whoever holds the question. */
 export const ROLES_FOR: Record<ActionType, Role[] | "anyone"> = {
   confirm_po: ["ap_reviewer"],
-  match_line: ["ap_reviewer"],
   correct_field: ["ap_reviewer"],
   not_duplicate: ["ap_reviewer"],
   replace_earlier: ["ap_reviewer"],
   accept_age: ["ap_reviewer"],
+  accept_text: ["ap_reviewer"],
   credit_note: ["ap_reviewer"],
   // A small rise needs the buyer. A large one also needs the finance lead; the rules decide which it is.
   accept_price: ["buyer", "finance_lead"],

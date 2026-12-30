@@ -34,11 +34,21 @@ it("a public visitor gets 15 readings, however fast they click", async () => {
   const results = await Promise.all(Array.from({ length: 30 }, () => reserve("public", visitor, 1_000)));
   expect(results.filter((r) => r.ok)).toHaveLength(PUBLIC_READINGS);
   expect(results.find((r) => !r.ok)).toEqual({ ok: false, reason: "visitor_limit" });
-  expect(await readingsLeft("public", visitor)).toBe(0);
+  expect(await readingsLeft("public", visitor, 1_000)).toBe(0);
 
   expect((await reserve("public", randomUUID(), 1_000)).ok).toBe(true);
   expect((await reserve("reviewer", visitor, 1_000)).ok).toBe(true);
-  expect(await readingsLeft("reviewer", visitor)).toBeNull();
+  expect(await readingsLeft("reviewer", visitor, 1_000)).toBeNull();
+});
+
+it("a public visitor gets 30 cents, counting what is set aside", async () => {
+  const visitor = randomUUID();
+  const results = await Promise.all(Array.from({ length: 5 }, () => reserve("public", visitor, 100_000)));
+  expect(results.filter((r) => r.ok)).toHaveLength(3);
+  expect(results.find((r) => !r.ok)).toEqual({ ok: false, reason: "visitor_cost" });
+  expect(await readingsLeft("public", visitor, 1_000)).toBe(0);
+  expect((await reserve("public", randomUUID(), 100_000)).ok, "others are not affected").toBe(true);
+  expect((await reserve("reviewer", visitor, 400_000)).ok, "private links have no such limit").toBe(true);
 });
 
 it("settling replaces the reservation with the real cost, once", async () => {
@@ -57,8 +67,8 @@ it("releasing gives the money and the reading back", async () => {
   const visitor = randomUUID();
   const reservation = await reserve("public", visitor, 90_000);
   if (!reservation.ok) throw new Error("Expected room in the pool");
-  expect(await readingsLeft("public", visitor)).toBe(14);
+  expect(await readingsLeft("public", visitor, 1_000)).toBe(14);
   await release(reservation.id);
-  expect(await readingsLeft("public", visitor)).toBe(15);
+  expect(await readingsLeft("public", visitor, 1_000)).toBe(15);
   expect((await spentByPool()).public).toBe(0);
 });

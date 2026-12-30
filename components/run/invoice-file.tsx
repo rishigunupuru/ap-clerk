@@ -73,7 +73,7 @@ function Marker({ box, isPicked }: { box: Box; isPicked: boolean }) {
   const percent = (part: number) => `${part * 100}%`;
   return (
     <span ref={marker} aria-hidden="true" style={{ left: percent(box.left), top: percent(box.top), width: percent(box.right - box.left), height: percent(box.bottom - box.top) }}
-      className="absolute -m-[3.5px] box-content scroll-m-16 rounded-xs border-[1.5px] border-accent bg-accent/12 p-0.5 outline-[1.5px] outline-sheet" />
+      className="absolute -m-0.5 box-content scroll-m-16 rounded-xs border border-accent bg-accent/15 p-px" />
   );
 }
 

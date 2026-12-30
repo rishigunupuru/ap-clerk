@@ -2,7 +2,7 @@
 import { query } from "../../db/client";
 import { listOrders } from "../../db/orders";
 import { listReceipts } from "../../db/receipts";
-import { listInvoices, listRuns, type ListedRun } from "../../db/runs";
+import { listInvoices, type ListedRun } from "../../db/runs";
 import { listVendors } from "../../db/vendors";
 import { EXAMPLES } from "../../demo/examples";
 import { personFor } from "../../people";
@@ -10,7 +10,8 @@ import type { OrderView } from "../../views";
 import { ServiceError } from "../errors";
 import { failStuckRuns } from "../stuck";
 import { approvedOn, billedBy, countReceived, usedOn } from "./figures";
-import { listItem } from "./list-item";
+import { listItem, ordersToConfirm } from "./list-item";
+import { invoiceRows, needsPerson } from "./rows";
 
 export async function orderView(ws: string, poNumber: string): Promise<OrderView> {
   await failStuckRuns(ws);
@@ -18,7 +19,7 @@ export async function orderView(ws: string, poNumber: string): Promise<OrderView
   if (!order) throw new ServiceError(404, `There is no order ${poNumber}.`);
 
   const [vendors, allReceipts, invoices, runs] = await Promise.all([
-    listVendors(query, ws), listReceipts(query, ws), listInvoices(query, ws), listRuns(query, ws),
+    listVendors(query, ws), listReceipts(query, ws), listInvoices(query, ws), invoiceRows(ws),
   ]);
   const receipts = allReceipts.filter((receipt) => receipt.poNumber === poNumber);
   const approved = approvedOn(order, invoices);
@@ -29,6 +30,7 @@ export async function orderView(ws: string, poNumber: string): Promise<OrderView
     receipts,
     approvedValue: usedOn(order, invoices),
     invoices: runs.filter((run) => run.poNumber === poNumber || isExpectedOn(run, poNumber)).map((run) => ({ ...listItem(run), billed: run.billed })),
+    toConfirm: runs.filter((run) => needsPerson(run) && ordersToConfirm(run.question).includes(poNumber)).map(listItem),
     receiver: personFor("receiver"),
   };
 }

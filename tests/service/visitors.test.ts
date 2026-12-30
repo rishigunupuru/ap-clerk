@@ -6,6 +6,7 @@ import * as testRead from "@/app/api/test/read/route";
 import * as enter from "@/app/enter/[code]/route";
 import { query } from "@/lib/db/client";
 import type { OrderView, SessionView } from "@/lib/views";
+import nextConfig from "@/next.config";
 import { proxy } from "@/proxy";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
 import { delivery, Visitor } from "../support/visitor";
@@ -22,8 +23,8 @@ it("one visitor can't see, answer or download another visitor's invoice", async 
 
   const attempts: [method: "GET" | "POST", path: string, body?: unknown][] = [
     ["GET", `/api/runs/${run.id}`], ["GET", `/api/runs/${run.id}/file`], ["POST", `/api/runs/${run.id}/recheck`, {}],
-    ["POST", `/api/runs/${run.id}/actions`, { action: { type: "bank_misprint", reason: "Let me through" } }],
-    ["POST", `/api/runs/${run.id}/actions`, { action: { type: "reject", why: "fraud" } }],
+    ["POST", `/api/runs/${run.id}/actions`, { action: { type: "bank_misprint", reason: "Let me through" }, attempt: 1 }],
+    ["POST", `/api/runs/${run.id}/actions`, { action: { type: "reject", why: "fraud" }, attempt: 1 }],
   ];
   for (const [method, path, body] of attempts) {
     const response = await stranger.send(method, path, body);
@@ -49,9 +50,10 @@ it("lists, orders, deliveries and resets stay inside one workspace", async () =>
 
 it("an invoice from before the demo has no page, and unknown things are not found", async () => {
   const visitor = new Visitor();
-  for (const path of ["/api/runs/past-1", "/api/runs/past-1/file", "/api/runs/nothing", "/api/orders/PO-9999"]) {
+  for (const path of ["/api/runs/past-1", "/api/runs/past-1/file", "/api/runs/nothing", "/api/runs/a\u0000b", "/api/runs/a\u0000b/file", "/api/orders/PO-9999", "/api/orders/PO\u0000"]) {
     expect((await visitor.send("GET", path)).status, path).toBe(404);
   }
+  expect((await visitor.send("GET", "/api/invoices?search=%00")).status).toBe(400);
   expect((await visitor.refused("/api/runs", { example: "nothing" })).status).toBe(404);
   expect((await visitor.refused("/api/receipts/preview", delivery("PO-9999", 1))).status).toBe(404);
 });
@@ -72,14 +74,31 @@ it("refuses anything with the wrong shape, in plain words", async () => {
   const bad: [string, unknown][] = [
     ["/api/runs", {}], ["/api/runs", { fool: { unitPrice: -5 } }], ["/api/runs", { fool: { unitPrice: 0 } }], ["/api/runs", { fool: { unitPrice: "850" } }],
     ["/api/runs", { fool: { bankAccount: "<script>" } }],
-    [`/api/runs/${run.id}/actions`, { action: { type: "approve" } }], [`/api/runs/${run.id}/actions`, { action: { type: "raise_po", amount: 1.5 } }],
-    [`/api/runs/${run.id}/actions`, { action: { type: "reject", why: "other", reason: "x".repeat(301) } }],
+    [`/api/runs/${run.id}/actions`, { action: { type: "approve" }, attempt: 1 }], [`/api/runs/${run.id}/actions`, { action: { type: "raise_po", amount: 1.5 }, attempt: 1 }],
+    [`/api/runs/${run.id}/actions`, { action: { type: "reject", why: "other", reason: "x".repeat(301) }, attempt: 1 }],
+    ...[20.5, 1e300, 0].map((qty): [string, unknown] => [`/api/runs/${run.id}/actions`, { action: { type: "credit_note", number: "CN/1", lineNo: 1, qty }, attempt: 1 }]),
     ["/api/receipts/preview", { poNumber: "PO-2004" }], ["/api/receipts", delivery("PO-2004", 20)], ["/api/policy/draft", { text: "  " }],
+    // The database can't store a zero character or half an emoji. These used to end in an error on our side.
+    ["/api/receipts/preview", delivery("PO-2004", 5, { challanNo: "a\u0000b" })], ["/api/policy/draft", { text: "Pay on time.\u0000" }],
+    [`/api/runs/${run.id}/actions`, { action: { type: "reject", why: "other", reason: "a\u0000b" }, attempt: 1 }],
+    [`/api/runs/${run.id}/actions`, { action: { type: "reject", why: "other", reason: "a\ud83d" }, attempt: 1 }],
   ];
   for (const [path, body] of bad) {
     expect(await visitor.refused(path, body), `${path} ${JSON.stringify(body)}`)
       .toEqual({ status: 400, message: "Something in this request is missing or has a wrong value." });
   }
+});
+
+it("every answer tells the browser that no other website may show it in a frame", async () => {
+  const [{ source, headers }] = await nextConfig.headers!();
+  expect(source).toBe("/:path*");
+  expect(Object.fromEntries(headers.map(({ key, value }) => [key, value]))).toEqual({
+    // "self" and not "none", because the invoice page shows PDFs from this site.
+    "Content-Security-Policy": "frame-ancestors 'self'; object-src 'self'; base-uri 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+  });
+  expect(nextConfig.poweredByHeader).toBe(false);
 });
 
 it("an error on our side is logged but never shown", async () => {
@@ -129,7 +148,7 @@ it("a private link gives its own budget, and a wrong or unset code gives nothing
   expect((await visitor.get<SessionView>("/api/session")).pool).toBe("public");
   const response = await open("sesame-reviewer");
   expect([response.status, response.headers.get("location")]).toEqual([307, "https://clerk.test/"]);
-  expect(await visitor.get<SessionView>("/api/session")).toEqual({ pool: "reviewer", liveReading: true, readingsLeft: null, message: null, needsPerson: 0 });
+  expect(await visitor.get<SessionView>("/api/session")).toEqual({ pool: "reviewer", liveReading: true, message: null, needsPerson: 0 });
 });
 
 it("the scoring route doesn't exist without the testing code", async () => {

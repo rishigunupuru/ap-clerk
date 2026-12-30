@@ -1,8 +1,10 @@
 /** The question for the person who approves a new policy, with what they need to know first. */
 import { Icon } from "@/components/icons";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { DecisionCard } from "@/components/ui/card";
 import { count } from "@/lib/client/format";
+import { SETTINGS } from "@/lib/client/policy-words";
 import { personFor } from "@/lib/people";
 import type { PolicyPage, PolicyVersionView } from "@/lib/views";
 import type { PolicyStep } from "./policy-screen";
@@ -11,6 +13,8 @@ interface GoLiveCardProps {
   live: PolicyVersionView;
   draft: PolicyVersionView;
   test: PolicyPage["test"];
+  /** Limits that apply today and that this draft would loosen. */
+  loosens: PolicyPage["loosens"];
   /** How many sentences of the draft changed a setting. */
   applied: number;
   busy: PolicyStep | null;
@@ -19,7 +23,7 @@ interface GoLiveCardProps {
   onApprove: () => void;
 }
 
-export function GoLiveCard({ live, draft, test, applied, busy, className, onTest, onApprove }: GoLiveCardProps) {
+export function GoLiveCard({ live, draft, test, loosens, applied, busy, className, onTest, onApprove }: GoLiveCardProps) {
   const approver = personFor("finance_lead");
   const testedOn = test ? `Tested on ${count(test.tested, "past invoice")}: ${test.changes.length} would end differently.` : "Tested on past invoices.";
   // The next step comes first and is the only coloured button.
@@ -40,6 +44,11 @@ export function GoLiveCard({ live, draft, test, applied, busy, className, onTest
         <Fact isDone>{applied} of {count(draft.sentences.length, "sentence")} changed a setting.</Fact>
         <Fact isDone={draft.tested}>{draft.tested ? testedOn : "Not tested on past invoices yet."}</Fact>
       </ul>
+      {loosens.length > 0 && (
+        <Banner kind="attention" title="This loosens limits that apply today" className="mt-3">
+          {SETTINGS.filter(({ key }) => loosens.includes(key)).map(({ name, value }) => `${name}: ${value(live.settings)} now, ${value(draft.settings)} in version ${draft.version}.`).join(" ")}
+        </Banner>
+      )}
       <div className="mt-4 grid gap-2 sm:max-xl:grid-cols-2">{draft.tested ? [approve, runTest] : [runTest, approve]}</div>
       <p className="mt-3 text-xs text-ink-faint">
         {!draft.tested && "A draft has to be tested before it can be approved. "}

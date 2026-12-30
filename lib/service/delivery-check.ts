@@ -13,6 +13,7 @@ export function checkDelivery(input: DeliveryInput, order: PurchaseOrder, receip
   if (order.kind === "service") refuse(`${order.number} is for a service, so there are no goods to receive.`);
   if (order.status === "closed") refuse(`${order.number} is closed, so nothing more can be received on it.`);
   if (!isDate(input.receivedOn)) refuse("Choose the day it arrived.");
+  if (input.receivedOn < order.createdOn) refuse(`${order.number} was only created on ${dateText(order.createdOn)}. Choose the day it arrived.`);
   if (input.receivedOn > today) refuse(`${dateText(input.receivedOn)} hasn't happened yet. Choose the day it arrived.`);
 
   const challan = cleanNumber(input.challanNo);
@@ -44,7 +45,13 @@ export function deliveryWarnings(input: DeliveryInput, order: PurchaseOrder): st
   return input.lines.flatMap((line) => {
     const poLine = order.lines.find((one) => one.lineNo === line.lineNo)!;
     const counted = line.acceptedQty + line.rejectedQty;
-    return line.challanQty === null || line.challanQty === counted ? []
-      : [`The challan says ${countOf(line.challanQty, poLine)}, but ${number(counted)} ${counted === 1 ? "was" : "were"} counted. Only what was counted is used.`];
+    const warnings: string[] = [];
+    if (line.challanQty !== null && line.challanQty !== counted) {
+      warnings.push(`The challan says ${countOf(line.challanQty, poLine)}, but ${number(counted)} ${counted === 1 ? "was" : "were"} counted. Only what was counted is used.`);
+    }
+    if (counted > poLine.qty) {
+      warnings.push(`${countOf(counted, poLine)} were counted, but ${order.number} is only for ${number(poLine.qty)}. Check the numbers.`);
+    }
+    return warnings;
   });
 }

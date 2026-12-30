@@ -3,11 +3,12 @@
  * past invoices without any AI, and Farhan approves it. Only then do new checks use it.
  */
 import { query } from "../db/client";
-import { listPolicyVersions, markTested, publishDraft, saveDraft } from "../db/policies";
+import { listPolicyVersions, livePolicy, markTested, publishDraft, saveDraft } from "../db/policies";
 import { listPastDecisions } from "../db/runs";
 import type { Workspace } from "../db/workspace";
+import savedPolicy from "../demo/saved-policy.json";
 import { personFor } from "../people";
-import { maxPolicyCostMicroUsd, readPolicy, type PolicyDraft } from "../reading";
+import { loosenedLimits, maxPolicyCostMicroUsd, readPolicy, ReadError, type PolicyDraft } from "../reading";
 import { evaluate } from "../rules";
 import { ruleInfo } from "../rules/catalog";
 import type { Decision, Facts, PolicySettings, RuleId } from "../types";
@@ -17,15 +18,19 @@ import { usesTestReader } from "./reader";
 import { SAMPLE_POLICY } from "./sample-policy";
 import { withinBudget } from "./spending";
 
-/** The screen adds the full stop, as it does for every other effect. */
-const ALWAYS_ON = "This check is always on, and no policy can switch it off";
+/**
+ * Claude's real answer for the sample policy, already checked by our code, for when live reading is paused. It is never
+ * written by hand. The sample sets all five limits, so the answer is right whatever policy applies today.
+ */
+const SAVED = savedPolicy as unknown as PolicyDraft | null;
 
 export async function policyPage(ws: string, test: PolicyTest | null = null): Promise<PolicyPage> {
   const versions = await listPolicyVersions(query, ws);
+  const live = versions.find((one) => one.status === "live")!;
+  const draft = versions.find((one) => one.status === "draft") ?? null;
   return {
-    live: versions.find((one) => one.status === "live")!,
-    draft: versions.find((one) => one.status === "draft") ?? null,
-    versions,
+    live, draft, versions,
+    loosens: draft ? loosenedLimits(draft.settings, live.settings) : [],
     test,
     sample: SAMPLE_POLICY,
   };
@@ -33,14 +38,21 @@ export async function policyPage(ws: string, test: PolicyTest | null = null): Pr
 
 export async function draftPolicy(workspace: Workspace, text: string): Promise<PolicyPage> {
   const draft = await sortSentences(workspace, text);
-  const sentences = draft.sentences.map((one) => (one.status === "always_on" && !one.effect ? { ...one, effect: ALWAYS_ON } : one));
-  await saveDraft(workspace.id, { ...draft, sentences, sourceText: text, authorId: personFor("ap_reviewer").id });
+  await saveDraft(workspace.id, { ...draft, sourceText: text, authorId: personFor("ap_reviewer").id });
   return policyPage(workspace.id);
 }
 
-async function sortSentences(workspace: Workspace, text: string): Promise<PolicyDraft> {
-  if (usesTestReader()) return (await import("../../tests/support/truth")).truePolicy(text);
-  return (await withinBudget(workspace, maxPolicyCostMicroUsd(text), () => readPolicy(text))).draft;
+/** A draft starts from the limits that apply today. What the text doesn't mention stays as it is. */
+async function sortSentences(workspace: Workspace, text: string): Promise<PolicyDraft & { aiSource: "live" | "saved" }> {
+  const live = await livePolicy(query, workspace.id);
+  if (usesTestReader()) return { ...(await import("../reading/test-reader")).truePolicy(text, live), aiSource: "live" };
+  try {
+    const { draft } = await withinBudget(workspace, maxPolicyCostMicroUsd(text), () => readPolicy(text, live));
+    return { ...draft, aiSource: "live" };
+  } catch (error) {
+    if (!SAVED || text !== SAMPLE_POLICY || !(error instanceof ReadError || error instanceof ServiceError)) throw error;
+    return { ...SAVED, aiSource: "saved" };
+  }
 }
 
 /** Decides every past invoice again from the facts stored with it, with only the settings replaced. The invoices themselves don't change. */

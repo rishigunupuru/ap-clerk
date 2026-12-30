@@ -12,11 +12,11 @@ import { listVendors } from "./vendors";
 
 // ---------------------------------------------------------------- writing
 
-/** Starts a run for a stored file and returns its id. */
-export async function createRun(q: Query, ws: string, run: { documentId: string; exampleKey: string | null }): Promise<string> {
+/** Starts a run for a stored file and returns its id. The file arrived a moment earlier: opening it took `receivedInMs`. */
+export async function createRun(q: Query, ws: string, run: { documentId: string; exampleKey: string | null; receivedInMs?: number }): Promise<string> {
   const id = randomUUID();
-  await q("insert into runs (workspace_id, id, document_id, example_key) values ($1, $2, $3, $4)",
-    [ws, id, run.documentId, run.exampleKey]);
+  await q("insert into runs (workspace_id, id, document_id, example_key, created_at) values ($1, $2, $3, $4, now() - $5 * interval '1 ms')",
+    [ws, id, run.documentId, run.exampleKey, run.receivedInMs ?? 0]);
   return id;
 }
 
@@ -82,6 +82,7 @@ export interface StoredRun {
   aiSource: "live" | "saved" | null;
   aiModel: string | null;
   aiMs: number;
+  finishedInMs: number | null;
   costMicroUsd: number;
   exampleKey: string | null;
   isHistory: boolean;
@@ -93,7 +94,7 @@ export async function getRun(q: Query, ws: string, runId: string): Promise<Store
   const [run] = await q<StoredRun>(
     `select r.id, r.seq, r.state, r.outcome, r.sentence, r.error_message as "errorMessage",
             r.vendor_code as "vendorCode", r.reading, r.quality, r.decision, p.version as "policyVersion",
-            r.ai_source as "aiSource", r.ai_model as "aiModel", r.ai_ms as "aiMs", r.ai_cost_micro as "costMicroUsd",
+            r.ai_source as "aiSource", r.ai_model as "aiModel", r.ai_ms as "aiMs", r.finished_in_ms as "finishedInMs", r.ai_cost_micro as "costMicroUsd",
             r.example_key as "exampleKey", r.is_history as "isHistory", r.archived, r.created_at as "createdAt",
             case when d.id is not null then json_build_object(
               'id', d.id, 'name', d.file_name, 'mime', d.mime, 'pages', d.pages,
@@ -123,6 +124,7 @@ export interface ListedRun {
   invoiceNumber: string | null;
   invoiceDate: string | null;
   poNumber: string | null;
+  /** Null when it wasn't read, or when it isn't in rupees. Dollars are never added to rupees. */
   total: Paise | null;
   billed: OtherInvoice["billed"];
   state: RunState;
@@ -151,8 +153,8 @@ export interface ListedRun {
 export async function listRuns(q: Query, ws: string): Promise<ListedRun[]> {
   const rows = await q<Omit<ListedRun, "waitingFor">>(
     `select r.id, coalesce(v.name, r.reading #>> '{supplierName,value}') as "vendorName",
-            r.invoice_number as "invoiceNumber", r.invoice_date as "invoiceDate", r.po_number as "poNumber", r.total, r.billed,
-            r.state, r.outcome, r.headline, r.decision #>> '{failed,0}' as "mainProblem", coalesce(nullif(r.sentence, ''), r.error_message, '') as sentence,
+            r.invoice_number as "invoiceNumber", r.invoice_date as "invoiceDate", r.po_number as "poNumber",
+            case when coalesce(r.reading #>> '{currency,value}', 'INR') = 'INR' then r.total end as total, r.billed, r.state, r.outcome, r.headline, r.decision #>> '{failed,0}' as "mainProblem", coalesce(nullif(r.sentence, ''), r.error_message, '') as sentence,
             nullif(r.decision -> 'question', 'null') as question,
             jsonb_path_query_first(r.decision, '$.checks[*] ? (@.rule == $rule)', jsonb_build_object('rule', r.headline)) as "headlineCheck",
             r.created_at as "createdAt", r.finished_in_ms as "finishedInMs", r.ai_cost_micro as "costMicroUsd",
@@ -173,6 +175,13 @@ export async function listRuns(q: Query, ws: string): Promise<ListedRun[]> {
 export async function countWaiting(q: Query, ws: string): Promise<number> {
   const [{ count }] = await q<{ count: number }>(
     "select count(*) from runs where workspace_id = $1 and not archived and outcome in ('held', 'needs_review')", [ws]);
+  return count;
+}
+
+/** How many files of their own this visitor has sent. Examples and invoices from "Try to fool it" don't count. */
+export async function countUploads(q: Query, ws: string): Promise<number> {
+  const [{ count }] = await q<{ count: number }>(
+    "select count(*) from runs where workspace_id = $1 and document_id is not null and example_key is null", [ws]);
   return count;
 }
 

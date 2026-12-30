@@ -13,11 +13,9 @@ export function ThisDemo() {
   if (problem && !view) return <Card><ErrorState title="The invoices couldn't be loaded" message={problem.message} onRetry={reload} /></Card>;
 
   const checked = view?.approvedWithoutHelp.of ?? 0;
-  // A duplicate is blocked without asking anyone.
-  const blocked = view?.byOutcome.find(({ outcome }) => outcome === "blocked")?.count ?? 0;
-  const asked = checked - blocked - (view?.approvedWithoutHelp.count ?? 0);
+  const { invoices: asked, answers } = view?.neededPerson ?? { invoices: 0, answers: 0 };
   const seconds = view?.timeToDecision.typicalSeconds;
-  const { saved, byHand } = timeSaved(checked, asked);
+  const { saved, byHand } = timeSaved(checked, answers);
   return (
     <Card>
       <CardHeader title="The invoices in this demo" end="Mostly problem cases, on purpose" />
@@ -26,8 +24,9 @@ export function ThisDemo() {
           <KeyValues items={[
             { label: "Invoices checked", value: checked },
             { label: "Needed a person", value: asked },
+            { label: "Answers they need", value: answers },
             { label: "Time to check one, typically", value: seconds ? `${seconds.toFixed(1)} seconds` : "None yet" },
-            { label: "Staff time saved", value: `Up to ${inHours(saved)} of ${inHours(byHand)}` },
+            { label: "Staff time saved", value: <>Up to <span className="whitespace-nowrap">{inHours(saved)}</span> of <span className="whitespace-nowrap">{inHours(byHand)}</span></> },
           ]} />
         ) : <Skeleton className="h-28 w-full" />}
       </div>

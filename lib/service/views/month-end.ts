@@ -8,7 +8,7 @@ import { listOrders } from "../../db/orders";
 import { listReceipts, listServiceConfirmations } from "../../db/receipts";
 import { listInvoices } from "../../db/runs";
 import { listVendors } from "../../db/vendors";
-import { debitAccountFor, RECEIVED_NOT_INVOICED } from "../../demo/accounts";
+import { CREDIT, debitAccountFor } from "../../demo/accounts";
 import { formatRupees } from "../../money";
 import { countOf, dateText, list, monthName } from "../../rules/words";
 import type { Decision, OtherInvoice } from "../../types";
@@ -21,13 +21,23 @@ import { ordersToConfirm } from "./list-item";
 const NOT_INCLUDED = [
   "GST. All amounts are before tax.",
   "Goods ordered but not received yet, and work that no buyer has confirmed.",
-  "Anything already approved for payment.",
+  "Anything received after the last day of the month, or already approved for payment.",
   "Closed orders.",
   "Price rises. Every line uses the price on the order.",
+  "A check of what your ledger already holds. Skip the goods lines if your ledger already books each receipt.",
   "A decision whether furniture and equipment is an asset or an expense. Finance decides that.",
 ];
 
+/** December is closed in the first days of January, so until then the draft is for the month just ended. */
+const DAYS_TO_CLOSE = 10;
+
 export async function monthEndView(ws: string): Promise<MonthEndView> {
+  const asOf = todayInIndia();
+  const [year, thisMonth, day] = asOf.split("-").map(Number);
+  const month = day <= DAYS_TO_CLOSE ? thisMonth - 1 : thisMonth;
+  const lastDay = isoDate(year, month, 0);
+  const period = lastDay.slice(0, 7);
+
   const [orders, vendors, receipts, confirmations, invoices, decisions] = await Promise.all([
     listOrders(query, ws), listVendors(query, ws), listReceipts(query, ws), listServiceConfirmations(query, ws),
     listInvoices(query, ws), openDecisions(ws),
@@ -37,10 +47,10 @@ export async function monthEndView(ws: string): Promise<MonthEndView> {
     const vendorName = vendors.find((vendor) => vendor.code === order.vendorCode)!.name;
     const approved = approvedOn(order, invoices);
     const waiting = decisions.filter((one) => isFor(one.decision, order.number));
-    const base = { poNumber: order.number, vendorName };
+    const base = { poNumber: order.number, vendorName, creditAccount: CREDIT[order.kind] };
 
     if (order.kind === "service") {
-      const confirmed = Map.groupBy(confirmations.filter((one) => one.poNumber === order.number), (one) => one.month);
+      const confirmed = Map.groupBy(confirmations.filter((one) => one.poNumber === order.number && one.month <= period), (one) => one.month);
       return [...confirmed].flatMap(([month, parts]) => {
         const billed = approved.filter((one) => serviceMonth(one) === month).reduce((sum, one) => sum + one.taxable, 0);
         const amount = parts.reduce((sum, one) => sum + one.amount, 0) - billed;
@@ -54,7 +64,7 @@ export async function monthEndView(ws: string): Promise<MonthEndView> {
         }];
       });
     }
-    const received = receipts.filter((receipt) => receipt.poNumber === order.number);
+    const received = receipts.filter((receipt) => receipt.poNumber === order.number && receipt.receivedOn <= lastDay);
     return order.lines.flatMap((line) => {
       const left = countReceived(received, line).accepted - billedBy(approved, line.lineNo);
       if (left <= 0) return [];
@@ -67,15 +77,17 @@ export async function monthEndView(ws: string): Promise<MonthEndView> {
       }];
     });
   });
-  const asOf = todayInIndia();
-  const [year, month] = asOf.split("-").map(Number);
-  const accounts = Map.groupBy(rows, (row) => row.debitAccount);
   return {
-    asOf, status: "draft", period: asOf.slice(0, 7), postingDate: isoDate(year, month, 0), reversesOn: isoDate(year, month, 1),
-    total: totalOf(rows), creditAccount: RECEIVED_NOT_INVOICED, rows,
-    debits: [...accounts].map(([account, ofAccount]) => ({ account, amount: totalOf(ofAccount) })).sort((a, b) => b.amount - a.amount),
+    asOf, status: "draft", period, postingDate: lastDay, reversesOn: isoDate(year, month, 1),
+    total: totalOf(rows), rows,
+    debits: perAccount(rows, (row) => row.debitAccount), credits: perAccount(rows, (row) => row.creditAccount),
     notIncluded: NOT_INCLUDED,
   };
+}
+
+/** The rows added up per account, largest first. */
+function perAccount(rows: MonthEndView["rows"], accountOf: (row: MonthEndView["rows"][number]) => string): MonthEndView["debits"] {
+  return [...Map.groupBy(rows, accountOf)].map(([account, ofAccount]) => ({ account, amount: totalOf(ofAccount) })).sort((a, b) => b.amount - a.amount);
 }
 
 /** JavaScript counts months from 0, so 12 means next January. Day 0 is the day before the 1st: the last day of December. */

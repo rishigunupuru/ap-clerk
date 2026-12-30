@@ -252,7 +252,7 @@ export interface LineMatch {
   invoiceLineNo: number;
   /** PO line numbers this invoice line covers. A bundled line covers every line of the order. */
   poLineNos: number[];
-  how: "item_code" | "description" | "bundle" | "person" | "none";
+  how: "item_code" | "description" | "bundle" | "none";
   note: string;
 }
 
@@ -275,6 +275,8 @@ export interface Facts {
   /** Every other active invoice of this vendor, plus any invoice made from the identical file. */
   others: OtherInvoice[];
   decisions: HumanDecision[];
+  /** Accounts we had on file for this supplier before two people agreed to change them. */
+  previousAccounts?: string[];
 }
 
 // ---------------------------------------------------------------- the decision
@@ -352,8 +354,9 @@ export type EditableField =
 
 export type Action =
   | { type: "confirm_po"; poNumber: string }
-  | { type: "match_line"; invoiceLineNo: number; poLineNo: number }
   | { type: "correct_field"; field: EditableField; value: string; reason?: string }
+  /** The words in the file that give orders to the reader were expected. */
+  | { type: "accept_text"; reason?: string }
   | { type: "accept_price"; reason?: string }
   | { type: "raise_po"; amount: Paise; reason?: string }
   | { type: "not_duplicate"; reason?: string }
