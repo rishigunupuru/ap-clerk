@@ -25,22 +25,20 @@ export function OverviewScreen() {
       <OverviewHeader />
       {problem && view && <Banner kind="problem" className="mb-4" end={<Button size="small" onClick={reload}>Try again</Button>}>These figures may be out of date. {problem.message}</Banner>}
       {!failed && <Figures view={view} />}
-      {/* Below 1400 px there is one column, with the examples first. "contents" lets both groups share that column. */}
-      <div className="grid grid-cols-1 gap-4 min-[87.5rem]:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="grid content-start gap-4 max-[87.5rem]:contents">
+      {/* Phones and laptops show these three parts in this order, so the keyboard follows it. From 1400 px on, the first and the last move to a column on the right. */}
+      <div className="grid grid-cols-1 gap-4 min-[87.5rem]:grid-cols-[minmax(0,1fr)_19rem] min-[87.5rem]:grid-rows-[auto_1fr]">
+        <GuidedExamples className="min-[87.5rem]:col-start-2" />
+        <div className="grid grid-cols-1 content-start gap-4 min-[87.5rem]:col-start-1 min-[87.5rem]:row-span-2 min-[87.5rem]:row-start-1">
           {failed ? <Card><ErrorState title="The invoices couldn't be loaded" message={problem.message} onRetry={reload} /></Card> : (
             <>
-              <div className="grid grid-cols-1 gap-4 max-md:order-3 md:grid-cols-3 md:max-[87.5rem]:order-2"><Charts view={view} /></div>
-              <Queue runs={view?.invoices ?? null} className="max-md:order-2 md:max-[87.5rem]:order-3" />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3"><Charts view={view} /></div>
+              <Queue runs={view?.invoices ?? null} />
             </>
           )}
         </div>
-        <div className="grid content-start gap-4 max-[87.5rem]:contents">
-          <GuidedExamples className="max-[87.5rem]:order-1" />
-          <div className="grid gap-4 max-[87.5rem]:order-4 md:max-[87.5rem]:grid-cols-2">
-            {!failed && <WhoItWaitsFor needsPerson={view?.needsPerson ?? null} />}
-            <WhoDecidesWhat />
-          </div>
+        <div className="grid content-start gap-4 md:max-[87.5rem]:grid-cols-2 min-[87.5rem]:col-start-2">
+          {!failed && <WhoItWaitsFor needsPerson={view?.needsPerson ?? null} />}
+          <WhoDecidesWhat />
         </div>
       </div>
       <p role="status" className="sr-only">{view ? `Loaded. ${view.needsPerson.count} of ${view.invoices.length} invoices need a person.` : failed ? "" : "Loading the invoices"}</p>

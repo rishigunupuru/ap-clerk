@@ -12,13 +12,13 @@ import type { InvoiceTab, RunListItem } from "@/lib/views";
 const QUEUE_TABS: InvoiceTab[] = ["all", "needs_person", "approved", "blocked", "rejected"];
 const MOST_ROWS = 10;
 
-export function Queue({ runs, className = "" }: { runs: RunListItem[] | null; className?: string }) {
+export function Queue({ runs }: { runs: RunListItem[] | null }) {
   const [tab, setTab] = useState<InvoiceTab>("all");
   const counts = runs && Object.fromEntries(QUEUE_TABS.map((key) => [key, runs.filter(TABS[key].shows).length]));
   const matching = runs?.filter(TABS[tab].shows) ?? null;
 
   return (
-    <Card aria-label="Invoices" className={`overflow-hidden ${className}`}>
+    <Card aria-label="Invoices" className="overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <InvoiceTabs tabs={QUEUE_TABS} counts={counts} value={tab} onChange={setTab} panelId="queue" />
         {tab === "all" && <p className="text-xs whitespace-nowrap text-ink-faint max-md:hidden">Needs a person first</p>}

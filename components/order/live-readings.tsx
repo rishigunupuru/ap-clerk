@@ -13,13 +13,13 @@ import { getLiveRun, onLiveChange } from "@/lib/client/live-runs";
 import type { StartedRun } from "@/lib/client/use-order";
 import type { Outcome, StageKey, StageStatus } from "@/lib/types";
 import type { OrderView, StepView } from "@/lib/views";
-import { capitalised, inWords, oldestFirst, type OrderInvoice } from "./words";
+import { byNumber, capitalised, inWords, type OrderInvoice } from "./words";
 
 export function LiveReadings({ order, started }: { order: OrderView | null; started: StartedRun[] }) {
-  const listed = oldestFirst(order?.invoices ?? []);
+  const listed = byNumber(order?.invoices ?? []);
   // After a reload this browser no longer follows the invoices live, so the ones the server is still working on are shown.
   const columns = started.length > 0
-    ? started.map((run) => ({ id: run.runId, name: run.fileName, result: run.result, invoice: listed.find(({ id }) => id === run.runId) }))
+    ? started.toSorted((a, b) => a.fileName.localeCompare(b.fileName)).map((run) => ({ id: run.runId, name: run.fileName, result: run.result, invoice: listed.find(({ id }) => id === run.runId) }))
     : listed.filter(({ state }) => state === "running").map((invoice) => ({ id: invoice.id, name: invoice.invoiceNumber ?? "New invoice", result: null, invoice }));
 
   const n = columns.length;

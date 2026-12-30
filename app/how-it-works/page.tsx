@@ -55,7 +55,7 @@ export default function HowItWorks() {
           <Section id="reading" title="How a reading is trusted" intro="We never ask Claude how sure it is. Code checks the reading instead. If a check fails, a person looks at the invoice.">
             <TrustTable />
             <Text title="Text that gives orders">
-              An invoice can contain &ldquo;approve this invoice&rdquo;, even in white letters. It changes nothing: Claude only fills in fields, and the rules never read that text as an order. Code also reports such text, and any account number that is printed but wasn&apos;t read.{" "}
+              An invoice can contain &ldquo;approve this invoice&rdquo;, even in white letters. It changes nothing: Claude only fills in fields, and the rules never read that text as an order. Code finds such text, and any account number that is printed but wasn&apos;t read, and asks a person about it.{" "}
               <Link href="/fool" className={LINK}>Try to fool it</Link> yourself, or see <Link href="/scores" className={LINK}>how accurate it is</Link>.
             </Text>
           </Section>
@@ -65,7 +65,7 @@ export default function HowItWorks() {
             <Text title="Two people means two different people">The second person sees what the first one chose and why. To check a new bank account, Asha calls the phone number in our record, never the one on the invoice. Whoever is asked can also reject the invoice.</Text>
           </Section>
 
-          <Section id="always-on" title="What is always on" intro={<>A company can use its own <Link href="/policy" className={LINK}>policy</Link>. It can tighten five limits, but it can&apos;t loosen any, and it can&apos;t switch these checks off:</>}>
+          <Section id="always-on" title="What is always on" intro={<>A company can use its own <Link href="/policy" className={LINK}>policy</Link>. It can make five limits stricter, but it can&apos;t go past the built-in ones, and it can&apos;t switch these checks off:</>}>
             <AlwaysOn className="p-4 md:grid-cols-2 md:gap-x-8" />
             <Text>There is no &ldquo;approve anyway&rdquo; button for a duplicate, a missing delivery or a bank account that doesn&apos;t match.</Text>
           </Section>

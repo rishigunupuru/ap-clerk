@@ -51,7 +51,7 @@ export function DecisionCard({ tone, icon, strip, stripEnd, title, titleRef, chi
         {stripEnd && <div className="tabular-nums max-sm:pl-6">{stripEnd}</div>}
       </div>
       <div className="p-4">
-        <h2 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="scroll-mt-44 text-xl font-semibold outline-none">{title}</h2>
+        <h2 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="scroll-mt-44 text-xl font-semibold wrap-anywhere outline-none">{title}</h2>
         {children}
       </div>
     </section>

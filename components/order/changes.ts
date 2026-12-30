@@ -6,7 +6,7 @@ import { count } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
 import type { Outcome, Paise } from "@/lib/types";
 import type { DeliveryPreview, OrderView } from "@/lib/views";
-import { amountOf, quantityOf, sum, type OrderInvoice } from "./words";
+import { amountOf, byNumber, quantityOf, sum, type OrderInvoice } from "./words";
 
 export interface Change {
   runId: string;
@@ -23,7 +23,7 @@ type Checked = DeliveryPreview["invoices"][number];
 
 /** What saving would do. Every outcome comes from the server's preview. */
 export function previewedChanges(order: OrderView, invoices: Checked[]): Change[] {
-  return invoices.map((row) => {
+  return byNumber(invoices).map((row) => {
     const now = order.invoices.find(({ id }) => id === row.runId);
     // The list has a shorter wording for the same sentence.
     const why = now?.sentence === row.sentence ? now.short : row.sentence;
@@ -33,7 +33,7 @@ export function previewedChanges(order: OrderView, invoices: Checked[]): Change[
 
 /** What saving did, and where each invoice stands now. Someone may have answered a question since. */
 export function savedChanges(order: OrderView, invoices: Checked[]): Change[] {
-  return invoices.map((row) => {
+  return byNumber(invoices).map((row) => {
     const now = order.invoices.find(({ id }) => id === row.runId);
     return changeOf(order, row, now, now?.outcome ?? row.after, row.after === "approved" ? null : now?.short ?? row.sentence);
   });

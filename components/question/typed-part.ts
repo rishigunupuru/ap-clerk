@@ -1,4 +1,5 @@
 /** Some answers need something typed: the value on the page, a credit note number, or a reason. The rules leave that part empty. */
+import { personFor } from "@/lib/people";
 import type { Action, Choice } from "@/lib/types";
 
 export interface TypedPart {
@@ -26,6 +27,13 @@ export function typedPart({ action, needsReason }: Choice): TypedPart | null {
     };
   }
   if (!needsReason) return null;
+  if (action.type === "bank_misprint" || action.type === "bank_genuine") {
+    const { name } = personFor("finance_lead");
+    return {
+      kind: "reason", label: "Who did you speak to, and what did they say?", hint: `${name} reads this before he agrees.`,
+      missing: `Write it down first. ${name} needs it to decide.`, fill: (reason) => ({ ...action, reason }),
+    };
+  }
   return {
     kind: "reason", label: "Reason", hint: "One sentence. It is kept in the record of this invoice.",
     missing: "Write a short reason first. It is kept in the record.", fill: (reason) => ({ ...action, reason }) as Action,

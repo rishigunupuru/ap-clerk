@@ -69,18 +69,17 @@ export function compareWork({ facts, decision: { poNumber, ledger: { serviceMont
   return [`${formatRupees(taxable)} for ${monthName(serviceMonth)}`, confirmed === 0 ? "No work confirmed yet" : `${formatRupees(confirmed)} confirmed`];
 }
 
-/** The amount as printed. What rule R10 leaves out of it is said right after it. */
+/** The amount as printed. What rule R10 leaves out of it is said in the small line. */
 export function compareBalance({ facts, decision: { ledger }, reading }: Compared, _check: Check, order: PurchaseOrder | null): Values {
   if (!order) return [reading.taxable.value === null ? "No amount before tax" : `${formatRupees(reading.taxable.value)} before tax`, NOT_KNOWN];
   const printed = reading.taxable.value ?? ledger.taxable;
   const credited = printed - ledger.taxable;
-  const says = [
-    `${formatRupees(printed)} before tax`,
-    ...(credited > 0 ? [`${formatRupees(credited)} of it credited`] : []),
-    ...(ledger.acceptedPriceRise > 0 ? [`${formatRupees(ledger.acceptedPriceRise)} of it above the order price`] : []),
+  const notes = [
+    ...(credited > 0 ? [`${formatRupees(credited)} of it is credited.`] : []),
+    ...(ledger.acceptedPriceRise > 0 ? [`${formatRupees(ledger.acceptedPriceRise)} of it is above the order price. The price check covers that.`] : []),
   ];
   const left = order.value - usedOn(order, facts.others);
-  return [says.join(", "), `${formatRupees(Math.max(0, left))} left on ${order.number}`];
+  return [`${formatRupees(printed)} before tax`, `${formatRupees(Math.max(0, left))} left on ${order.number}`, notes.join(" ")];
 }
 
 /** "1 set", in the invoice's own unit. */

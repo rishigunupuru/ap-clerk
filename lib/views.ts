@@ -82,6 +82,8 @@ export interface CheckView {
   /** The more serious of its rules. "not_run" that waits for a person's answer has the result "Waiting". */
   status: CheckStatus;
   invoiceSays: string;
+  /** A small line under it: "₹6,000 of it is above the order price. The price check covers that." */
+  invoiceNote: string | null;
   recordSays: string;
   /** A word or two for the last column: "Match", "Asha to answer", "Waiting". */
   result: string;

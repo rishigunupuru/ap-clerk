@@ -29,7 +29,7 @@ export function PolicyEditor({ sample, startText, busy, onRead, onCancel }: Poli
   return (
     <Card>
       <CardHeader title="Use your own policy" note="Claude sorts the sentences. Code checks every number it finds."
-        end={<Button size="small" icon="copy" disabled={busy !== null} onClick={() => setText(sample)}>Use the sample policy</Button>} />
+        end={<Button size="small" icon="copy" className="max-sm:mt-1.5" disabled={busy !== null} onClick={() => setText(sample)}>Use the sample policy</Button>} />
       <form onSubmit={read} noValidate className="border-t border-rule p-4">
         <TextArea label="Policy in plain English" hint="Up to 40 sentences. Nothing changes until a different person approves it." rows={11} maxLength={6000}
           error={isMissing ? "Paste a policy first, or use the sample." : null} value={text} onChange={(event) => setText(event.target.value)} />

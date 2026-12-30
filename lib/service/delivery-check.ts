@@ -47,7 +47,7 @@ export function deliveryWarnings(input: DeliveryInput, order: PurchaseOrder): st
     const counted = line.acceptedQty + line.rejectedQty;
     const warnings: string[] = [];
     if (line.challanQty !== null && line.challanQty !== counted) {
-      warnings.push(`The challan says ${countOf(line.challanQty, poLine)}, but ${number(counted)} ${counted === 1 ? "was" : "were"} counted. Only what was counted is used.`);
+      warnings.push(`The challan says ${countOf(line.challanQty, poLine)}, but ${number(counted)} ${counted === 1 ? "was" : "were"} counted. Only what you ${line.rejectedQty > 0 ? "accept" : "counted"} is used.`);
     }
     if (counted > poLine.qty) {
       warnings.push(`${countOf(counted, poLine)} were counted, but ${order.number} is only for ${number(poLine.qty)}. Check the numbers.`);

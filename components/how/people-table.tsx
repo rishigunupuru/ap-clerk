@@ -12,19 +12,20 @@ const WORDS: Partial<Record<ActionType, string>> = {
   not_duplicate: "Say that a possible duplicate is a different invoice",
   replace_earlier: "Replace an earlier copy with a corrected one",
   accept_age: "Accept an old invoice",
-  accept_text: "Accept a file with text that gives orders to the reader",
+  accept_text: "Accept a file with instructions for the AI in it",
   credit_note: "Record a credit note",
   assign_delivery: "Say which invoice a delivery is for",
   confirm_service: "Confirm a month's service",
   raise_po: "Increase a purchase order",
-  bank_misprint: "Say that bank details are a misprint",
+  bank_misprint: "Pay the bank account on file when the invoice shows another",
   bank_genuine: "Change a supplier's bank account",
   finance_signoff: "Sign off an invoice above the policy's amount",
 };
 
 const EXTRA: Partial<Record<Role, { alone?: string; together?: string }>> = {
   receiver: { alone: "Record a delivery. Nobody else can" },
-  buyer: { alone: "Accept a small price rise", together: "Accept a large price rise" },
+  buyer: { alone: "Accept a small price rise, or a very low price", together: "Accept a large price rise" },
+  procurement: { alone: "Reject an invoice from an unknown supplier, or without an open order" },
   tax: { alone: "Reject an invoice with the wrong tax" },
   finance_lead: { alone: "Approve a new policy" },
 };
@@ -47,7 +48,7 @@ export function PeopleTable() {
           <Td wide><Actions items={mayDo(person.role, 1)} label="Alone" /></Td>
           <Td wide>
             {person === second
-              ? <span className="text-ink-soft">He is the second person for the others</span>
+              ? <span className="text-ink-soft">The second person for the others</span>
               : <Actions items={mayDo(person.role, 2)} label={`With ${second.name}`} />}
           </Td>
         </Row>

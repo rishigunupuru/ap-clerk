@@ -23,7 +23,7 @@ import { ServiceCard } from "./service-card";
 import { UsageCard } from "./usage-card";
 import { useAnswers } from "./use-answers";
 import { useDelivery, type CheckedDelivery } from "./use-delivery";
-import { amountOf, sum } from "./words";
+import { amountOf, exampleOf, isWaiting, sum } from "./words";
 
 interface OrderPageProps {
   order: OrderView;
@@ -48,8 +48,35 @@ export function OrderPage({ order, cameFrom, started, isWorking, onChange, onRel
   useEffect(() => { if (!isWorking) refreshWaiting(); }, [isWorking, refreshWaiting]);
 
   const { checked, saved, savedNow } = delivery;
-  const exampleKey = order.invoices.find((invoice) => invoice.exampleKey)?.exampleKey;
-  const canRunLive = order.kind === "goods" && exampleKey === "delivery" && !isWorking && !checked;
+  const canRunLive = exampleOf(order) === "delivery" && !isWorking && !checked;
+  // Right after a delivery, an open question or its result comes first. The page source has the order that phones show, and so does the Tab key.
+  const hasNews = saved !== null && !checked && (answers.closed !== null || order.invoices.some(isWaiting));
+
+  const task = (
+    <div key="task" className="grid min-w-0 gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+      {checked
+        ? <DeliveryConfirm checked={checked} receiver={order.receiver} isSaving={delivery.isBusy} problem={delivery.problem} onSave={() => delivery.save(checked)} onBack={delivery.backToForm} />
+        : <NextTask order={order} delivery={delivery} answers={answers} />}
+    </div>
+  );
+  const invoices = (
+    <div key="invoices" className="min-w-0 xl:col-start-1">
+      {checked ? (
+        <Preview order={order} checked={checked} />
+      ) : saved ? (
+        <ChangeCard key={replays} title={isUntouched(order, saved) ? "What the delivery changed" : "Before the delivery and now"} order={order}
+          changes={savedChanges(order, saved.invoices)} notes={notesFor(order, order.receipts.at(-1)!)} isPreview={false} plays={savedNow || replays > 0} />
+      ) : (
+        <InvoicesCard order={order} />
+      )}
+    </div>
+  );
+  const goods = (
+    <div key="goods" className="grid min-w-0 gap-4 xl:col-start-1">
+      {order.kind === "service" ? <ServiceCard order={order} waiting={answers.waiting} /> : order.lines.length > 1 ? <LinesCard order={order} /> : <UsageCard order={order} />}
+      {(!saved || order.receipts.length > 1) && <DeliveriesCard order={order} />}
+    </div>
+  );
 
   return (
     <>
@@ -60,26 +87,8 @@ export function OrderPage({ order, cameFrom, started, isWorking, onChange, onRel
       {isWorking ? <LiveReadings order={order} started={started} /> : (
         <>
           <OrderBanner order={order} delivery={delivery} started={started} />
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
-            <div className="grid min-w-0 gap-4 max-xl:contents">
-              {checked ? (
-                <Preview order={order} checked={checked} />
-              ) : saved ? (
-                <ChangeCard key={replays} title={isUntouched(order, saved) ? "What the delivery changed" : "Before the delivery and now"} order={order}
-                  changes={savedChanges(order, saved.invoices)} notes={notesFor(order, order.receipts.at(-1)!)} isPreview={false} plays={savedNow || replays > 0} />
-              ) : (
-                <InvoicesCard order={order} />
-              )}
-              <div className="grid min-w-0 gap-4 max-xl:order-2">
-                {order.kind === "service" ? <ServiceCard order={order} waiting={answers.waiting} /> : order.lines.length > 1 ? <LinesCard order={order} /> : <UsageCard order={order} />}
-                {(!saved || order.receipts.length > 1) && <DeliveriesCard order={order} />}
-              </div>
-            </div>
-            <div className={`grid min-w-0 gap-4 ${saved && !checked ? "max-xl:order-3" : "max-xl:order-1"}`}>
-              {checked
-                ? <DeliveryConfirm checked={checked} receiver={order.receiver} isSaving={delivery.isBusy} problem={delivery.problem} onSave={() => delivery.save(checked)} onBack={delivery.backToForm} />
-                : <NextTask order={order} delivery={delivery} answers={answers} />}
-            </div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_1fr] xl:items-start">
+            {hasNews ? [task, invoices, goods] : [invoices, task, goods]}
           </div>
         </>
       )}

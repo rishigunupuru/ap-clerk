@@ -10,7 +10,7 @@ export function JournalCard({ view: { rows, debits, credits, total, period } }: 
   const linesOf = (account: string) => rows.filter((row) => row.debitAccount === account || row.creditAccount === account).length;
   return (
     <Card className="overflow-hidden">
-      <CardHeader title="Suggested journal entry" note={`Goods and work received in ${monthName(period)}, not on an approved invoice yet`} end="Debits equal credits" />
+      <CardHeader title="Suggested journal entry" note={`A draft for ${monthName(period)}. AP Clerk books nothing`} end="Debits equal credits" />
       <Table label="Suggested journal entry" head={<><Th>Account</Th><Th>Based on</Th><Th number>Debit</Th><Th number>Credit</Th></>}
         foot={<>
           <Td colSpan={2} className="max-md:col-span-2">Total</Td>

@@ -21,7 +21,7 @@ export function VersionList({ versions }: { versions: PolicyVersionView[] }) {
               <span className="flex items-center gap-1.5 text-xs font-medium text-ink-soft"><span aria-hidden="true" className={`size-1.5 rounded-full ${STATUS[status].dot}`} />{STATUS[status].word}</span>
             </p>
             <p className="text-xs text-ink-faint">
-              {author ? `Written by ${author.name}, ${formatTime(createdAt)}.` : "The built-in limits. Nobody has changed them."}
+              {author ? `Written by ${author.name}, ${formatTime(createdAt)}.` : "The built-in limits."}
               {approver && ` Approved by ${approver.name}.`}
             </p>
           </li>

@@ -26,8 +26,8 @@ export function Fields({ run, rows, mark, onMark }: FieldsProps) {
                 ? <button type="button" aria-pressed={mark?.words === words} title="Show these words on the invoice" onClick={() => onMark({ page: page ?? 1, words, isPicked: true })} className={ROW_BUTTON}>{label}</button>
                 : label}
             </Td>
-            <Td wide className={`wrap-anywhere max-md:order-1 md:min-w-38 ${value ? "font-medium" : "text-ink-faint"}`}>{value ?? "Not printed"}</Td>
-            <Td wide className="wrap-anywhere text-ink-soft max-md:order-1">{words && <q>{words}</q>}</Td>
+            <Td wide className={`wrap-anywhere max-md:order-1 md:min-w-38 ${value ? "font-medium" : "text-ink-faint"}`}>{value ? <bdi>{value}</bdi> : "Not printed"}</Td>
+            <Td wide className="wrap-anywhere text-ink-soft max-md:order-1">{words && <q><bdi>{words}</bdi></q>}</Td>
             <Td number className="text-ink-faint max-md:hidden">{page}</Td>
             <Td><Proof proof={proof} /></Td>
           </Row>

@@ -20,7 +20,7 @@ export function whatTheyDid(action: Action): string {
     case "not_duplicate": return "confirmed this is a separate invoice";
     case "replace_earlier": return "chose this copy and rejected the earlier one";
     case "bank_misprint": return "chose to pay the account on file";
-    case "bank_genuine": return "said the supplier changed banks";
+    case "bank_genuine": return "confirmed the supplier changed banks";
     case "confirm_service": return `confirmed work worth ${formatRupees(action.amount)} for ${monthName(action.month)}`;
     case "finance_signoff": return "signed off the amount";
     case "accept_age": return "accepted the old invoice";

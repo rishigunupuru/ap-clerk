@@ -9,7 +9,7 @@ export function WhereItComesFrom() {
       <dl className="grid gap-4 px-4 pb-4">
         <div>
           <dt className="font-medium">Measured</dt>
-          <dd className="mt-0.5 text-ink-soft">The seconds and the number of questions, from the invoices in this demo.</dd>
+          <dd className="mt-0.5 text-ink-soft">The seconds and the number of answers, from the invoices in this demo. Where two people must agree, that is two answers.</dd>
         </div>
         <div>
           <dt className="font-medium">From a benchmark</dt>
@@ -19,12 +19,8 @@ export function WhereItComesFrom() {
           </dd>
         </div>
         <div>
-          <dt className="font-medium">Assumed</dt>
+          <dt className="font-medium">Our own assumptions</dt>
           <dd className="mt-0.5 text-ink-soft">2,000 working hours a year, {MINUTES_ALWAYS} minutes that stay with a person on every invoice, {MINUTES_PER_QUESTION} minutes for each answer, and one invoice in five needing one. Time these with a real team before relying on them.</dd>
-        </div>
-        <div>
-          <dt className="font-medium">Why it says &ldquo;up to&rdquo;</dt>
-          <dd className="mt-0.5 text-ink-soft">The {MINUTES_BY_HAND} minutes cover the whole payables job. AP Clerk does the reading, checking and routing. Payments and calls from suppliers stay with people, and we only guess how long those take.</dd>
         </div>
       </dl>
     </Card>

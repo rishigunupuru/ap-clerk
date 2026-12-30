@@ -14,13 +14,14 @@ export function Figures({ view }: { view: DashboardView | null }) {
   }
   const { needsPerson, neededPerson, held, approvedWithoutHelp, duplicates } = view;
   const checked = approvedWithoutHelp.of;
-  const { saved } = timeSaved(checked, neededPerson.answers);
+  const { saved, byHand } = timeSaved(checked, neededPerson.answers);
   return (
     <KeyFigures figures={[
-      { label: "Time saved, up to", value: inHours(saved), note: <Link href="/time-saved" className="underline underline-offset-2 hover:text-ink">An estimate for {count(checked, "invoice")}</Link> },
+      { label: "Time saved, up to", value: inHours(saved), note: <Link href="/time-saved" className="underline underline-offset-2 hover:text-ink">Of {inHours(byHand)} by hand, an estimate</Link> },
       { label: "Needs a person", value: needsPerson.count, note: needsPerson.people.map((one) => `${one.person.name} ${one.count}`).join(", ") || "Nothing is waiting" },
       { label: "Amount held", value: formatRupees(held.amount), note: held.count > 0 ? `${count(held.count, "invoice")} on hold` : "Nothing is on hold" },
-      { label: "Approved without help", value: approvedWithoutHelp.count, unit: `of ${approvedWithoutHelp.of}`, note: approvedWithoutHelp.count > 0 ? `${formatRupees(approvedWithoutHelp.amount)} approved for payment` : "None so far" },
+      // Without this note, 1 of 9 looks like a weak result. The amount is in the chart "Invoices by outcome".
+      { label: "Approved without help", value: approvedWithoutHelp.count, unit: `of ${approvedWithoutHelp.of}`, note: "Mostly problem cases, on purpose" },
       { label: "Duplicates stopped", value: duplicates.count, note: duplicates.count > 0 ? `${formatRupees(duplicates.amount)} billed a second time` : "None so far" },
     ]} />
   );

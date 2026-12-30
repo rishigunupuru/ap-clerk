@@ -20,7 +20,7 @@ export const RULES: RuleInfo[] = [
   { id: "R1", name: "Valid invoice for us", ifNot: "needs_review", role: "ap_reviewer", secondRole: null,
     sentence: "It is a tax invoice, in rupees, addressed to Aurora Labs, with a number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future." },
   { id: "R2", name: "Reading is reliable", ifNot: "needs_review", role: "ap_reviewer", secondRole: null,
-    sentence: "The sums add up to within ₹1, the round-off is at most ₹1, the quoted words were found in the PDF, and two readings of a scan agree. No text in the file gives orders to the reader." },
+    sentence: "The sums add up to within ₹1, the round-off is at most ₹1, the quoted words were found in the PDF, and two readings of a scan agree. No text in the file gives instructions to the AI." },
   { id: "R3", name: "Approved supplier", ifNot: "held", role: "procurement", secondRole: null,
     sentence: "The supplier matches our list by tax number, name or alias, and is approved." },
   { id: "R4", name: "Tax number", ifNot: "held", role: "tax", secondRole: null,

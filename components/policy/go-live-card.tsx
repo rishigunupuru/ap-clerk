@@ -3,7 +3,7 @@ import { Icon } from "@/components/icons";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { DecisionCard } from "@/components/ui/card";
-import { count } from "@/lib/client/format";
+import { count, midSentence } from "@/lib/client/format";
 import { SETTINGS } from "@/lib/client/policy-words";
 import { personFor } from "@/lib/people";
 import type { PolicyPage, PolicyVersionView } from "@/lib/views";
@@ -15,15 +15,15 @@ interface GoLiveCardProps {
   test: PolicyPage["test"];
   /** Limits that apply today and that this draft would loosen. */
   loosens: PolicyPage["loosens"];
-  /** How many sentences of the draft changed a setting. */
-  applied: number;
+  /** "5 of 10 sentences changed a setting, and 1 was refused" */
+  summary: string;
   busy: PolicyStep | null;
   className?: string;
   onTest: () => void;
   onApprove: () => void;
 }
 
-export function GoLiveCard({ live, draft, test, loosens, applied, busy, className, onTest, onApprove }: GoLiveCardProps) {
+export function GoLiveCard({ live, draft, test, loosens, summary, busy, className, onTest, onApprove }: GoLiveCardProps) {
   const approver = personFor("finance_lead");
   const testedOn = test ? `Tested on ${count(test.tested, "past invoice")}: ${test.changes.length} would end differently.` : "Tested on past invoices.";
   // The next step comes first and is the only coloured button.
@@ -41,12 +41,16 @@ export function GoLiveCard({ live, draft, test, loosens, applied, busy, classNam
     <DecisionCard tone="review" icon="question" className={className} strip={`One question for ${approver.name}, ${approver.title.toLowerCase()}`}
       title={`Should version ${draft.version} replace version ${live.version}?`}>
       <ul className="mt-3 grid gap-2 text-ink-soft">
-        <Fact isDone>{applied} of {count(draft.sentences.length, "sentence")} changed a setting.</Fact>
+        <Fact isDone>{summary}.</Fact>
         <Fact isDone={draft.tested}>{draft.tested ? testedOn : "Not tested on past invoices yet."}</Fact>
       </ul>
       {loosens.length > 0 && (
-        <Banner kind="attention" title="This loosens limits that apply today" className="mt-3">
-          {SETTINGS.filter(({ key }) => loosens.includes(key)).map(({ name, value }) => `${name}: ${value(live.settings)} now, ${value(draft.settings)} in version ${draft.version}.`).join(" ")}
+        <Banner kind="attention" title={`This loosens ${count(loosens.length, "limit that applies", "limits that apply")} today`} className="mt-3">
+          <ul className="mt-1 grid gap-1">
+            {SETTINGS.filter(({ key }) => loosens.includes(key)).map(({ key, name, value }) => (
+              <li key={key}>{name}: {midSentence(value(live.settings))} now, {midSentence(value(draft.settings))} in version {draft.version}</li>
+            ))}
+          </ul>
         </Banner>
       )}
       <div className="mt-4 grid gap-2 sm:max-xl:grid-cols-2">{draft.tested ? [approve, runTest] : [runTest, approve]}</div>

@@ -22,11 +22,12 @@ export function OrderScreen({ poNumber }: { poNumber: string }) {
   if (problem?.notFound) {
     return (
       <Card>
+        <h1 className="sr-only">Order not found</h1>
         <EmptyState icon="package" title={`There is no order ${poNumber}`} action={<ButtonLink href="/orders">See all orders</ButtonLink>}>Check the number, or choose the order from the list.</EmptyState>
       </Card>
     );
   }
-  if (problem && !order) return <Card><ErrorState message={problem.message} onRetry={reload} /></Card>;
+  if (problem && !order) return <Card><h1 className="sr-only">{poNumber}</h1><ErrorState message={problem.message} onRetry={reload} /></Card>;
   if (!order && !isWorking && !startProblem) return <OrderLoading poNumber={poNumber} />;
 
   return (

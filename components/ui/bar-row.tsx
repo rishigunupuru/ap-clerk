@@ -38,11 +38,11 @@ export function BarRow({ name, note, parts, total, tall = false, empty }: BarRow
       </p>
       <div className={`flex gap-0.5 ${tall ? "h-10 max-sm:h-12" : "h-7"}`}>
         {filled.length === 0 && empty && (
-          <span className="flex flex-1 items-center rounded border border-dashed border-rule-strong px-2.5 text-xs text-ink-faint">{empty}</span>
+          <span className="flex flex-1 items-center rounded border border-dashed border-rule-strong px-2 text-xs text-ink-faint">{empty}</span>
         )}
         {filled.map(({ key, label, text, value, tone }) => (
           <span key={key} title={text ? `${label}, ${text}` : label} style={{ "--share": `${(value / total) * 100}%` } as CSSProperties}
-            className={`@container flex w-(--share) min-w-0 gap-x-2 overflow-hidden rounded px-2.5 whitespace-nowrap transition-[width] duration-500 max-sm:px-2 ${tall ? "justify-between starting:w-0 max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:items-center" : "items-center text-xs"} ${tone ? TONES[tone].fill : "bg-rejected-fill text-ink"}`}>
+            className={`@container flex w-(--share) min-w-0 gap-x-2 overflow-hidden rounded px-2 whitespace-nowrap transition-[width] duration-500 max-sm:px-1.5 ${tall ? "justify-between starting:w-0 max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:items-center" : "items-center text-xs"} ${tone ? TONES[tone].fill : "bg-rejected-fill text-ink"}`}>
             {key !== beside?.key && <span className="truncate font-medium">{label}</span>}
             {key !== beside?.key && text && <span className={`truncate tabular-nums ${tall ? "" : "@max-[8.5rem]:hidden"}`}>{text}</span>}
           </span>

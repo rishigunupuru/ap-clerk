@@ -13,7 +13,7 @@ const TODAY = "2026-12-30";
 
 /** Only what the delivery form reads: how much of each line was ordered, and how much has arrived. */
 function order(number: string, lines: [ordered: number, accepted: number][], exampleKey: string | null = null): OrderView {
-  return { number, receipts: [], invoices: [{ exampleKey }], lines: lines.map(([qty, accepted], i) => ({ lineNo: i + 1, unit: "piece", qty, accepted })) } as unknown as OrderView;
+  return { number, createdOn: "2026-12-08", receipts: [], invoices: [{ exampleKey }], lines: lines.map(([qty, accepted], i) => ({ lineNo: i + 1, unit: "piece", qty, accepted })) } as unknown as OrderView;
 }
 const CARTONS = order("PO-2015", [[10_000, 0]], "delivery");
 const CHAIRS = order("PO-2004", [[100, 80]], "short");
@@ -49,6 +49,8 @@ test("the form refuses numbers that can't be right, field by field", () => {
   expect(typed("twenty")).toMatchObject({ "counted-1": "Type a whole number." });
   expect(typed("21")).toEqual({ "counted-1": "Only 20 can be accepted. Put the rest under Rejected." });
   expect(typed("20", "21", "2099-01-01")).toEqual({ "rejected-1": "This is more than you counted.", receivedOn: "This day hasn't happened yet." });
+  expect(typed("20", "", "2026-12-08")).toEqual({});
+  expect(typed("20", "", "2025-12-29"), "a mistyped year").toEqual({ receivedOn: "The order was only created on 8 Dec 2026." });
 });
 
 test("a delivery where everything was rejected can still be recorded", () => {

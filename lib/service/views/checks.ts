@@ -54,8 +54,8 @@ export function compareChecks(all: Compared): CheckView[] {
   return ROWS.filter(isShown).map((row) => {
     const check = mostSerious(row.rules.map((rule) => decision.checks.find((one) => one.rule === rule)!));
     const result = resultOf(row, check, decision);
-    const [invoiceSays, recordSays] = result === NOT_CHECKED ? ["Not compared", "Not compared"] : row.compare(all, check, order);
-    return { rules: row.rules, name: row.name, status: check.status, invoiceSays, recordSays, result, sentence: check.sentence, atRisk: check.atRisk };
+    const [invoiceSays, recordSays, note] = result === NOT_CHECKED ? ["Not compared", "Not compared"] : row.compare(all, check, order);
+    return { rules: row.rules, name: row.name, status: check.status, invoiceSays, invoiceNote: note || null, recordSays, result, sentence: check.sentence, atRisk: check.atRisk };
   });
 }
 

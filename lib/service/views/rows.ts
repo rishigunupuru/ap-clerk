@@ -43,7 +43,7 @@ export function needsPerson({ outcome }: { outcome: Outcome | null }): boolean {
   return outcome === "held" || outcome === "needs_review";
 }
 
-/** "On SBP-803, Farhan said the supplier changed banks" -> "Farhan agreed on SBP-803" */
+/** "On SBP-803, Farhan confirmed the supplier changed banks" -> "Farhan agreed on SBP-803" */
 function inShort(trigger: string): string {
   const [, invoice, who, did] = /^On (.+), (\w+) (.+)$/.exec(trigger) ?? [];
   if (trigger === "Checked again") return "another check";

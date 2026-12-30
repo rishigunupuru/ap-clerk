@@ -49,6 +49,8 @@ export function PolicyScreen() {
   const { live, draft, loosens, versions, test, sample } = page;
   const shown = draft ?? live;
   const applied = shown.sentences.filter((sentence) => sentence.status === "applied").length;
+  const refused = shown.sentences.filter((sentence) => sentence.status === "refused").length;
+  const summary = `${applied} of ${count(shown.sentences.length, "sentence")} changed a setting${refused === 0 ? "" : `, and ${refused} ${refused === 1 ? "was" : "were"} refused`}`;
   // Version 1 is the built-in limits. It has no sentences, so the box to paste a policy takes their place.
   const showsEditor = isWriting || shown.sentences.length === 0;
 
@@ -61,7 +63,7 @@ export function PolicyScreen() {
       {/* On phones the question comes first. On wide screens it sits at the top of the right column. */}
       <div className={`grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] ${draft ? "xl:grid-rows-[auto_1fr]" : ""}`}>
         {draft && (
-          <GoLiveCard live={live} draft={draft} test={test} loosens={loosens} applied={applied} busy={busy} className="xl:col-start-2"
+          <GoLiveCard live={live} draft={draft} test={test} loosens={loosens} summary={summary} busy={busy} className="xl:col-start-2"
             onTest={() => send("test", { id: draft.id })}
             onApprove={() => send("approve", { id: draft.id }, (next) => `Version ${next.live.version} now applies to every new check.`)} />
         )}
@@ -69,17 +71,20 @@ export function PolicyScreen() {
         <div className={`grid min-w-0 gap-4 xl:col-start-1 xl:row-start-1 ${draft ? "xl:row-span-2" : ""}`}>
           <Card>
             <CardHeader title={draft ? `What version ${draft.version} would change` : "Settings that apply now"} end={draft ? "Nothing has changed yet" : `Version ${live.version}`} />
-            <SettingsTable live={live} draft={draft} />
+            <SettingsTable live={live} draft={draft} loosens={loosens} />
           </Card>
           {draft && test && <PolicyTestResult test={test} version={draft.version} />}
           {showsEditor ? (
             <PolicyEditor sample={sample} startText={isWriting ? shown.sourceText : ""} busy={busy}
-              onRead={(text) => send("draft", { text }, (next) => `Claude read the policy. Version ${next.draft?.version} is a draft, and nothing has changed yet.`)}
+              onRead={(text) => send("draft", { text }, (next) => `${next.draft?.aiSource === "saved" ? "Claude's saved reading was used." : "Claude read the policy."} Version ${next.draft?.version} is a draft, and nothing has changed yet.`)}
               onCancel={isWriting ? () => setIsWriting(false) : undefined} />
           ) : (
             <Card>
-              <CardHeader title={`Version ${shown.version}, sentence by sentence`} note={`${applied} of ${count(shown.sentences.length, "sentence")} changed a setting`}
-                end={<Button size="small" icon="pencil" disabled={busy !== null} onClick={() => setIsWriting(true)}>Change the text</Button>} />
+              <CardHeader title={`Version ${shown.version}, sentence by sentence`} note={summary}
+                end={<Button size="small" icon="pencil" className="max-sm:mt-1.5" disabled={busy !== null} onClick={() => setIsWriting(true)}>Change the text</Button>} />
+              {shown.aiSource === "saved" && (
+                <p className="border-t border-rule px-4 py-3 text-ink-soft">Live reading was paused, so this is a saved reading: Claude&apos;s real answer from earlier, for the same sample policy.</p>
+              )}
               <SentenceTable sentences={shown.sentences} />
             </Card>
           )}

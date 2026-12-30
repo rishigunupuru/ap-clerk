@@ -22,7 +22,8 @@ export function Activity({ run }: { run: RunDetail }) {
             <Icon name={KINDS[whoKind].icon} className="mt-0.5 text-ink-faint" />
             <div>
               <p className="font-medium">{who}{KINDS[whoKind].words}</p>
-              <p className="text-ink-soft"><Words>{text}</Words></p>
+              {/* Can hold a reason that a person typed. */}
+              <p className="wrap-anywhere text-ink-soft"><bdi><Words>{text}</Words></bdi></p>
             </div>
           </li>
         ))}

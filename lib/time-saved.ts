@@ -26,8 +26,6 @@ export interface TimeSaved {
   byHand: number;
   withClerk: number;
   saved: number;
-  /** 0 to 100. */
-  percent: number;
 }
 
 /**
@@ -39,8 +37,7 @@ export function timeSaved(
 ): TimeSaved {
   const byHand = invoices * minutesByHand;
   const withClerk = invoices * minutesAlways + answers * minutesPerQuestion;
-  const saved = Math.max(0, byHand - withClerk);
-  return { byHand, withClerk, saved, percent: byHand === 0 ? 0 : Math.round((saved / byHand) * 100) };
+  return { byHand, withClerk, saved: Math.max(0, byHand - withClerk) };
 }
 
 /** 76 -> "1 h 16 min", 8000 -> "133 hours". */

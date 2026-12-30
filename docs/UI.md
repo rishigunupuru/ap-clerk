@@ -35,7 +35,9 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 - Corners: `rounded` for pills, `rounded-md` for buttons and inputs, `rounded-lg` for cards.
 - Space: `gap-4` between cards, `px-4` inside them.
 - Money and quantities use `tabular-nums`, so digits line up. `Money` and `<Td number>` do this already.
-- Width: tables appear at `md` (768 px), the sidebar at `lg` (1024 px), side columns at `xl` (1280 px).
+- Width: tables appear at `md` (768 px), the sidebar at `lg` (1024 px), side columns at `xl` (1280 px), and the right column of the overview at 1400 px.
+- Order: the page source has the order that phones and laptops show, so the Tab key follows it. Side columns on wide screens are placed with CSS.
+- File names and values read from an invoice can be long, or written right to left. Put them in `<bdi>`, inside something with `wrap-anywhere`.
 
 ## The frame
 
@@ -76,6 +78,15 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 | `ColumnChart` | One column per item: `<ColumnChart columns={…} caption="Seconds, one column per invoice" format={(s) => s.toFixed(1)} />` |
 | `BarRow` | A wide bar with named parts, for before and after: `<BarRow tall name="Now" total={total} parts={…} />`. `empty="None yet"` is for a bar with nothing in it |
 | `Icon` | `<Icon name="package" />`. All names are in `components/icons.tsx` |
+
+## Questions and answers
+
+- `components/question/question-body.tsx` is everything under the headline of a question. The invoice page and the order page both use it, so a question reads the same on both.
+- Some questions need two people. `useTakeOver` lets the second one take over: the focus goes to the headline, and the answers can't be pressed for 600 ms, so a double click never approves a payment.
+- `focusOnMount` moves the focus to something new on the page. `focusFirstError(form, check)` moves it to the first field that is wrong. Both are in `lib/client/focus.ts`.
+- `NextSteps` shows the "Next example" button. An example ends with it, on an invoice page or on an order page.
+
+## Words and numbers
 
 Words are written the same way everywhere with `lib/client/format.ts`: `formatDate`, `formatTime`, `formatSeconds`, `count`, `midSentence` and `shortName`. Amounts use `formatRupees` or `formatMoney` from `lib/money.ts`.
 

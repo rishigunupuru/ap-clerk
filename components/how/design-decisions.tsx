@@ -9,7 +9,7 @@ const DECISIONS = [
   {
     choice: "A missing PO number goes to a person",
     instead: "Picking the order that fits and carrying on",
-    why: "Many organisations run \"No PO, No Pay\". So the app shows which order fits and why, and offers two equal buttons: confirm it, or reject the invoice and ask the supplier. A policy can also reject all of them.",
+    why: "Many organisations run “No PO, No Pay”. So the app shows which order fits and why, and offers two equal buttons: confirm it, or reject the invoice and ask the supplier. A policy can also reject all of them.",
     cost: "An invoice that clearly fits one order still waits for a click.",
   },
   {

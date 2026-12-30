@@ -27,16 +27,17 @@ function ExampleHeaderSteps({ exampleKey, isOpen }: { exampleKey: string; isOpen
 
 interface NextStepsProps {
   exampleKey: string | null;
+  /** An approved invoice can be sent again, to show how a repeat is caught. */
   isApproved: boolean;
   /** Another button in the same row. */
   children?: ReactNode;
 }
 
-/** The buttons at the end of a result. */
+/** The buttons at the end of a result, on the invoice page and on the order page. */
 export function NextSteps({ exampleKey, isApproved, children }: NextStepsProps) {
   const isFool = exampleKey === FOOL_KEY;
   return (
-    <div className="mt-4 border-t border-rule pt-4">
+    <div className="@container mt-4 border-t border-rule pt-4">
       {isExample(exampleKey) ? <ExampleSteps exampleKey={exampleKey} isApproved={isApproved}>{children}</ExampleSteps> : (
         <div className={BUTTONS}>
           <ButtonLink tone="primary" href={isFool ? "/fool" : "/"}>{isFool ? "Try another trick" : "Check another invoice"}</ButtonLink>
@@ -47,7 +48,7 @@ export function NextSteps({ exampleKey, isApproved, children }: NextStepsProps) 
   );
 }
 
-const BUTTONS = "flex flex-wrap gap-2 max-sm:*:w-full";
+const BUTTONS = "flex flex-wrap gap-2 @max-md:*:w-full";
 
 function ExampleSteps({ exampleKey, isApproved, children }: NextStepsProps & { exampleKey: string }) {
   const { next, runNext, sendTwice, starting, problem } = useExample(exampleKey);

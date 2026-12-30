@@ -21,7 +21,8 @@ export function Checks({ run, before }: { run: RunDetail; before: CheckView[] | 
           <Row key={`${check.name}, ${check.result}`} className={`transition-colors duration-1500 ${hasChanged ? "starting:bg-accent-wash" : ""}`}>
             <Td className="font-medium whitespace-nowrap">{check.name}</Td>
             <Td wide label="Invoice says" className="wrap-anywhere text-ink-soft max-md:order-1">
-              <Words>{check.invoiceSays}</Words>
+              <bdi><Words>{check.invoiceSays}</Words></bdi>
+              {check.invoiceNote && <span className="block text-xs text-ink-faint">{check.invoiceNote}</span>}
               {check.status === "note" && <span className="block text-xs text-ink-faint">{check.sentence}</span>}
             </Td>
             <Td wide label="Our record says" className="wrap-anywhere text-ink-soft max-md:order-1"><Words>{check.recordSays}</Words></Td>

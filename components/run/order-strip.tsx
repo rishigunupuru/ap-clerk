@@ -37,7 +37,8 @@ function GoodsBars({ line }: { line: OrderStripLine }) {
       billedBefore={billedBefore}
       thisInvoice={thisInvoice}
       limit={accepted}
-      words={{ covered: "all received", over: "more than were received", label: "Not received" }}
+      // What arrived may be used up by earlier invoices, for example when a bill is sent twice.
+      words={{ covered: "all received", over: billedBefore > 0 ? "more than are left to bill" : "more than were received" }}
       note={rejected > 0 ? `${countOf(rejected, line)} arrived but weren't accepted.` : undefined}
     />
   );
@@ -53,7 +54,7 @@ function ServiceBars({ order, billed }: { order: Order; billed: number }) {
       billedBefore={order.usedBefore}
       thisInvoice={billed}
       limit={order.value}
-      words={{ covered: "within the order", over: "more than the order has left", label: "Over" }}
+      words={{ covered: "within the order", over: "more than the order has left" }}
       note="Amounts are before tax."
     />
   );
@@ -69,8 +70,8 @@ interface BarsProps {
   thisInvoice: number;
   /** Everything billed beyond this is a problem. */
   limit: number;
-  /** For the sentence when all is covered, for the sentence when it isn't, and for the part of the bar that is too much. */
-  words: { covered: string; over: string; label: string };
+  /** For the sentence under the bars, when all is covered and when it isn't. */
+  words: { covered: string; over: string };
   note?: string;
 }
 
@@ -80,7 +81,7 @@ function Bars({ total, write, rows, billedBefore, thisInvoice, limit, words, not
   const billed: BarPart[] = [
     { key: "before", label: "Earlier", value: billedBefore },
     { key: "covered", label: "This invoice", value: covered, tone: "approved" },
-    { key: "over", label: covered > 0 ? words.label : "This invoice", value: over, tone: "held" },
+    { key: "over", label: covered > 0 ? "Over" : "This invoice", value: over, tone: "held" },
   ];
   return (
     <div className="space-y-2.5 px-4 pb-4">

@@ -16,8 +16,8 @@ export interface Compared {
   original: OriginalInvoice | null;
 }
 
-/** What the invoice says, and what our record says. */
-export type Values = [invoice: string, record: string];
+/** What the invoice says, what our record says, and a small line under the first when it needs explaining. */
+export type Values = [invoice: string, record: string, note?: string];
 
 export function compareBuyer({ facts, reading }: Compared, { found, expected }: Check): Values {
   if (found && expected) return [`${found[0].toUpperCase()}${found.slice(1)}`, expected];

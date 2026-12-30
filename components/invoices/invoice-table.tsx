@@ -43,12 +43,12 @@ function InvoiceRow({ run, isFull }: { run: RunListItem; isFull: boolean }) {
   const work = run.finishedInMs !== null && { time: formatSeconds(run.finishedInMs), cost: run.costMicroUsd === 0 ? "$0" : formatCost(run.costMicroUsd) };
   return (
     <Row>
-      <Td className="max-md:order-1">
+      <Td className="wrap-anywhere max-md:order-1">
         <Supplier run={run} />
-        <span className="block text-xs/4.5 text-ink-faint">{number}{date && <span className={isFull ? "xl:hidden" : ""}>, {date}</span>}</span>
+        <span className="block text-xs/4.5 text-ink-faint"><bdi>{number}</bdi>{date && <span className={isFull ? "xl:hidden" : ""}>, {date}</span>}</span>
       </Td>
       {isFull && (
-        <Td className="max-xl:hidden!">
+        <Td className="wrap-anywhere max-xl:hidden!">
           <span className="whitespace-nowrap">{date ?? "No date"}</span>
           <span className="block text-xs/4.5 text-ink-faint">
             {run.poNumber ? <Link href={`/orders/${run.poNumber}`} className="relative z-10 underline decoration-rule-strong underline-offset-2 hover:decoration-ink">{run.poNumber}</Link> : "No PO number"}
@@ -56,7 +56,7 @@ function InvoiceRow({ run, isFull }: { run: RunListItem; isFull: boolean }) {
         </Td>
       )}
       <Td number className="font-medium max-md:order-2">{(run.total !== null || !isRunning) && <Money paise={run.total} />}</Td>
-      <Td wide className="text-ink-soft max-md:order-3 md:pl-5">
+      <Td wide className="wrap-anywhere text-ink-soft max-md:order-3 md:pl-5">
         <Words>{run.isHistory ? `Approved for payment on ${formatDate(run.createdAt.slice(0, 10))}.` : run.short}</Words>
         <span className="block text-xs/4.5 text-ink-faint">{progressOf(run)}</span>
         {isFull && work && <span className="block text-xs/4.5 text-ink-faint xl:hidden">Took {work.time}, cost {work.cost}</span>}
@@ -64,7 +64,7 @@ function InvoiceRow({ run, isFull }: { run: RunListItem; isFull: boolean }) {
       <Td className="max-md:order-5 max-md:justify-self-end"><span className="sr-only md:hidden">Waiting for: </span><PersonName person={run.waitingFor} /></Td>
       {isFull && (
         <Td number className="first-letter:uppercase max-xl:hidden!">
-          {work ? <>{work.time}<span className="block text-xs/4.5 text-ink-faint">{work.cost}</span></> : <span className="text-ink-faint">{isRunning ? "Running" : "Not run here"}</span>}
+          {work ? <>{work.time}<span className="block text-xs/4.5 text-ink-faint">{work.cost}</span></> : <span className="text-ink-faint">{isRunning ? "Running" : run.isHistory ? "Not run here" : "Not finished"}</span>}
         </Td>
       )}
       <Td className={`max-md:order-4 ${isFull ? "xl:pl-6" : ""}`}>
@@ -76,7 +76,7 @@ function InvoiceRow({ run, isFull }: { run: RunListItem; isFull: boolean }) {
 
 /** Sample history was never run here, so it has no page to open. */
 function Supplier({ run }: { run: RunListItem }) {
-  const name = run.vendorName ? shortName(run.vendorName) : run.state === "running" ? "New invoice" : "Supplier not known";
+  const name = run.vendorName ? <bdi>{shortName(run.vendorName)}</bdi> : run.state === "running" ? "New invoice" : "Supplier not known";
   return run.isHistory ? <span className="font-medium">{name}</span> : <RowLink href={`/runs/${run.id}`}>{name}</RowLink>;
 }
 

@@ -57,7 +57,7 @@ export function Finished({ run, onChange, onReload }: FinishedProps) {
       facts={[
         { label: "Amount", value: reading && reading.total.value !== null ? <span className="whitespace-nowrap tabular-nums">{formatMoney(reading.total.value, reading.currency.value)}</span> : "Not read" },
         { label: "Dated", value: reading?.invoiceDate.value ? formatDate(reading.invoiceDate.value) : "Not printed" },
-        { label: "Order", value: run.order ? <Link href={`/orders/${run.order.number}`} className="whitespace-nowrap text-accent hover:underline">{run.order.number}</Link> : reading?.poNumber.value ?? "Not printed" },
+        { label: "Order", value: run.order ? <Link href={`/orders/${run.order.number}`} className="whitespace-nowrap text-accent hover:underline">{run.order.number}</Link> : <bdi className="wrap-anywhere">{reading?.poNumber.value ?? "Not printed"}</bdi> },
         ...(run.finishedInMs !== null ? [{ label: "Checked in", value: formatSeconds(run.finishedInMs) }] : []),
       ]}
       actions={<HeaderSteps exampleKey={run.exampleKey} isOpen={question !== null} />}
@@ -74,8 +74,8 @@ export function Finished({ run, onChange, onReload }: FinishedProps) {
         <>
           {/* Left out while the question itself is about these words. */}
           {run.quality?.instructionText.filter((text) => !run.sentence.includes(text.replace(/\.$/, ""))).map((text) => (
-            <Banner key={text} kind="attention" title="This file contains text that tries to give orders">
-              The words &ldquo;{text}&rdquo; have no effect. Claude only copies fields, and fixed rules decide.
+            <Banner key={text} kind="attention" title="This file contains instructions for the AI">
+              The words &ldquo;<bdi>{text}</bdi>&rdquo; have no effect. Claude only copies fields, and fixed rules decide.
             </Banner>
           ))}
           {run.order && decision && <OrderStrip order={run.order} decision={decision} />}

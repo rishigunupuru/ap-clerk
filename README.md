@@ -1,6 +1,6 @@
 # AP Clerk
 
-**Checking a supplier invoice takes a person about 10 minutes. AP Clerk does it in about 6 seconds, and asks one person one question when something is wrong.**
+**A supplier invoice takes about 10 minutes of a payables team's time. AP Clerk reads and checks it in about 6 seconds, and asks one person one question when something is wrong.**
 
 [Open the live app](https://ai-ap-clerk.vercel.app) and press **Run an example**. No login needed.
 

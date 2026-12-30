@@ -64,7 +64,7 @@ function UploadForm() {
       {problem && <Banner kind="problem">{problem}</Banner>}
       {isPaused && <Banner kind="attention">{session.message}</Banner>}
       <p className="text-xs text-ink-faint">
-        This is a demo. Please don&apos;t upload confidential invoices. Files are deleted after 7 days without use.
+        This is a demo, so don&apos;t upload confidential invoices. Files are deleted after 7 days without use.
         {!isPaused && session?.message && ` ${session.message}`}
       </p>
     </div>

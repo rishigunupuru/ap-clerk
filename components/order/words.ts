@@ -48,7 +48,12 @@ export const isActive = ({ outcome }: Pick<OrderInvoice, "outcome">) => outcome 
 
 export const isWaiting = ({ outcome }: Pick<OrderInvoice, "outcome">) => outcome === "held" || outcome === "needs_review";
 
-/** Oldest first, the way they came in. */
-export function oldestFirst(invoices: OrderInvoice[]): OrderInvoice[] {
-  return invoices.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt) || (a.invoiceNumber ?? "").localeCompare(b.invoiceNumber ?? ""));
+/** SBP-801, 802, 803: the same order in every part of the page, whichever was read first. */
+export function byNumber<T extends { invoiceNumber: string | null }>(invoices: T[]): T[] {
+  return invoices.toSorted((a, b) => (a.invoiceNumber ?? "").localeCompare(b.invoiceNumber ?? "", "en", { numeric: true }));
+}
+
+/** The example these invoices belong to, if any. */
+export function exampleOf({ invoices }: OrderView): string | null {
+  return invoices.find(({ exampleKey }) => exampleKey)?.exampleKey ?? null;
 }

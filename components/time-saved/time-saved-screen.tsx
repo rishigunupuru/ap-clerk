@@ -4,16 +4,17 @@ import { useState } from "react";
 import { BarRow } from "@/components/ui/bar-row";
 import { Card, CardHeader } from "@/components/ui/card";
 import { TextInput } from "@/components/ui/field";
+import { count } from "@/lib/client/format";
 import { inHours, MINUTES_ALWAYS, MINUTES_BY_HAND, MINUTES_PER_QUESTION, timeSaved } from "@/lib/time-saved";
 import { ThisDemo } from "./this-demo";
 import { WhereItComesFrom } from "./where-it-comes-from";
 
 const INPUTS = [
   { key: "invoices", label: "Invoices a month", start: 1000, most: 1_000_000, hint: "An example. Type your own" },
-  { key: "byHand", label: "Minutes by hand", start: MINUTES_BY_HAND, most: 120, hint: "Per invoice, from the benchmark" },
-  { key: "always", label: "Minutes that stay", start: MINUTES_ALWAYS, most: 120, hint: "On every invoice. Our assumption" },
-  { key: "share", label: "Need a person, %", start: 20, most: 100, hint: "One in five. Our assumption" },
-  { key: "perQuestion", label: "Minutes per question", start: MINUTES_PER_QUESTION, most: 120, hint: "To read and answer. Our assumption" },
+  { key: "byHand", label: "Minutes by hand", start: MINUTES_BY_HAND, most: 120, hint: `Per invoice. The benchmark says ${MINUTES_BY_HAND}` },
+  { key: "always", label: "Minutes still by hand", start: MINUTES_ALWAYS, most: 120, hint: `Payments and calls. Our assumption: ${MINUTES_ALWAYS}` },
+  { key: "share", label: "Need an answer, %", start: 20, most: 100, hint: "Of all invoices. Our assumption: 20" },
+  { key: "perQuestion", label: "Minutes per answer", start: MINUTES_PER_QUESTION, most: 120, hint: `Our assumption: ${MINUTES_PER_QUESTION}` },
 ] as const;
 type Key = (typeof INPUTS)[number]["key"];
 
@@ -22,7 +23,8 @@ export function TimeSavedScreen() {
   const numbers = Object.fromEntries(INPUTS.map(({ key, most }) => [key, readNumber(typed[key], most)])) as Record<Key, number | null>;
   const { invoices, byHand, always, share, perQuestion } = numbers;
   const ready = invoices !== null && byHand !== null && always !== null && share !== null && perQuestion !== null;
-  const result = ready ? timeSaved(invoices, Math.round((invoices * share) / 100), byHand, perQuestion, always) : null;
+  const answers = ready ? Math.round((invoices * share) / 100) : 0;
+  const result = ready ? timeSaved(invoices, answers, byHand, perQuestion, always) : null;
   const longest = result ? Math.max(result.byHand, result.withClerk, 1) : 1;
 
   return (
@@ -38,20 +40,23 @@ export function TimeSavedScreen() {
             ))}
           </div>
           <div aria-live="polite" className="mt-4 border-t border-rule p-4">
-            {result ? (
+            {ready && result ? (
               <>
                 <p className="text-2xl font-semibold lg:text-4xl">Up to {inHours(result.saved)} saved a month</p>
-                <p className="mt-1 mb-4 text-ink-soft">That is {result.percent}% of the time it takes by hand.</p>
+                <p className="mt-1 mb-4 max-w-3xl text-ink-soft">
+                  &ldquo;Up to&rdquo;, because the minutes by hand cover the whole payables job. AP Clerk does the reading, checking and routing.
+                  Payments and calls from suppliers stay with people, and how long those take is our assumption.
+                </p>
                 <div className="grid gap-3">
-                  <BarRow tall name="By hand" note={inHours(result.byHand)} total={longest} parts={[{ key: "hand", label: "A person works on every invoice", value: result.byHand }]} empty="No time" />
-                  <BarRow tall name="AP Clerk" note={inHours(result.withClerk)} total={longest} parts={[{ key: "clerk", label: "", value: result.withClerk, tone: "approved" }]} empty="No time" />
+                  <BarRow tall name="By hand" note={inHours(result.byHand)} total={longest} parts={[{ key: "hand", label: `${count(invoices, "invoice")}, ${count(byHand, "minute")} each`, value: result.byHand }]} empty="No time" />
+                  <BarRow tall name="AP Clerk" note={inHours(result.withClerk)} total={longest} parts={[{ key: "clerk", label: "Payments, calls and answers", value: result.withClerk, tone: "approved" }]} empty="No time" />
                 </div>
-                <p className="mt-3 text-ink-soft sm:pl-30">With AP Clerk, that time goes to payments, calls from suppliers and answering questions.</p>
+                <p className="mt-3 text-ink-soft sm:pl-30">With AP Clerk: {inHours(invoices * always)} for payments and calls, and {inHours(answers * perQuestion)} for {count(answers, "answer")}.</p>
               </>
             ) : <p className="text-ink-soft">Fill in all five numbers to see the result.</p>}
           </div>
         </Card>
-        <ThisDemo />
+        <ThisDemo byHand={byHand} always={always} perQuestion={perQuestion} />
       </div>
       <WhereItComesFrom />
     </div>

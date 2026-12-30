@@ -32,7 +32,7 @@ function Result({ run, titleRef, tone, icon, strip, title, button, children }: O
   const last = run.attempts.at(-1);
   const when = last && (run.attempts.length === 1 ? "No one was asked" : `Checked again ${formatTime(last.at)}`);
   return (
-    <DecisionCard tone={tone} icon={icon} strip={strip} stripEnd={<span className="max-sm:hidden">{when}</span>} titleRef={titleRef} title={<Words>{asHeadline(title)}</Words>}>
+    <DecisionCard className="wrap-anywhere" tone={tone} icon={icon} strip={strip} stripEnd={<span className="max-sm:hidden">{when}</span>} titleRef={titleRef} title={<Words>{asHeadline(title)}</Words>}>
       {children}
       <NextSteps exampleKey={run.exampleKey} isApproved={run.outcome === "approved"}>{button}</NextSteps>
     </DecisionCard>

@@ -33,9 +33,9 @@ function Viewer({ file, mark }: { file: RunDetail["file"]; mark: Mark | null }) 
 
   return (
     <Card aria-label="The invoice" className="overflow-hidden">
-      <div className="flex min-h-11 items-center gap-2 border-b border-rule pr-2 pl-4">
+      <div className="flex min-h-11 items-center gap-2 border-b border-rule py-1 pr-2 pl-4">
         <Icon name="file" className="text-ink-faint" />
-        <h2 className="min-w-0 truncate font-medium" title={file.name}>{file.name}</h2>
+        <h2 className="min-w-0 font-medium wrap-anywhere"><bdi>{file.name}</bdi></h2>
         <div className="ml-auto flex shrink-0 items-center">
           <IconButton icon="zoom-out" label="Zoom out" disabled={zoom === 0 || hasFailed} onClick={() => setZoom(zoom - 1)} />
           <span aria-live="polite" className="w-10 text-center text-xs text-ink-soft tabular-nums">{ZOOMS[zoom]}%</span>

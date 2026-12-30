@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { getJson, messageOf, postJson } from "@/lib/client/api";
 import type { Action } from "@/lib/types";
 import type { ActionResult, OrderView, RunDetail } from "@/lib/views";
-import { isWaiting, oldestFirst } from "./words";
+import { byNumber, isWaiting } from "./words";
 
 export type AnswerFn = (run: RunDetail, action: Action) => Promise<void>;
 
 /** `onAnswered` runs after every answer, also after a refused one, because then the question on screen was out of date. */
 export function useAnswers(order: OrderView, onAnswered: () => void) {
   const [waiting, setWaiting] = useState<RunDetail[]>([]);
-  const [isSending, setIsSending] = useState(false);
+  /** The answer on its way, so only its button shows a spinner. */
+  const [sending, setSending] = useState<Action | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   /** The last answer that closed a question, shown until the next one. */
   const [closed, setClosed] = useState<{ action: Action; result: ActionResult } | null>(null);
@@ -21,14 +22,14 @@ export function useAnswers(order: OrderView, onAnswered: () => void) {
   // A new order object means that something changed, so the questions may have changed too.
   useEffect(() => {
     let stopped = false;
-    const ids = oldestFirst(order.invoices).filter(isWaiting).map(({ id }) => id);
+    const ids = byNumber(order.invoices).filter(isWaiting).map(({ id }) => id);
     Promise.all(ids.map((id) => getJson<RunDetail>(`/api/runs/${id}`)))
       .then((runs) => { if (!stopped) setWaiting(runs); }, (error) => { if (!stopped) setProblem(messageOf(error)); });
     return () => { stopped = true; };
   }, [order]);
 
   const answer: AnswerFn = async (run, action) => {
-    setIsSending(true);
+    setSending(action);
     setProblem(null);
     try {
       const result = await postJson<ActionResult>(`/api/runs/${run.id}/actions`, { action, attempt: run.attempts.length });
@@ -39,9 +40,9 @@ export function useAnswers(order: OrderView, onAnswered: () => void) {
     } catch (error) {
       setProblem(messageOf(error));
     }
-    setIsSending(false);
+    setSending(null);
     onAnswered();
   };
 
-  return { waiting, isSending, problem, closed, answeredId, answer };
+  return { waiting, sending, problem, closed, answeredId, answer };
 }

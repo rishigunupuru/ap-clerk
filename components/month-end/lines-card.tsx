@@ -8,18 +8,19 @@ import { Words } from "@/components/words";
 import { count, shortName } from "@/lib/client/format";
 import type { MonthEndView } from "@/lib/views";
 
-const LINK = "font-medium text-accent underline-offset-3 hover:underline";
+/** The padding makes a link easier to tap. The negative margin keeps the lines of text where they are. */
+const LINK = "-my-1.5 inline-block py-1.5 font-medium whitespace-nowrap text-accent underline-offset-3 hover:underline";
 
 export function LinesCard({ view: { rows, total } }: { view: MonthEndView }) {
   return (
     <Card className="overflow-hidden">
-      <CardHeader title="What the entry is based on" note="Every amount is the quantity received times the price on the order" end={count(rows.length, "line")} />
+      <CardHeader title="What the entry is based on" note="Goods at the price on the order, services at the amount the buyer confirmed" end={count(rows.length, "line")} />
       <Table label="What the entry is based on" head={<><Th>Order</Th><Th>What was received</Th><Th>Evidence</Th><Th>Why it isn&apos;t approved yet</Th><Th number>Amount</Th></>}
         foot={<><Td colSpan={4}>Total before tax</Td><Td number><Money paise={total} /></Td></>}>
         {rows.map((row) => (
           <Row key={`${row.poNumber} ${row.what}`}>
             <Td className="md:whitespace-nowrap">
-              <Link href={`/orders/${row.poNumber}`} className={`${LINK} whitespace-nowrap`}>{row.poNumber}</Link>
+              <Link href={`/orders/${row.poNumber}`} className={LINK}>{row.poNumber}</Link>
               <span className="block text-xs text-ink-faint">{shortName(row.vendorName)}</span>
             </Td>
             <Td wide className="max-md:order-1">
@@ -32,7 +33,7 @@ export function LinesCard({ view: { rows, total } }: { view: MonthEndView }) {
             </Td>
             <Td wide className="text-ink-soft max-md:order-2">
               <Words>{row.why}</Words>
-              {row.runId && <> <Link href={`/runs/${row.runId}`} className={`${LINK} whitespace-nowrap`}>Open the invoice</Link></>}
+              {row.runId && <> <Link href={`/runs/${row.runId}`} className={LINK}>Open the invoice</Link></>}
             </Td>
             <Td number className="font-medium"><Money paise={row.amount} /></Td>
           </Row>

@@ -1,5 +1,5 @@
 /** The delivery form without its looks: what it starts with, and turning what was typed into what is sent. */
-import { number } from "../rules/words";
+import { dateText, number } from "../rules/words";
 import type { DeliveryInput, OrderView } from "../views";
 
 /** The delivery example comes with this challan. It is only the supplier's claim, so "You counted" stays empty. */
@@ -13,8 +13,13 @@ export function todayInIndia(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }
 
+/** True while the delivery example waits for its delivery. */
+export function isDeliveryExample({ receipts, invoices }: OrderView): boolean {
+  return receipts.length === 0 && invoices.some((invoice) => invoice.exampleKey === "delivery");
+}
+
 export function emptyDraft(order: OrderView, today: string): DeliveryDraft {
-  const isExample = order.receipts.length === 0 && order.invoices.some((invoice) => invoice.exampleKey === "delivery");
+  const isExample = isDeliveryExample(order);
   return {
     challanNo: isExample ? EXAMPLE_CHALLAN.number : "",
     receivedOn: today,
@@ -37,6 +42,7 @@ export function readDraft(draft: DeliveryDraft, order: OrderView, today: string)
   const errors: DeliveryErrors = {};
   if (!draft.receivedOn) errors.receivedOn = "Choose the day it arrived.";
   else if (draft.receivedOn > today) errors.receivedOn = "This day hasn't happened yet.";
+  else if (draft.receivedOn < order.createdOn) errors.receivedOn = `The order was only created on ${dateText(order.createdOn)}.`;
 
   const lines = draft.lines.map((line) => {
     const challanQty = parseQuantity(line.challanSays);

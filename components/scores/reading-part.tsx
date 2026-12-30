@@ -12,7 +12,7 @@ export function ReadingPart({ scores }: { scores: ReadingScores | null }) {
   return (
     <section aria-label="Reading">
       <PartHeading title="Reading: does Claude copy the right values?" end={scores ? count(scores.invoices.length, "invoice") : undefined}>
-        Measured on invoices made by someone else, because our own samples would be too easy.
+        Measured on computer-made invoices from a public set, because our own samples would be too easy.
       </PartHeading>
       {scores ? <Measured scores={scores} /> : (
         <NotMeasured facts={[
@@ -75,6 +75,7 @@ function Measured({ scores }: { scores: ReadingScores }) {
               <dl className="grid gap-x-4 border-t border-rule p-4 sm:grid-cols-[7rem_1fr] [&>dd:not(:last-child)]:mb-2">
                 <dt className="text-ink-faint">Invoices</dt><dd>{scores.source} <a href={scores.sourceUrl} className="font-medium text-accent underline underline-offset-3">See them</a></dd>
                 <dt className="text-ink-faint">Read by</dt><dd>{scores.readBy}</dd>
+                <dt className="text-ink-faint">Our checks</dt><dd>Only the checks on the reading itself. The company on each invoice stood in for ours, so &ldquo;isn&apos;t ours&rdquo; means that its GSTIN was read wrongly.</dd>
                 <dt className="text-ink-faint">Time</dt><dd>Half were read within {formatSeconds(median(invoices.map((one) => one.ms)))}</dd>
                 <dt className="text-ink-faint">Cost</dt><dd>{formatCost(cost / invoices.length)} for one invoice, on average</dd>
                 <dt className="text-ink-faint">Since then</dt><dd>{scores.note}</dd>

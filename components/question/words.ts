@@ -1,12 +1,30 @@
 /** Words for the question card. The rules write the full sentences; the ones asked most often get a shorter headline. */
 import { midSentence } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
-import type { Choice, Person } from "@/lib/types";
+import { personFor } from "@/lib/people";
+import { ruleInfo } from "@/lib/rules/catalog";
+import type { Choice, Person, Question } from "@/lib/types";
 import type { RunDetail } from "@/lib/views";
 
 /** "Farhan, finance lead" */
 export function who({ name, title }: Pick<Person, "name" | "title">): string {
   return `${name}, ${midSentence(title)}`;
+}
+
+/** Who answers now. The second person, once the first one has answered. */
+export function answeringPerson({ acting }: RunDetail, { role }: Question): Pick<Person, "name" | "title"> {
+  return acting ?? personFor(role);
+}
+
+/** The headline between two people who must agree. */
+export function waitsForSecond(run: RunDetail, question: Question): string {
+  return `${run.firstApproval?.person.name} has answered. ${answeringPerson(run, question).name} must agree too.`;
+}
+
+/** Said before the first person answers, so they know that their yes isn't the last word. */
+export function whoElse({ rule, role }: Question): string {
+  const { role: first, secondRole } = ruleInfo(rule);
+  return secondRole && role === first ? `Rejecting takes one person. Any other answer also needs ${who(personFor(secondRole))}. ` : "";
 }
 
 /** A sentence used as a headline has no full stop. Two sentences keep theirs. */

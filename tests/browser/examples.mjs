@@ -32,6 +32,17 @@ async function count(visitor, counted, rejected = "") {
   await visitor.see("Nothing is saved yet");
 }
 
+/** Records all cartons and lets Asha answer, so SBP-803 waits for Farhan. */
+async function askFarhan(visitor) {
+  await visitor.open("/orders/PO-2015");
+  await count(visitor, "10000");
+  await visitor.press("Record 10,000 received");
+  await visitor.answer(/^Misprint/, "Called them. The old account is right.");
+  await visitor.see("Asha has answered. Farhan must agree too.");
+}
+
+const focused = (visitor) => visitor.page.evaluate(() => document.activeElement.textContent);
+
 // ---------------------------------------------------------------- the messy scan
 
 test("messy: the order is suggested with reasons, Asha confirms it, and the invoice is approved", async () => {
@@ -44,7 +55,7 @@ test("messy: the order is suggested with reasons, Asha confirms it, and the invo
   await visitor.press("Yes, it's PO-2011");
   assert.match(await visitor.outcome("Approved"), /₹89,680 .* PO-2011/);
   await visitor.see("Asha confirmed the order is PO-2011");
-  assert.equal(await visitor.page.evaluate(() => document.activeElement.textContent), "₹89,680 is approved against PO-2011", "the keyboard follows the answer");
+  assert.equal(await focused(visitor), "₹89,680 is approved against PO-2011", "the keyboard follows the answer");
   visitor.nothingElseWentWrong();
 });
 
@@ -74,6 +85,9 @@ test("delivery: the preview saves nothing, then 10,000 cartons approve two invoi
   await visitor.press("Record 10,000 received");
   await visitor.see("Ravi recorded 10,000 cartons received");
   await visitor.see("₹7,56,000 approved for payment, ₹2,52,000 held");
+  await visitor.see("SBP-803 is still held.");
+  await visitor.main.getByRole("link", { name: "Answer the question" }).click();
+  assert.match(await focused(visitor), /^\s*SBP-803 is still held/, "the link jumps to the question");
   assert.deepEqual(await outcomesOn(visitor, "PO-2015"), { "SBP-801": "approved", "SBP-802": "approved", "SBP-803": "held" });
   visitor.nothingElseWentWrong();
 });
@@ -84,10 +98,12 @@ test("delivery: the third invoice is settled on the same page, and a new bank ac
   await count(visitor, "10000");
   await visitor.press("Record 10,000 received");
   await visitor.answer(/^They changed banks/, "Their manager confirmed it on the phone.");
-  await visitor.see("Asha says they changed banks");
+  await visitor.see("Asha has answered. Farhan must agree too.");
   assert.equal((await visitor.api("/api/runs/start-delivery-3")).vendor.bankAccountEnding, "0022", "one person can't change our record");
 
-  await visitor.secondPerson(/^Agree, change our record/);
+  await visitor.press("Continue as Farhan");
+  await visitor.see("This also releases SBP-774, ₹1,00,800.");
+  await visitor.press(/^Agree, change our record/);
   await visitor.see("Our record now ends 0099");
   await visitor.see(/was checked again and is now approved for payment/);
   assert.deepEqual(await outcomesOn(visitor, "PO-2015"), { "SBP-801": "approved", "SBP-802": "approved", "SBP-803": "approved" });
@@ -138,7 +154,8 @@ test("bank, a misprint: Asha and Farhan agree, and the money goes to the account
 
   await visitor.main.getByRole("radio", { name: /^Misprint/ }).check();
   await visitor.press("Record the answer");
-  await visitor.see("Write a short reason first.");
+  await visitor.see("Write it down first. Farhan needs it to decide.");
+  assert.equal(await visitor.page.evaluate(() => document.activeElement.tagName), "TEXTAREA", "the keyboard goes to what is missing");
   await visitor.answer(/^Misprint/, "Called them. The old account is right.");
   await visitor.see("Asha has answered. Farhan must agree too.");
   await visitor.see("Asha's reason: Called them. The old account is right.");
@@ -172,6 +189,29 @@ test("bank, a fraud: one person is enough to reject", async () => {
   assert.equal((await visitor.api("/api/orders/PO-2005")).approvedValue, 0);
   visitor.nothingElseWentWrong();
 });
+
+const DOUBLE_CLICK = ["a double click", (button) => button.dblclick()];
+const ENTER_TWICE = ["Enter twice", async (button) => { await button.press("Enter"); await button.page().keyboard.press("Enter"); }];
+
+for (const place of ["order", "invoice"]) {
+  for (const [how, press] of [DOUBLE_CLICK, ENTER_TWICE]) {
+    test(`bank, on the ${place} page: ${how} on "Continue as Farhan" doesn't also approve the payment`, async () => {
+      const visitor = await newVisitor(browser);
+      await askFarhan(visitor);
+      if (place === "invoice") await visitor.open("/runs/start-delivery-3");
+      await press(visitor.main.getByRole("button", { name: "Continue as Farhan" }));
+      await visitor.see("Do you agree with Asha?");
+      if (how === "Enter twice") assert.equal(await focused(visitor), "This is not the bank account on file", "the keyboard goes to the headline, never to an answer");
+      await visitor.page.waitForTimeout(1000);
+      assert.equal((await visitor.api("/api/runs/start-delivery-3")).outcome, "held");
+
+      await visitor.press(/^Agree, pay the account on file/);
+      await visitor.see(/^Payment goes to the account ending 0022|^₹2,52,000 is approved against PO-2015/);
+      assert.equal((await visitor.api("/api/runs/start-delivery-3")).outcome, "approved", "pressing it on purpose works");
+      visitor.nothingElseWentWrong();
+    });
+  }
+}
 
 // ---------------------------------------------------------------- an overspent order
 
@@ -232,6 +272,16 @@ test("the buttons lead through all seven examples", async () => {
   await visitor.press("Next example: one delivery, three invoices");
   await visitor.page.waitForURL("**/orders/PO-2015*");
   await visitor.see("Three invoices read and checked at the same time");
+  // Two examples end on the page of their order.
+  await askFarhan(visitor);
+  await visitor.secondPerson(/^Agree, pay the account on file/);
+  await visitor.press("Next example: a bill sent twice");
+  await visitor.page.waitForURL("**/runs/*");
+  await visitor.open("/orders/PO-2004");
+  await count(visitor, "20");
+  await visitor.press("Record 20 received");
+  await visitor.press("Next example: changed bank details");
+  await visitor.page.waitForURL("**/runs/*");
   for (const [title, next] of [[DUPLICATE, "Next example: an overspent order"], [CLEAN, "Next example: messy scan with no PO number"]]) {
     await visitor.example(title);
     const address = visitor.page.url();

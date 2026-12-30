@@ -11,11 +11,11 @@ import { formatDate } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
 import { number } from "@/lib/rules/words";
 import type { OrderView, RunListItem } from "@/lib/views";
-import { capitalised, invoicesInWords, isWaiting, oldestFirst, quantityOf, sum, unitName, type OrderInvoice } from "./words";
+import { byNumber, capitalised, invoicesInWords, isWaiting, quantityOf, sum, unitName, type OrderInvoice } from "./words";
 
 export function InvoicesCard({ order }: { order: OrderView }) {
   const { toConfirm } = order;
-  const invoices = oldestFirst(order.invoices);
+  const invoices = byNumber(order.invoices);
   const total = sum(invoices.map((invoice) => invoice.total ?? 0));
   const isGoods = order.kind === "goods";
   return (

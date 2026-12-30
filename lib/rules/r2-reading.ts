@@ -38,14 +38,15 @@ export function checkReading(invoice: Invoice): RuleResult {
 
 /** Text that gives orders to the reader never changes a decision, but it is a warning sign about the supplier, so a person must see it. */
 function askAboutInstructions({ facts, quality }: Invoice): RuleResult {
-  const words = `the words "${quality.instructionText[0].replace(/\.$/, "")}"`;
+  const quote = `"${quality.instructionText[0].replace(/\.$/, "")}"`;
+  const words = `the words ${quote}`;
   const [accepted] = decisionsOf(facts.decisions, "accept_text");
   if (accepted) return note("R2", `The sums add up. The file contains ${words}. ${accepted.personName} expected them, and they had no effect.`);
   const sentence = `The file contains ${words}.`;
   return fail("R2", sentence, {
     role: "ap_reviewer", text: `${sentence} The amounts were not affected. Did you expect this from the supplier?`,
     choices: [choice("Yes, continue with the checks", { type: "accept_text" }, "plain"), rejectChoice("No, reject as suspected fraud", "fraud")],
-  }, { expected: "No orders to the reader", found: `Contains ${words}` });
+  }, { expected: "No instructions for the AI", found: quote });
 }
 
 /** Two readings that differ, or words that aren't in the PDF. */

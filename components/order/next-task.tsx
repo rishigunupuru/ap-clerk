@@ -15,7 +15,7 @@ import { OtherQuestion } from "./other-question";
 import type { useAnswers } from "./use-answers";
 import type { useDelivery } from "./use-delivery";
 import { WhichInvoice } from "./which-invoice";
-import { amountOf, isWaiting, stillToCome, sum, type OrderInvoice } from "./words";
+import { amountOf, byNumber, exampleOf, isWaiting, stillToCome, sum, type OrderInvoice } from "./words";
 
 interface NextTaskProps {
   order: OrderView;
@@ -23,8 +23,11 @@ interface NextTaskProps {
   answers: ReturnType<typeof useAnswers>;
 }
 
+/** Where the questions on this page are, for a link that jumps to them. */
+export const QUESTIONS_ID = "questions";
+
 export function NextTask({ order, delivery, answers }: NextTaskProps) {
-  const { waiting, isSending, problem, closed, answeredId, answer } = answers;
+  const { waiting, sending, problem, closed, answeredId, answer } = answers;
   const [wantsForm, setWantsForm] = useState(false);
 
   const toCome = sum(order.lines.map(stillToCome));
@@ -36,19 +39,26 @@ export function NextTask({ order, delivery, answers }: NextTaskProps) {
   const unclear = asking("R9q");
   const bank = asking("R11");
   const isSettledHere = ({ headline }: OrderInvoice) => headline === "R9q" || headline === "R11" || (headline === "R9" && canReceive);
-  const others = comesFirst ? [] : [...order.invoices.filter((invoice) => isWaiting(invoice) && !isSettledHere(invoice)), ...order.toConfirm];
+  const others = comesFirst ? [] : [...byNumber(order.invoices).filter((invoice) => isWaiting(invoice) && !isSettledHere(invoice)), ...order.toConfirm];
 
   const isFormOpen = canReceive && (wantsForm || delivery.isBack || (unclear.length === 0 && !delivery.saved));
   const heldAmount = sum(order.invoices.filter(isWaiting).map(({ total }) => total ?? 0));
-  const isIdle = !canReceive && !closed && order.invoices.every((invoice) => !isWaiting(invoice)) && order.toConfirm.length === 0;
+  const isSettled = order.invoices.every((invoice) => !isWaiting(invoice)) && order.toConfirm.length === 0;
+  const exampleKey = isSettled ? exampleOf(order) : null;
 
   return (
     <>
       {problem && <Banner kind="attention">{problem}</Banner>}
-      {closed && <AnswerResult key={closed.result.run.id} {...closed} />}
-      {unclear.length > 0 && <WhichInvoice key={unclear.map(({ attempts }) => attempts.length).join()} order={order} runs={unclear} isSending={isSending} onAnswer={answer} />}
-      {bank.map((run) => <BankQuestion key={`${run.id} ${run.attempts.length}`} run={run} isStillHeld={delivery.saved !== null} isSending={isSending} takesFocus={answeredId === run.id} onAnswer={answer} />)}
-      {others.map((invoice) => <OtherQuestion key={invoice.id} invoice={invoice} />)}
+      {closed && <AnswerResult key={closed.result.run.id} {...closed} exampleKey={exampleKey} />}
+      {/* The banner on top of the page links to this. */}
+      <div id={QUESTIONS_ID} tabIndex={-1} className="grid gap-4 outline-none empty:hidden">
+        {unclear.length > 0 && <WhichInvoice key={unclear.map(({ attempts }) => attempts.length).join()} order={order} runs={unclear} isSending={sending !== null} onAnswer={answer} />}
+        {/* The next question gets an empty form. The same question, loaded again after a delivery, keeps what was typed. */}
+        {bank.map((run) => (
+          <BankQuestion key={`${run.id} ${run.decision!.question!.text}`} run={run} question={run.decision!.question!} isStillHeld={delivery.saved !== null} sending={sending} takesFocus={answeredId === run.id} onAnswer={answer} />
+        ))}
+        {others.map((invoice) => <OtherQuestion key={invoice.id} invoice={invoice} />)}
+      </div>
       {isFormOpen && <DeliveryForm order={order} delivery={delivery} waiting={heldAmount > 0 ? formatRupees(heldAmount) : null} takesFocus={wantsForm || delivery.isBack} />}
       {canReceive && !isFormOpen && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -56,7 +66,7 @@ export function NextTask({ order, delivery, answers }: NextTaskProps) {
           <Button size="small" icon="package" onClick={() => setWantsForm(true)}>Record another delivery</Button>
         </Card>
       )}
-      {isIdle && <NothingToDo order={order} />}
+      {isSettled && !closed && !canReceive && <NothingToDo order={order} exampleKey={exampleKey} />}
     </>
   );
 }

@@ -18,7 +18,7 @@ export function WhatChanged({ run, moved }: { run: RunDetail; moved: ChangedRun[
 
   return (
     <>
-      <Banner kind={after.outcome === "approved" ? "success" : "info"} icon="history" title={after.trigger} end={formatTime(after.at)} className="mb-4">
+      <Banner kind={after.outcome === "approved" ? "success" : "info"} icon="history" title={after.trigger} end={formatTime(after.at)} className="mb-4 wrap-anywhere">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <BeforeAfter before={before.outcome} after={after.outcome} />
           <span>

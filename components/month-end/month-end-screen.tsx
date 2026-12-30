@@ -24,14 +24,15 @@ export function MonthEndScreen() {
   return (
     <>
       <PageHeader title="Month-end" status={view && !isEmpty && <StatusPill kind="needs_review" label="Draft for finance to review" />}
-        actions={<Button tone="primary" icon="download" disabled={!view || isEmpty} onClick={() => view && downloadCsv(`month-end-draft-${view.asOf}.csv`, csvRows(view))}>Download as CSV</Button>}>
-        Goods and work we have received, but whose invoices aren&apos;t approved yet. The cost belongs to this month, even when the invoice is late.
+        actions={<Button tone="primary" icon="download" disabled={!view || isEmpty} onClick={() => view && downloadCsv(`month-end-draft-${view.postingDate}.csv`, csvRows(view))}>Download as CSV</Button>}>
+        Goods and work we received by {view ? formatDate(view.postingDate) : "the end of the month"} that aren&apos;t on an approved invoice yet.
+        For the first 10 days of a month, this page stays on the month just ended, so there is time to close it.
       </PageHeader>
       {problem ? <Card><ErrorState message={problem.message} onRetry={reload} /></Card>
         : isEmpty ? (
           <Card>
             <EmptyState icon="calendar" title="Nothing to accrue" action={<ButtonLink href="/invoices">See all invoices</ButtonLink>}>
-              Everything received by {formatDate(view.asOf)} is already approved for payment.
+              Everything received by {formatDate(view.postingDate)} is already approved for payment.
             </EmptyState>
           </Card>
         ) : <Draft view={view} />}
@@ -46,7 +47,7 @@ function Draft({ view }: { view: MonthEndView | null }) {
   return (
     <>
       <KeyFigures figures={[
-        { label: "Total to accrue", value: view && <Money paise={view.total} />, note: view && `${count(view.rows.length, "line")}, before tax` },
+        { label: "Total to accrue", value: view && <Money paise={view.total} />, note: view && `${count(view.rows.length, "line")} for ${monthName(view.period)}, before tax` },
         { label: "Invoice is stuck", value: stuck && <Money paise={stuck.amount} />, note: stuck && `${count(stuck.lines, "line")} with an open question` },
         { label: "No invoice yet", value: late && <Money paise={late.amount} />, note: late && `${count(late.lines, "line")} still to be billed` },
         { label: "Reverses on", value: view && formatDate(view.reversesOn), note: view && `Posting date ${formatDate(view.postingDate)}` },
@@ -71,7 +72,8 @@ function Draft({ view }: { view: MonthEndView | null }) {
                 { label: "Reviewed by", value: "Nobody yet" },
                 { label: "Booked", value: "No" },
               ]} />
-              <p className="mt-3 text-ink-soft">Reverse it next month. Otherwise the cost counts twice when the invoice is approved.</p>
+              <p className="mt-3 text-ink-soft">The cost belongs to {monthName(view.period)}, even when the invoice comes later. Reverse it next month, or the cost counts twice.</p>
+              <p className="mt-2 text-ink-soft">If your ledger already books each receipt, leave out the goods lines.</p>
             </div>
           </Card>
           <div className="xl:col-span-2"><LinesCard view={view} /></div>

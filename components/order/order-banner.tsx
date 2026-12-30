@@ -3,11 +3,12 @@ import { Banner } from "@/components/ui/banner";
 import { focusOnMount } from "@/lib/client/focus";
 import { formatSeconds, formatTime } from "@/lib/client/format";
 import type { StartedRun } from "@/lib/client/use-order";
-import { number } from "@/lib/rules/words";
+import { list, number } from "@/lib/rules/words";
 import type { OrderView } from "@/lib/views";
 import type { SavedDelivery } from "./last-delivery";
+import { QUESTIONS_ID } from "./next-task";
 import type { CheckedDelivery, useDelivery } from "./use-delivery";
-import { amountOf, capitalised, inWords, invoicesInWords, sum } from "./words";
+import { amountOf, byNumber, capitalised, inWords, invoicesInWords, isWaiting, sum } from "./words";
 
 interface OrderBannerProps {
   order: OrderView;
@@ -54,6 +55,24 @@ function SavedBanner({ order, saved }: { order: OrderView; saved: SavedDelivery 
     <Banner kind="success" icon="package-check" className="mb-4" end={formatTime(saved.savedAt)}
       title={`${receipt.recordedBy} recorded ${amountOf(accepted, order.lines)} received${rejected > 0 ? ` and ${number(rejected)} rejected` : ""}`}>
       {receipt.challanNo ? `Challan ${receipt.challanNo}` : "No challan"}, receipt {receipt.grn}. {checkedAgain}
+      <StillOpen order={order} />
     </Banner>
+  );
+}
+
+/** "SBP-803 is still held. Answer the question" */
+function StillOpen({ order }: { order: OrderView }) {
+  const open = byNumber(order.invoices).filter(isWaiting);
+  if (open.length === 0) return null;
+  const names = list(open.map(({ invoiceNumber }) => invoiceNumber ?? "An invoice"));
+  const isOne = open.length === 1;
+  const isHeld = open.every(({ outcome }) => outcome === "held");
+  // Goods that haven't arrived yet are nothing a person can answer.
+  const hasQuestion = open.some(({ headline }) => headline !== "R9");
+  return (
+    <p className="font-medium text-ink">
+      {names} {isHeld ? `${isOne ? "is" : "are"} still held.` : `still ${isOne ? "needs" : "need"} an answer.`}
+      {hasQuestion && <> <a href={`#${QUESTIONS_ID}`} className="text-accent underline underline-offset-3">Answer the question</a></>}
+    </p>
   );
 }

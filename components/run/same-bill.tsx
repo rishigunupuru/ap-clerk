@@ -14,7 +14,7 @@ export function SameBill({ run, original }: { run: RunDetail; original: Original
   const name = original.invoiceNumber ?? "No number";
   const link = original.isHistory ? name : <Link href={`/runs/${original.runId}`} className="text-accent hover:underline">{name}</Link>;
   const rows: [string, ReactNode, ReactNode][] = [
-    ["Number", reading?.invoiceNumber.value ?? "No number", link],
+    ["Number", <bdi key="number">{reading?.invoiceNumber.value ?? "No number"}</bdi>, link],
     ["Amount", total === null ? "No total" : formatRupees(total), formatRupees(original.total)],
     ["Dated", dateOf(reading?.invoiceDate.value), dateOf(original.invoiceDate)],
     ["Order", decision?.poNumber ?? "Not printed", original.poNumber ?? "Not printed"],
@@ -27,7 +27,7 @@ export function SameBill({ run, original }: { run: RunDetail; original: Original
       </thead>
       <tbody>
         {rows.map(([label, here, there]) => (
-          <tr key={label} className="*:border-t *:border-rule *:px-3 *:py-1.5">
+          <tr key={label} className="wrap-anywhere *:border-t *:border-rule *:px-3 *:py-1.5">
             <th scope="row" className="font-normal text-ink-soft">{label}</th>
             <td className="font-medium">{here}</td>
             <td className="font-medium">{there}</td>

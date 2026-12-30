@@ -36,7 +36,7 @@ it("accepts a unit written differently, and warns when the challan says somethin
   const visitor = new Visitor();
   const input = delivery("PO-2004", 15, { unit: "Nos.", rejectedQty: 3, challanQty: 20 });
   const { warnings } = await preview(visitor, input);
-  expect(warnings).toEqual(["The challan says 20 chairs, but 18 were counted. Only what was counted is used."]);
+  expect(warnings).toEqual(["The challan says 20 chairs, but 18 were counted. Only what you accept is used."]);
   const { order } = await visitor.deliver(input);
   expect(order.lines[0]).toMatchObject({ accepted: 95, rejected: 3 });
   expect(order.receipts.at(-1)).toMatchObject({ grn: "GRN-3101", recordedBy: "Ravi" });

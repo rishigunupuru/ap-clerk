@@ -4,13 +4,14 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { STATUS } from "@/components/ui/status-pill";
 import { list, number } from "@/lib/rules/words";
 import type { OrderView } from "@/lib/views";
-import { amountOf, inWords, invoicesInWords, isActive, oldestFirst, quantityOf, sum, unitName } from "./words";
+import { amountOf, byNumber, inWords, invoicesInWords, isActive, quantityOf, sum, unitName } from "./words";
 
 export function UsageCard({ order }: { order: OrderView }) {
   const [line] = order.lines;
-  const invoices = oldestFirst(order.invoices).filter((invoice) => isActive(invoice) && quantityOf(invoice) > 0);
+  const invoices = byNumber(order.invoices).filter((invoice) => isActive(invoice) && quantityOf(invoice) > 0);
   const billed = sum(invoices.map(quantityOf));
   const challans = order.receipts.flatMap(({ challanNo }) => challanNo ?? []);
+  const hasAllChallans = challans.length > 0 && challans.length === order.receipts.length;
   const total = Math.max(line.qty, line.accepted + line.rejected, billed);
 
   const received: BarPart[] = [
@@ -28,7 +29,7 @@ export function UsageCard({ order }: { order: OrderView }) {
       <CardHeader title={isAllUsed ? `How the ${amountOf(line.accepted, order.lines)} were used` : "Ordered, received and billed"} end={comparison(line.accepted, billed, order)} />
       <div className="grid gap-2.5 px-4 pb-4">
         <BarRow name="Ordered" note={order.number} total={total} parts={[{ key: "ordered", label: number(line.qty), value: line.qty }]} />
-        <BarRow name="Received" note={challans.length > 0 ? list(challans) : inDeliveries(order.receipts.length)} total={total} parts={received} empty="None yet" />
+        <BarRow name="Received" note={hasAllChallans ? list(challans) : inDeliveries(order.receipts.length)} total={total} parts={received} empty="None yet" />
         <BarRow name="Billed" note={invoices.length > 0 ? invoicesInWords(invoices.length) : undefined} total={total} parts={bills} empty="No invoice yet" />
         <Axis total={total} />
       </div>

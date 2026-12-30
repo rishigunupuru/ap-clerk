@@ -24,7 +24,7 @@ const NOT_INCLUDED = [
   "Anything received after the last day of the month, or already approved for payment.",
   "Closed orders.",
   "Price rises. Every line uses the price on the order.",
-  "A check of what your ledger already holds. Skip the goods lines if your ledger already books each receipt.",
+  "A check of what your ledger already holds.",
   "A decision whether furniture and equipment is an asset or an expense. Finance decides that.",
 ];
 

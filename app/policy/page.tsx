@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Policy" };
 export default function PolicyRoute() {
   return (
     <>
-      <PageHeader title="Policy">A policy can only tighten limits. It can never loosen one, or switch off a check.</PageHeader>
+      <PageHeader title="Policy">A policy can make the built-in limits stricter. It can never go past them, or switch off a check.</PageHeader>
       <PolicyScreen />
     </>
   );

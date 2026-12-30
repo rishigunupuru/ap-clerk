@@ -1,4 +1,4 @@
-/** Every sentence of the policy with what the app does about it, so nothing is dropped silently. */
+/** Every sentence of the policy with what the app does about it, so nothing is dropped silently. A refused one has a coloured row, so nobody takes it for a yes. */
 import { Icon, type IconName } from "@/components/icons";
 import { Row, Table, Td, Th } from "@/components/ui/table";
 import type { PolicySentence } from "@/lib/views";
@@ -17,7 +17,7 @@ export function SentenceTable({ sentences }: { sentences: PolicySentence[] }) {
       {sentences.map(({ id, text, status, effect }) => {
         const { word, icon, colour, meaning } = RESULTS[status];
         return (
-          <Row key={id}>
+          <Row key={id} className={status === "refused" ? "bg-held-wash" : ""}>
             <Td wide>{text}</Td>
             <Td wide className={`font-medium md:whitespace-nowrap ${colour}`}><span className="flex gap-1.5"><Icon name={icon} className="mt-0.5" />{word}</span></Td>
             <Td wide className="text-ink-soft">{effect ?? meaning}</Td>
