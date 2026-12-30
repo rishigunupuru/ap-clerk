@@ -38,11 +38,12 @@ export function useShell(): ShellState {
   return state;
 }
 
-/** Names the current page in the breadcrumb, e.g. "NOS-360". Pass null while the name is still loading. */
+/** Names the current page in the breadcrumb and the browser tab, e.g. "NOS-360". Pass null while the name is still loading. */
 export function usePageName(name: string | null): void {
   const { setPageName } = useShell();
   useEffect(() => {
     setPageName(name);
+    if (name) document.title = `${name} | AP Clerk`;
     return () => setPageName(null);
   }, [name, setPageName]);
 }

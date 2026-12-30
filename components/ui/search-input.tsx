@@ -13,7 +13,7 @@ export function SearchInput({ label, hint, className = "", ...rest }: SearchInpu
     <span className={`relative block ${className}`}>
       <Icon name="search" size={14} className="pointer-events-none absolute inset-y-0 left-2.5 my-auto text-ink-faint" />
       <input type="search" aria-label={label} autoComplete="off" {...rest}
-        className={`peer h-8 w-full rounded-md border border-rule-strong bg-sunken pl-8 text-ink placeholder:text-ink-faint hover:border-ink-ghost focus-visible:border-accent focus-visible:bg-sheet focus-visible:outline-offset-0 max-lg:h-10 max-lg:text-lg pr-2 ${hint ? "lg:pr-9" : ""}`} />
+        className={`peer h-8 w-full rounded-md border border-control bg-sunken pl-8 text-ink placeholder:text-ink-faint hover:border-ink-faint focus-visible:border-accent focus-visible:bg-sheet focus-visible:outline-offset-0 max-lg:h-10 max-lg:text-lg pr-2 ${hint ? "lg:pr-9" : ""}`} />
       {hint && (
         <kbd aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-2 my-auto h-[1.125rem] rounded border border-rule-strong bg-sheet px-1.5 font-sans text-2xs leading-4 font-medium text-ink-faint peer-focus:hidden max-lg:hidden">
           {hint}

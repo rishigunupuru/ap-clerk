@@ -28,7 +28,7 @@ export function PageHeader({ title, status, children, facts, actions, back }: Pa
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h1 className="text-2xl font-semibold lg:text-3xl">{title}</h1>
+            <h1 className="text-2xl font-semibold wrap-anywhere lg:text-3xl"><bdi>{title}</bdi></h1>
             {status}
           </div>
           {children && <div className="mt-1 max-w-3xl text-base text-ink-soft">{children}</div>}
