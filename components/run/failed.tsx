@@ -1,21 +1,20 @@
 "use client";
-/** The system failed to finish. This is the only outcome shown in red: the invoice itself may be fine. */
-import { useState } from "react";
+/** The system failed to finish. This says nothing about the invoice itself, and nothing is approved. */
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/button";
-import { Problem } from "@/components/notice";
-import { StageList } from "@/components/stage-list";
-import { Status } from "@/components/status";
+import { useState } from "react";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { DecisionCard } from "@/components/ui/card";
+import { StatusPill } from "@/components/ui/status-pill";
+import { StepTracker } from "@/components/ui/step-tracker";
 import { callApi, messageOf, postJson } from "@/lib/client/api";
+import { formatTime } from "@/lib/client/format";
 import { startRun } from "@/lib/client/live-runs";
 import { EXAMPLES } from "@/lib/demo/examples";
-import type { Stage } from "@/lib/types";
 import type { ActionResult, RunDetail } from "@/lib/views";
 import { InvoiceFile } from "./invoice-file";
-import { Split } from "./split";
-
-/** Steps after the failure never started, so they aren't waiting for anything. */
-const notStarted = (stage: Stage): Stage => (stage.status === "waiting" ? { ...stage, status: "skipped" } : stage);
+import { RunLayout } from "./run-layout";
+import { StepList } from "./running";
 
 export function Failed({ run, onRecovered }: { run: RunDetail; onRecovered: (run: RunDetail) => void }) {
   const router = useRouter();
@@ -41,18 +40,21 @@ export function Failed({ run, onRecovered }: { run: RunDetail; onRecovered: (run
   }
 
   return (
-    <Split
-      outcome={
-        <>
-          <Status kind="could_not_finish" large />
-          <h1 className="mt-3 text-xl font-semibold tracking-tight">AP Clerk couldn&apos;t finish checking {run.file.name}</h1>
-          <p className="mt-2 mb-5 text-ink-soft">{run.errorMessage ?? run.sentence} Nothing was approved.</p>
-          <Button tone="main" busy={isTrying} onClick={tryAgain}>Try again</Button>
-          {problem && <div className="mt-4"><Problem message={problem} /></div>}
-        </>
+    <RunLayout
+      title={run.file.name}
+      status={<StatusPill kind="could_not_finish" />}
+      facts={[{ label: "Pages", value: run.file.pages }, { label: "Sent", value: formatTime(run.createdAt) }]}
+      tracker={<StepTracker stages={run.stages} outcome={null} />}
+      decision={
+        <DecisionCard tone="problem" icon="warning" strip="AP Clerk couldn't finish" title="This invoice wasn't checked">
+          <p className="mt-2 text-ink-soft">{run.errorMessage ?? run.sentence}</p>
+          <p className="mt-1 text-ink-soft">Nothing was approved. {run.reading ? "What was read is saved, so trying again only runs the rules." : "Trying again sends the same file once more."}</p>
+          <Button tone="primary" size="large" icon="refresh" loading={isTrying} onClick={tryAgain} className="mt-4 max-sm:w-full">Try again</Button>
+          {problem && <Banner kind="problem" title="That didn't work either" className="mt-4">{problem}</Banner>}
+        </DecisionCard>
       }
-      next={<StageList stages={run.stages.map(notStarted)} />}
       invoice={<InvoiceFile file={run.file} />}
+      details={<StepList stages={run.stages} />}
     />
   );
 }

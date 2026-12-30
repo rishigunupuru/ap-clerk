@@ -1,0 +1,31 @@
+/** Words for the question card. The rules write the full sentences; the ones asked most often get a shorter headline. */
+import { midSentence } from "@/lib/client/format";
+import { formatRupees } from "@/lib/money";
+import type { Person } from "@/lib/types";
+import type { RunDetail } from "@/lib/views";
+
+/** "Farhan, finance lead" */
+export function who({ name, title }: Pick<Person, "name" | "title">): string {
+  return `${name}, ${midSentence(title)}`;
+}
+
+/** A sentence used as a headline has no full stop. Two sentences keep theirs. */
+export function asHeadline(sentence: string): string {
+  return /\. /.test(sentence) ? sentence : sentence.replace(/\.$/, "");
+}
+
+export function questionTitle({ decision, sentence, suggestedOrders, firstApproval }: RunDetail): string {
+  const rule = decision?.question?.rule;
+  const { atRisk, found } = decision?.checks.find((check) => check.rule === rule) ?? {};
+  if (suggestedOrders.length === 1) return `No PO number is printed. Is this ${suggestedOrders[0].number}?`;
+  if (suggestedOrders.length > 1) return "No PO number is printed. Which order is this for?";
+  if (rule === "R11") return found?.startsWith("Account") ? "This is not the bank account on file" : "The bank details don't match our record";
+  if (rule === "R10" && atRisk) return `This is ${formatRupees(atRisk)} more than the order has left`;
+  // For the second person, the sentence goes on with what the first one said. The question under the headline says that too.
+  return asHeadline(firstApproval ? sentence.split(` ${firstApproval.person.name} `)[0] : sentence);
+}
+
+/** Many questions start with the reason. The headline or the comparison under it already gives that. */
+export function questionText({ decision, sentence }: RunDetail): string {
+  return decision?.question?.text.replace(sentence, "").trim() ?? "";
+}

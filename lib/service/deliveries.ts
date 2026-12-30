@@ -20,14 +20,20 @@ import { orderView } from "./views/order";
 
 export async function previewDelivery(ws: string, input: DeliveryInput): Promise<DeliveryPreview> {
   const { token, warnings, checked } = await tryOut((q) => deliver(q, ws, input));
-  const onOrder = checked.filter((one) => one.poNumber === input.poNumber || one.before !== one.after);
-  return { token, warnings, invoices: onOrder.map((one) => ({ ...asChange(one), before: one.before! })) };
+  return { token, warnings, invoices: onOrder(checked, input.poNumber) };
 }
 
 /** `token` comes from the preview. If anything about the order changed since then, nothing is saved. */
 export async function recordDelivery(ws: string, input: DeliveryInput, token: string): Promise<DeliveryResult> {
+  const started = Date.now();
   const { grn, checked } = await tx((q) => deliver(q, ws, input, token));
-  return { grn, changed: outcomesChanged(checked), order: await orderView(ws, input.poNumber) };
+  const ms = Date.now() - started;
+  return { grn, changed: outcomesChanged(checked), invoices: onOrder(checked, input.poNumber), ms, order: await orderView(ws, input.poNumber) };
+}
+
+/** Before and after for every open invoice on the order, and for any other one that changed because of it. */
+function onOrder(checked: CheckResult[], poNumber: string): DeliveryPreview["invoices"] {
+  return checked.filter((one) => one.poNumber === poNumber || one.before !== one.after).map((one) => ({ ...asChange(one), before: one.before! }));
 }
 
 async function deliver(q: Query, ws: string, input: DeliveryInput, expectedToken?: string) {

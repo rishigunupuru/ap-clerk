@@ -22,6 +22,16 @@ export function formatCost(microUsd: number): string {
   return `$${(microUsd / 1_000_000).toFixed(3)}`;
 }
 
+/** "Deccan Fasteners Pvt Ltd" -> "Deccan Fasteners". Only comparisons with the invoice and downloads need the full name. */
+export function shortName(company: string): string {
+  return company.replace(/ Pvt Ltd$/, "");
+}
+
+/** For words in the middle of a sentence: "Finance lead" -> "finance lead". "PO number" and "AP reviewer" keep their capitals. */
+export function midSentence(words: string): string {
+  return /^[A-Z]{2}/.test(words) ? words : words[0].toLowerCase() + words.slice(1);
+}
+
 /** "1 check", "3 checks". */
 export function count(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;

@@ -1,79 +1,113 @@
 "use client";
-/** Step 1 of recording a delivery: the supplier's claim on one side, our own count on the other. */
-import { useRef, type FormEvent } from "react";
+/** Step 1 of recording a delivery: the supplier's claim and our own count, side by side. Only our count decides. */
+import { useId, useRef, type FormEvent } from "react";
 import { flushSync } from "react-dom";
-import { Button } from "@/components/button";
-import { TextField } from "@/components/field";
-import { parseQuantity, type DeliveryDraft, type DeliveryErrors, type LineDraft } from "@/lib/client/delivery";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { DecisionCard } from "@/components/ui/card";
+import { TextInput } from "@/components/ui/field";
+import { parseQuantity, type DeliveryErrors, type LineDraft } from "@/lib/client/delivery";
 import { focusOnMount } from "@/lib/client/focus";
-import { countOf } from "@/lib/rules/words";
+import { countOf, number } from "@/lib/rules/words";
 import type { OrderView } from "@/lib/views";
+import type { useDelivery } from "./use-delivery";
+import { personInWords, unitName, type OrderLine } from "./words";
 
 interface DeliveryFormProps {
   order: OrderView;
-  today: string;
-  draft: DeliveryDraft;
-  errors: DeliveryErrors;
+  delivery: ReturnType<typeof useDelivery>;
+  /** What waits for this delivery, e.g. "₹10,08,000". */
+  waiting: string | null;
+  /** True when the form comes back after a preview, so the keyboard follows it. */
   takesFocus: boolean;
-  isChecking: boolean;
-  onChange: (draft: DeliveryDraft) => void;
-  onCheck: () => void;
 }
 
-export function DeliveryForm({ order, today, draft, errors, takesFocus, isChecking, onChange, onCheck }: DeliveryFormProps) {
+export function DeliveryForm({ order, delivery, waiting, takesFocus }: DeliveryFormProps) {
+  const { today, draft, errors, isBusy, problem, changeDraft, check } = delivery;
+  const { receiver } = order;
   const form = useRef<HTMLFormElement>(null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    flushSync(onCheck);
+    flushSync(check);
     form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
   }
 
   function changeLine(lineNo: number, change: Partial<LineDraft>) {
-    onChange({ ...draft, lines: draft.lines.map((line) => (line.lineNo === lineNo ? { ...line, ...change } : line)) });
+    changeDraft({ ...draft, lines: draft.lines.map((line) => (line.lineNo === lineNo ? { ...line, ...change } : line)) });
   }
 
   return (
-    <form ref={form} onSubmit={submit} noValidate>
-      <h2 ref={takesFocus ? focusOnMount : null} tabIndex={-1} className="text-lg font-medium outline-none">What arrived for {order.number}?</h2>
-      <p className="mt-1 mb-5 max-w-[60ch] text-sm text-ink-soft">The challan is the supplier&apos;s delivery note. It is a claim, not proof, so count the goods yourself.</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Challan number" hint="Leave it empty if there was none." maxLength={40} value={draft.challanNo} onChange={(event) => onChange({ ...draft, challanNo: event.target.value })} />
-        <TextField label="Day it arrived" type="date" max={today} error={errors.receivedOn} value={draft.receivedOn} onChange={(event) => onChange({ ...draft, receivedOn: event.target.value })} />
-      </div>
-      {draft.lines.map((line) => <LineFields key={line.lineNo} line={line} order={order} errors={errors} onChange={(change) => changeLine(line.lineNo, change)} />)}
-      <Button type="submit" tone="main" busy={isChecking} className="mt-6">Check what this changes</Button>
-    </form>
+    <div ref={takesFocus ? focusOnMount : null} tabIndex={-1} className="outline-none">
+      <DecisionCard tone="held" icon="package" strip={`For ${personInWords(receiver)}`} stripEnd={waiting && `${waiting} waiting`} title="Record a delivery">
+        <p className="mt-1 text-ink-soft">The challan is only the supplier&apos;s claim. Count the {unitName(order.lines)} yourself: invoices are approved on your count.</p>
+        <form ref={form} onSubmit={submit} noValidate className="mt-4 grid gap-4">
+          <div className="grid grid-cols-2 gap-3">
+            <TextInput label="Challan number" maxLength={40} autoComplete="off" value={draft.challanNo} onChange={(event) => changeDraft({ ...draft, challanNo: event.target.value })} />
+            <TextInput label="Arrived on" type="date" max={today} error={errors.receivedOn} value={draft.receivedOn} onChange={(event) => changeDraft({ ...draft, receivedOn: event.target.value })} />
+          </div>
+          {draft.lines.map((line) => (
+            <LineFields key={line.lineNo} line={line} poLine={order.lines.find(({ lineNo }) => lineNo === line.lineNo)!} errors={errors} onChange={(change) => changeLine(line.lineNo, change)} />
+          ))}
+          {problem && <Banner kind="attention">{problem}</Banner>}
+          <Button type="submit" tone="primary" size="large" loading={isBusy}>Check what this changes</Button>
+        </form>
+        <p className="mt-2 text-xs text-ink-faint">You are standing in for {receiver.name}. Only the receiver can say that goods arrived.</p>
+      </DecisionCard>
+    </div>
   );
 }
 
 interface LineFieldsProps {
   line: LineDraft;
-  order: OrderView;
+  poLine: OrderLine;
   errors: DeliveryErrors;
   onChange: (change: Partial<LineDraft>) => void;
 }
 
-function LineFields({ line, order, errors, onChange }: LineFieldsProps) {
-  const poLine = order.lines.find((one) => one.lineNo === line.lineNo)!;
-  const quantity = { inputMode: "decimal", maxLength: 12, autoComplete: "off", className: "text-right tabular-nums" } as const;
+/** One item, written like a small sum: counted, minus rejected, is accepted. */
+function LineFields({ line, poLine, errors, onChange }: LineFieldsProps) {
+  const says = parseQuantity(line.challanSays);
+  const counted = parseQuantity(line.counted);
+  const accepted = counted === null ? null : counted - (parseQuantity(line.rejected) ?? 0);
+  const difference = says && counted ? counted - says : 0;
   return (
-    <fieldset className="mt-5 border-t border-rule pt-4">
-      <legend className="float-left mb-3 w-full text-sm font-medium">{poLine.description}</legend>
-      <div className="clear-both grid grid-cols-3 gap-3 sm:gap-4">
-        <TextField {...quantity} label="Challan says" hint="Their claim" error={errors[`challanSays-${line.lineNo}`]} value={line.challanSays} onChange={(event) => onChange({ challanSays: event.target.value })} />
-        <TextField {...quantity} label="You counted" hint="Everything that arrived" error={errors[`counted-${line.lineNo}`]} value={line.counted} onChange={(event) => onChange({ counted: event.target.value })} />
-        <TextField {...quantity} label="Rejected" hint="Damaged or wrong" error={errors[`rejected-${line.lineNo}`]} value={line.rejected} onChange={(event) => onChange({ rejected: event.target.value })} />
+    <fieldset className="min-w-0 rounded-md border border-rule">
+      <legend className="float-left w-full border-b border-rule px-3 py-2 font-medium">{poLine.description}</legend>
+      <div className="clear-both grid gap-2 px-3 py-2.5">
+        <Quantity label="Challan says" note="Their claim" error={errors[`challanSays-${line.lineNo}`]} value={line.challanSays} onChange={(challanSays) => onChange({ challanSays })} />
+        <Quantity label="You counted" note="Everything that arrived" isMain error={errors[`counted-${line.lineNo}`]} value={line.counted} onChange={(value) => onChange({ counted: value })} />
+        <Quantity label="Rejected" note="Damaged or wrong" error={errors[`rejected-${line.lineNo}`]} value={line.rejected} onChange={(rejected) => onChange({ rejected })} />
       </div>
-      <p role="status" className="mt-2 text-sm text-ink-soft">{differenceFromChallan(line, poLine)}</p>
+      <p className="flex justify-between border-t border-rule bg-sunken py-2 pr-6 pl-3 font-medium last:rounded-b-md">
+        <span>Accepted</span><output className="tabular-nums">{accepted === null || !(accepted >= 0) ? <span className="font-normal text-ink-faint">Not counted yet</span> : number(accepted)}</output>
+      </p>
+      <p role="status" className="px-3 text-xs text-ink-soft not-empty:border-t not-empty:border-rule not-empty:py-2">
+        {difference !== 0 && !Number.isNaN(difference) && `${countOf(Math.abs(difference), poLine)} ${difference < 0 ? "fewer" : "more"} than the challan says. Only your count is used.`}
+      </p>
     </fieldset>
   );
 }
 
-/** Said at once when the count and the challan don't agree. */
-function differenceFromChallan(line: LineDraft, poLine: OrderView["lines"][number]): string | null {
-  const says = parseQuantity(line.challanSays);
-  const counted = parseQuantity(line.counted);
-  if (!says || !counted || says === counted) return null;
-  return `That is ${countOf(Math.abs(says - counted), poLine)} ${counted < says ? "fewer" : "more"} than the challan says. Only what you counted is used.`;
+interface QuantityProps {
+  label: string;
+  note: string;
+  value: string;
+  error?: string;
+  isMain?: boolean;
+  onChange: (value: string) => void;
+}
+
+/** A label on the left and a number on the right, so the numbers stand under each other. */
+function Quantity({ label, note, value, error, isMain = false, onChange }: QuantityProps) {
+  const id = useId();
+  return (
+    <div className="grid grid-cols-[1fr_7.5rem] items-center gap-x-3 gap-y-1">
+      <label htmlFor={id}><span className="block font-medium">{label}</span><span className="block text-xs text-ink-faint">{note}</span></label>
+      <input id={id} inputMode="numeric" autoComplete="off" maxLength={12} value={value} onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
+        className={`h-9 w-full rounded-md border bg-sheet px-3 text-right tabular-nums hover:border-ink-faint focus-visible:border-accent focus-visible:outline-offset-0 max-lg:h-10 max-lg:text-lg ${error ? "border-problem-dot" : isMain ? "border-accent" : "border-control"}`} />
+      {error && <p id={`${id}-error`} className="col-span-2 text-xs text-problem">{error}</p>}
+    </div>
+  );
 }

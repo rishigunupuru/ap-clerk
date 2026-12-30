@@ -1,69 +1,54 @@
-/** The dashboard: who has to act now, a few figures with a clear meaning, and why invoices stopped. */
+/** The overview: who has to act now, what is held and why, and how the demo's invoices ended. Sample history isn't counted. */
 import { query } from "../../db/client";
 import { listRuns, type ListedRun } from "../../db/runs";
 import { ruleInfo } from "../../rules/catalog";
-import type { RuleId } from "../../types";
+import type { Outcome, RuleId } from "../../types";
 import type { DashboardView } from "../../views";
-import { isSettled } from "../decide";
 import { failStuckRuns } from "../stuck";
+import { listItem, mostUrgentFirst, needsPerson, totalOf } from "./list-item";
+
+/** Why money is held, in a few words. A rule that isn't here can't hold an invoice, or its own name is clear enough. */
+const REASONS: Partial<Record<RuleId, string>> = {
+  R3: "Supplier not approved", R4: "Wrong tax number", R5: "Wrong GST", R7: "No valid order", R8: "Price above the order",
+  R9: "Goods or work not received", R10: "Over the order value", R11: "Bank account doesn't match",
+};
+const OUTCOMES: Outcome[] = ["approved", "held", "needs_review", "blocked", "rejected"];
 
 export async function dashboardView(ws: string): Promise<DashboardView> {
   await failStuckRuns(ws);
-  const [runs, failures] = await Promise.all([listRuns(query, ws), firstAndLastFailures(ws)]);
-  const mine = runs.filter((run) => !run.isHistory);
+  const mine = (await listRuns(query, ws)).filter((run) => !run.isHistory);
   const finished = mine.filter((run) => run.state === "finished");
-  const waiting = finished.filter((run) => !isSettled(run.outcome));
-
-  /** Its main problem was that we had it already, and nobody has let it through. */
-  const isDuplicate = (run: ListedRun) =>
-    ["R6", "R6s"].includes(failures.get(run.id)?.last ?? "") && (run.outcome === "blocked" || run.outcome === "rejected");
+  const waiting = finished.filter(needsPerson);
+  const held = finished.filter((run) => run.outcome === "held");
+  const timed = finished.filter((run) => run.finishedInMs !== null).reverse();
 
   return {
-    needsYou: waiting,
-    past: runs,
-    figures: {
-      processed: finished.length,
-      // Approved the first time the rules ran, so no person had to do anything.
-      approvedAlone: finished.filter((run) => run.outcome === "approved" && run.attempts === 1).length,
-      heldForChecking: totalOf(waiting),
-      duplicatesStopped: totalOf(finished.filter(isDuplicate)),
-      medianSeconds: median(finished.flatMap((run) => (run.finishedInMs === null ? [] : [run.finishedInMs / 1000]))),
-      aiCostMicroUsd: mine.reduce((sum, run) => sum + run.costMicroUsd, 0),
+    invoices: mostUrgentFirst(mine).map(listItem),
+    needsPerson: {
+      ...totalOf(waiting),
+      people: groupBy(waiting, (run) => run.waitingFor!.id).map((group) => ({ person: group[0].waitingFor!, ...totalOf(group) })),
     },
-    whyStopped: whyStopped(finished, failures),
+    held: totalOf(held),
+    heldByReason: groupBy(held, (run) => run.headline!).map((group) => ({
+      rule: group[0].headline!, reason: REASONS[group[0].headline!] ?? ruleInfo(group[0].headline!).name,
+      ...totalOf(group), invoiceNumbers: group.flatMap((run) => run.invoiceNumber ?? []),
+    })).sort((a, b) => b.amount - a.amount),
+    byOutcome: OUTCOMES.map((outcome) => ({ outcome, ...totalOf(finished.filter((run) => run.outcome === outcome)) })).filter((one) => one.count > 0),
+    approvedWithoutHelp: { ...totalOf(finished.filter((run) => run.outcome === "approved" && run.answers === 0)), of: finished.length },
+    duplicates: totalOf(finished.filter(isStoppedDuplicate)),
+    timeToDecision: { typicalSeconds: median(timed.map((run) => run.finishedInMs! / 1000)), invoices: timed.map((run) => ({ runId: run.id, invoiceNumber: run.invoiceNumber, seconds: run.finishedInMs! / 1000 })) },
+    aiCostMicroUsd: mine.reduce((sum, run) => sum + run.costMicroUsd, 0),
   };
 }
 
-interface Failures {
-  /** The main problem at the first check and at the latest one. Null when there was none. */
-  first: RuleId | null;
-  last: RuleId | null;
+/** Its main problem was that we had it already, and nobody has let it through. */
+function isStoppedDuplicate({ mainProblem, outcome }: ListedRun): boolean {
+  return (mainProblem === "R6" || mainProblem === "R6s") && (outcome === "blocked" || outcome === "rejected");
 }
 
-async function firstAndLastFailures(ws: string): Promise<Map<string, Failures>> {
-  const rows = await query<{ runId: string } & Failures>(
-    `select distinct run_id as "runId", first_value(failed[1]) over each_run as first, last_value(failed[1]) over each_run as last
-     from attempts where workspace_id = $1
-     window each_run as (partition by run_id order by n rows between unbounded preceding and unbounded following)`,
-    [ws],
-  );
-  return new Map(rows.map((row) => [row.runId, row]));
-}
-
-/** Counts each invoice once, under the main problem it had when it arrived. */
-function whyStopped(runs: ListedRun[], failures: Map<string, Failures>): DashboardView["whyStopped"] {
-  const reasons = new Map<RuleId, ListedRun[]>();
-  for (const run of runs) {
-    const rule = failures.get(run.id)?.first;
-    if (rule) reasons.set(rule, [...(reasons.get(rule) ?? []), run]);
-  }
-  return [...reasons]
-    .map(([rule, stopped]) => ({ rule, name: ruleInfo(rule).name, count: stopped.length, amount: totalOf(stopped) }))
-    .sort((a, b) => b.count - a.count || b.amount - a.amount);
-}
-
-function totalOf(runs: ListedRun[]): number {
-  return runs.reduce((sum, run) => sum + (run.total ?? 0), 0);
+/** Largest group first. */
+function groupBy(runs: ListedRun[], key: (run: ListedRun) => string): ListedRun[][] {
+  return [...Map.groupBy(runs, key).values()].sort((a, b) => b.length - a.length || totalOf(b).amount - totalOf(a).amount);
 }
 
 function median(values: number[]): number | null {

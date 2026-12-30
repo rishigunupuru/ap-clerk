@@ -41,6 +41,6 @@ export function useRun(id: string) {
   const reload = useCallback(() => setTries((n) => n + 1), []);
 
   // Live progress is newer than the last answer from the server, unless the connection dropped.
-  const stages = live && (!run || live.connection !== "dropped") ? live.stages : run?.stages ?? null;
-  return { run, setRun, stages, startedAt: live?.startedAt, problem, reload };
+  const progress = live && (!run || live.connection !== "dropped") ? live.stages : run?.stages ?? null;
+  return { run, setRun, progress, startedAt: live?.startedAt, fileName: run?.file.name ?? live?.fileName ?? null, problem, reload };
 }

@@ -301,8 +301,18 @@ create index on spend (pool);
 create index on spend (workspace_id);
 `;
 
+/**
+ * Lets us delete what nobody has used for a week, instead of what is a week old. Safe while the earlier version of the
+ * app still runs: it ignores the new column, and a workspace that is already there counts as used today.
+ */
+const ADD_LAST_USED = `
+alter table workspaces add column last_used_at timestamptz not null default now();
+create index on workspaces (last_used_at);
+drop index workspaces_created_at_idx;
+`;
+
 /** To change a table later, add a step here. Never edit a step that has already run in production. */
-const STEPS = [CREATE_TABLES];
+const STEPS = [CREATE_TABLES, ADD_LAST_USED];
 
 const SCHEMA_LOCK = 4207001;
 

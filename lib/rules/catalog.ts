@@ -34,7 +34,7 @@ export const RULES: RuleInfo[] = [
   { id: "R7", name: "Purchase order", ifNot: "held", role: "procurement", secondRole: null,
     sentence: "The purchase order exists, is open and belongs to this supplier." },
   { id: "R7s", name: "Missing PO number", ifNot: "needs_review", role: "ap_reviewer", secondRole: null,
-    sentence: "A PO number is printed. If not, and exactly one open order fits, a person is asked to confirm it." },
+    sentence: "A PO number is printed. If not, and one or more open orders fit, a person is asked which one it is." },
   { id: "R8s", name: "Small price rise", ifNot: "needs_review", role: "buyer", secondRole: null,
     sentence: "Nothing is above the PO price. A rise within 2%, and within ₹5,000 in total for the order, needs one person." },
   { id: "R8", name: "Large price rise", ifNot: "held", role: "buyer", secondRole: "finance_lead",

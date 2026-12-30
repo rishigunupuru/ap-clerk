@@ -2,7 +2,7 @@
 import { COMPANY } from "../demo/data";
 import { applyCorrections } from "../rules/decisions";
 import { findVendor } from "../rules/invoice";
-import type { Facts, PolicySettings } from "../types";
+import type { Facts, OtherInvoice, PolicySettings, PurchaseOrder, Receipt, ServiceConfirmation, Vendor } from "../types";
 import type { Query } from "./client";
 import { listHumanDecisions } from "./decisions";
 import { listOrders } from "./orders";
@@ -34,35 +34,47 @@ export async function loadFacts(
 ): Promise<Facts> {
   const run = await getRun(q, ws, runId);
   if (!run?.reading || !run.quality || !run.file) throw new Error("This invoice has not been read yet");
-  const { sha256 } = run.file;
-  const decisions = await listHumanDecisions(q, ws, runId);
-  const vendors = await listVendors(q, ws);
-  // Found the same way the rules find it, so the facts are always about the supplier the rules will check.
-  const corrected = applyCorrections(run.reading, run.quality, decisions, options.today).reading;
-  const vendor = findVendor(corrected, vendors);
-
-  // A workspace is one small company, so each list is loaded whole and narrowed down here.
-  const purchaseOrders = (await listOrders(q, ws)).filter((order) => order.vendorCode === vendor?.code);
-  const isOurs = ({ poNumber }: { poNumber: string }) => purchaseOrders.some((order) => order.number === poNumber);
-  const receipts = (await listReceipts(q, ws)).filter(isOurs);
-  const serviceConfirmations = (await listServiceConfirmations(q, ws)).filter(isOurs);
-  const others = (await listInvoices(q, ws)).filter((other) =>
-    other.runId !== runId && ((vendor && other.vendorCode === vendor.code) || other.sha256 === sha256));
-
-  return {
-    runId,
-    seq: run.seq,
-    sha256,
+  const invoice = {
+    runId, seq: run.seq, sha256: run.file.sha256, reading: run.reading, quality: run.quality,
+    decisions: await listHumanDecisions(q, ws, runId),
     today: options.today,
-    company: COMPANY,
     settings: options.settings ?? (await livePolicy(q, ws)).settings,
-    reading: run.reading,
-    quality: run.quality,
-    vendors,
+  };
+  // A workspace is one small company, so each list is loaded whole and narrowed down afterwards.
+  return selectFacts(invoice, {
+    vendors: await listVendors(q, ws),
+    orders: await listOrders(q, ws),
+    receipts: await listReceipts(q, ws),
+    serviceConfirmations: await listServiceConfirmations(q, ws),
+    invoices: await listInvoices(q, ws),
+  });
+}
+
+export interface CompanyRecords {
+  vendors: Vendor[];
+  orders: PurchaseOrder[];
+  receipts: Receipt[];
+  serviceConfirmations: ServiceConfirmation[];
+  invoices: OtherInvoice[];
+}
+
+/** Keeps only the records about this invoice's supplier. */
+export function selectFacts(
+  invoice: Pick<Facts, "runId" | "seq" | "sha256" | "today" | "settings" | "reading" | "quality" | "decisions">, records: CompanyRecords,
+): Facts {
+  // Found the same way the rules find it, so the facts are always about the supplier the rules will check.
+  const { reading } = applyCorrections(invoice.reading, invoice.quality, invoice.decisions, invoice.today);
+  const vendor = findVendor(reading, records.vendors);
+  const purchaseOrders = records.orders.filter((order) => order.vendorCode === vendor?.code);
+  const isOurs = ({ poNumber }: { poNumber: string }) => purchaseOrders.some((order) => order.number === poNumber);
+  return {
+    ...invoice,
+    company: COMPANY,
+    vendors: records.vendors,
     purchaseOrders,
-    receipts,
-    serviceConfirmations,
-    others,
-    decisions,
+    receipts: records.receipts.filter(isOurs),
+    serviceConfirmations: records.serviceConfirmations.filter(isOurs),
+    others: records.invoices.filter((other) =>
+      other.runId !== invoice.runId && ((vendor && other.vendorCode === vendor.code) || other.sha256 === invoice.sha256)),
   };
 }

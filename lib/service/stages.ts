@@ -1,7 +1,11 @@
-/** Turns a decision into the last five of the seven stages: what each group of rules found, in one sentence. */
+/** The seven stages as they are saved. The last five come from the decision: what each group of rules found, in one sentence. */
 import { WAITING_STAGES } from "../client/stages";
+import type { NewEvent } from "../db/events";
 import { PEOPLE } from "../demo/data";
+import type { Mime } from "../reading";
+import { ruleInfo } from "../rules/catalog";
 import type { Decision, Outcome, RuleId, Stage, StageKey, StageStatus } from "../types";
+import { pageCount } from "./reading-words";
 
 /** The rules behind each stage. The first one speaks for the stage when nothing is wrong. */
 const RULES_OF: [StageKey, RuleId[]][] = [
@@ -11,6 +15,11 @@ const RULES_OF: [StageKey, RuleId[]][] = [
   ["payment", ["R11", "R12", "R13"]],
 ];
 
+/** The step where a rule is checked. */
+export function stepOf(rule: RuleId): StageKey {
+  return RULES_OF.find(([, rules]) => rules.includes(rule))![0];
+}
+
 export const OUTCOME_WORDS: Record<Outcome, string> = {
   approved: "Approved for payment", held: "Held", needs_review: "Needs review", blocked: "Blocked", rejected: "Rejected",
 };
@@ -18,6 +27,11 @@ export const OUTCOME_WORDS: Record<Outcome, string> = {
 export function stage(key: StageKey, status: StageStatus, summary: string | null = null, ms: number | null = null): Stage {
   const { name } = WAITING_STAGES.find((one) => one.key === key)!;
   return { key, name, status, summary, ms };
+}
+
+export function receiveStage(mime: Mime, pages: number, bytes: number, ms: number): Stage {
+  const kind = { "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG" }[mime];
+  return stage("receive", "done", `${kind}, ${pageCount(pages)}, ${Math.ceil(bytes / 1024)} KB.`, ms);
 }
 
 /** The rules together take about a millisecond, so the time spent on records is shown at the last stage. */
@@ -36,4 +50,10 @@ export function checkStages(decision: Decision, ms: number): Stage[] {
   const person = PEOPLE.find((one) => one.id === decision.question?.personId);
   const next = person ? ` ${person.name}, ${person.title}, is asked next.` : "";
   return [...groups, stage("decide", "done", `${OUTCOME_WORDS[decision.outcome]}.${next}`, ms)];
+}
+
+/** The line on the timeline that says what the rules decided. */
+export function decidedBy(decision: Decision): Omit<NewEvent, "runId"> {
+  const who = decision.headline ? ruleInfo(decision.headline).name : "All checks";
+  return { whoKind: "rule", who, text: decision.sentence };
 }

@@ -1,8 +1,6 @@
 /** A new policy: read, tested on past invoices, approved by someone else, and only then used. */
 import { expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "@/lib/demo/data";
-import { listPolicyVersions } from "@/lib/db/policies";
-import { query } from "@/lib/db/client";
 import type { PolicyPage } from "@/lib/views";
 import { fileFor } from "../support/replay";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
@@ -43,12 +41,12 @@ it("testing shows what would have ended differently, and changes nothing", async
   const before = [await visitor.run(messy.id), await visitor.run(clean.id)];
 
   const { test } = await visitor.post<PolicyPage>("/api/policy/test", { id: draft!.id });
-  expect(test).toEqual({
-    tested: 2,
+  expect({ ...test, changes: test!.changes.filter((one) => !one.isHistory) }).toEqual({
+    tested: 7, history: 5,
     changes: [
-      { runId: messy.id, invoiceNumber: "NOS-360", vendorName: "Nimbus Office Systems Pvt Ltd", total: 8_968_000, before: "approved", after: "rejected",
+      { runId: messy.id, invoiceNumber: "NOS-360", vendorName: "Nimbus Office Systems Pvt Ltd", total: 8_968_000, before: "approved", after: "rejected", isHistory: false,
         sentence: "No PO number is printed, and the policy says to reject these. The supplier can send it again with the PO number." },
-      { runId: clean.id, invoiceNumber: "DF/2612", vendorName: "Deccan Fasteners Pvt Ltd", total: 12_036_000, before: "approved", after: "needs_review",
+      { runId: clean.id, invoiceNumber: "DF/2612", vendorName: "Deccan Fasteners Pvt Ltd", total: 12_036_000, before: "approved", after: "needs_review", isHistory: false,
         sentence: "₹1,20,360 is above ₹1,00,000, so the finance lead must sign it off." },
     ],
     untested: ["Small price rise", "Invoice age"],
@@ -56,14 +54,33 @@ it("testing shows what would have ended differently, and changes nothing", async
   expect([await visitor.run(messy.id), await visitor.run(clean.id)]).toEqual(before);
 });
 
+it("a new visitor can test a policy at once, on the starting queue and the sample history", async () => {
+  const visitor = new Visitor("examples");
+  const { draft } = await draftOf(visitor, "Invoices above ₹1,00,000 need the finance lead.");
+  const { test } = await visitor.post<PolicyPage>("/api/policy/test", { id: draft!.id });
+  expect(test).toMatchObject({ tested: 14, history: 5, untested: [] });
+  expect(test!.changes.map((one) => [one.invoiceNumber, one.before, one.after, one.isHistory])).toEqual([
+    ["CFS/041", "approved", "needs_review", true], ["CFS/058", "approved", "needs_review", true],
+    ["NOS-310", "approved", "needs_review", true], ["INV-1987", "approved", "needs_review", true],
+    ["DF/2612", "approved", "needs_review", false],
+  ]);
+  expect(test!.changes[0].sentence).toBe("₹3,54,000 is above ₹1,00,000, so the finance lead must sign it off.");
+});
+
+it("says that a check is always on, whatever the sentence asks for", async () => {
+  const { draft } = await draftOf(new Visitor());
+  const effects = draft!.sentences.filter((sentence) => sentence.status === "always_on").map((sentence) => sentence.effect);
+  expect(new Set(effects)).toEqual(new Set(["This check is always on, and no policy can switch it off"]));
+});
+
 it("goes live only when a different person approves it, and old decisions keep their version", async () => {
   const visitor = new Visitor();
   const [clean] = await visitor.example("clean");
   const { draft } = await draftOf(visitor);
-  const { live, draft: left } = await approve(visitor, draft!.id);
+  const { live, draft: left, versions } = await approve(visitor, draft!.id);
   expect(live).toMatchObject({ id: draft!.id, version: 2, status: "live", author: { name: "Asha" }, approver: { name: "Farhan" } });
   expect(left).toBeNull();
-  expect(await listPolicyVersions(query, visitor.id)).toMatchObject([{ version: 2, status: "live" }, { version: 1, status: "old" }]);
+  expect(versions).toMatchObject([{ version: 2, status: "live" }, { version: 1, status: "old" }]);
 
   // Checked before the policy, so it stays approved, even when someone checks it again.
   await visitor.post(`/api/runs/${clean.id}/recheck`);

@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { PEOPLE } from "../demo/data";
 import { findVendor } from "../rules/invoice";
 import type {
-  Decision, Facts, Outcome, OtherInvoice, Paise, Reading, ReadingQuality, ReadResult, RuleId, RunState, Stage,
+  AiUsage, Check, Decision, Facts, OtherInvoice, Outcome, Paise, Person, Question, Reading, ReadingQuality, ReadResult, RuleId, RunState, Stage,
+  StageKey, StageStatus,
 } from "../types";
-import type { RunListItem } from "../views";
 import type { Query } from "./client";
 import { storable } from "./storable";
 import { listVendors } from "./vendors";
@@ -41,12 +41,17 @@ export async function saveReading(q: Query, ws: string, runId: string, result: R
        invoice_number = $9, invoice_date = $10, po_number = $11, taxable = $12, total = $13,
        challan_numbers = $14, service_month = $15, vendor_code = $16
      where workspace_id = $1 and id = $2`,
-    [ws, runId, JSON.stringify(reading), JSON.stringify(quality), source, usage[0]?.model ?? null,
+    [ws, runId, JSON.stringify(reading), JSON.stringify(quality), source, modelsOf(usage),
       usage.reduce((sum, u) => sum + u.ms, 0), usage.reduce((sum, u) => sum + u.costMicroUsd, 0),
       reading.invoiceNumber.value, reading.invoiceDate.value, reading.poNumber.value, reading.taxable.value,
       reading.total.value, reading.challanNumbers.flatMap((c) => c.value ?? []), reading.serviceMonth.value,
       vendor?.code ?? null],
   );
+}
+
+/** "claude-haiku-5-5 and claude-sonnet-5-6" for a scan, which two models read. Null when nothing was read. */
+export function modelsOf(usage: AiUsage[]): string | null {
+  return [...new Set(usage.map((one) => one.model))].join(" and ") || null;
 }
 
 /** The system failed, not the invoice. Only a run that is still going can fail. */
@@ -111,28 +116,64 @@ export async function listStages(q: Query, ws: string, runId: string): Promise<S
   );
 }
 
-/** `attempts` is how many times the rules ran. An invoice approved on the first one needed no person. */
-export type ListedRun = RunListItem & { attempts: number };
+/** One invoice for lists and figures. The views turn it into what a screen shows. */
+export interface ListedRun {
+  id: string;
+  vendorName: string | null;
+  invoiceNumber: string | null;
+  invoiceDate: string | null;
+  poNumber: string | null;
+  total: Paise | null;
+  billed: OtherInvoice["billed"];
+  state: RunState;
+  outcome: Outcome | null;
+  headline: RuleId | null;
+  /** The same as `headline`, but a rejected invoice keeps it. It is what the invoice was rejected for. */
+  mainProblem: RuleId | null;
+  sentence: string;
+  question: Question | null;
+  /** The check behind `headline`. */
+  headlineCheck: Check | null;
+  waitingFor: Person | null;
+  stages: Partial<Record<StageKey, StageStatus>>;
+  createdAt: string;
+  finishedInMs: number | null;
+  costMicroUsd: number;
+  exampleKey: string | null;
+  isHistory: boolean;
+  /** How many times the rules ran. */
+  attempts: number;
+  /** How many times a person answered a question about it. */
+  answers: number;
+}
 
 /** Every invoice in the workspace, newest first. Runs archived by starting an example again are left out. */
 export async function listRuns(q: Query, ws: string): Promise<ListedRun[]> {
-  const rows = await q<Omit<ListedRun, "waitingFor"> & { waitingForId: string | null }>(
+  const rows = await q<Omit<ListedRun, "waitingFor">>(
     `select r.id, coalesce(v.name, r.reading #>> '{supplierName,value}') as "vendorName",
-            r.invoice_number as "invoiceNumber", r.po_number as "poNumber", r.total, r.state, r.outcome, r.headline,
-            r.sentence, r.decision #>> '{question,personId}' as "waitingForId", r.created_at as "createdAt",
-            r.finished_in_ms as "finishedInMs", r.ai_cost_micro as "costMicroUsd", r.example_key as "exampleKey",
-            r.is_history as "isHistory",
-            (select count(*) from attempts a where a.workspace_id = r.workspace_id and a.run_id = r.id) as attempts
+            r.invoice_number as "invoiceNumber", r.invoice_date as "invoiceDate", r.po_number as "poNumber", r.total, r.billed,
+            r.state, r.outcome, r.headline, r.decision #>> '{failed,0}' as "mainProblem", coalesce(nullif(r.sentence, ''), r.error_message, '') as sentence,
+            nullif(r.decision -> 'question', 'null') as question,
+            jsonb_path_query_first(r.decision, '$.checks[*] ? (@.rule == $rule)', jsonb_build_object('rule', r.headline)) as "headlineCheck",
+            r.created_at as "createdAt", r.finished_in_ms as "finishedInMs", r.ai_cost_micro as "costMicroUsd",
+            r.example_key as "exampleKey", r.is_history as "isHistory",
+            coalesce((select jsonb_object_agg(s.key, s.status) from run_stages s where s.workspace_id = r.workspace_id and s.run_id = r.id), '{}') as stages,
+            (select count(*) from attempts a where a.workspace_id = r.workspace_id and a.run_id = r.id) as attempts,
+            (select count(*) from decisions d where d.workspace_id = r.workspace_id and d.run_id = r.id) as answers
      from runs r
      left join vendors v on v.workspace_id = r.workspace_id and v.code = r.vendor_code
      where r.workspace_id = $1 and not r.archived
      order by r.created_at desc, r.seq desc`,
     [ws],
   );
-  return rows.map(({ waitingForId, ...row }) => ({
-    ...row,
-    waitingFor: PEOPLE.find((person) => person.id === waitingForId) ?? null,
-  }));
+  return rows.map((row) => ({ ...row, waitingFor: PEOPLE.find((person) => person.id === row.question?.personId) ?? null }));
+}
+
+/** How many invoices wait for a person now. Nobody has to act on a blocked one. */
+export async function countWaiting(q: Query, ws: string): Promise<number> {
+  const [{ count }] = await q<{ count: number }>(
+    "select count(*) from runs where workspace_id = $1 and not archived and outcome in ('held', 'needs_review')", [ws]);
+  return count;
 }
 
 /** Every invoice that counts, reduced to what the rules need. Archived runs and runs that failed don't count. */
@@ -159,13 +200,14 @@ export interface PastDecision {
   outcome: Outcome;
   headline: RuleId | null;
   facts: Facts;
+  isHistory: boolean;
 }
 
-/** Past decisions with the facts they were based on, for testing a new policy. Sample history has no facts. */
+/** Past decisions with the facts they were based on, for testing a new policy. Sample history is included. */
 export async function listPastDecisions(q: Query, ws: string): Promise<PastDecision[]> {
   return q<PastDecision>(
     `select r.id as "runId", v.name as "vendorName", r.invoice_number as "invoiceNumber", r.total,
-            r.outcome, r.headline, r.facts
+            r.outcome, r.headline, r.facts, r.is_history as "isHistory"
      from runs r
      left join vendors v on v.workspace_id = r.workspace_id and v.code = r.vendor_code
      where r.workspace_id = $1 and not r.archived and r.facts is not null

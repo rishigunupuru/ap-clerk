@@ -15,7 +15,7 @@ it("creates everything once when five functions start together", async () => {
   }
   await Promise.all(functions.map((f) => f.ensureSchema()));
 
-  expect(await query("select steps_done from schema_version")).toEqual([{ steps_done: 1 }]);
+  expect(await query("select steps_done from schema_version")).toEqual([{ steps_done: 2 }]);
   const tables = await query<{ name: string }>(
     "select table_name as name from information_schema.tables where table_schema = current_schema()");
   expect(tables.map((t) => t.name).sort()).toEqual([
@@ -23,6 +23,21 @@ it("creates everything once when five functions start together", async () => {
     "purchase_orders", "receipt_lines", "receipts", "run_stages", "runs", "schema_version", "service_confirmations",
     "spend", "vendor_changes", "vendors", "workspaces",
   ]);
+});
+
+it("brings a database from the first version up to date without losing anything", async () => {
+  const ws = await newWorkspace();
+  // Back to how the first version left it.
+  await query("alter table workspaces drop column last_used_at");
+  await query("create index on workspaces (created_at)");
+  await query("update schema_version set steps_done = 1");
+
+  vi.resetModules();
+  await (await import("../../lib/db/schema")).ensureSchema();
+
+  expect(await query("select steps_done from schema_version")).toEqual([{ steps_done: 2 }]);
+  expect(await query("select last_used_at > now() - interval '1 minute' as recent from workspaces where id = $1", [ws])).toEqual([{ recent: true }]);
+  expect(await query("select count(*) from runs where workspace_id = $1", [ws])).toEqual([{ count: 5 }]);
 });
 
 it("refuses rows that would break a promise", async () => {

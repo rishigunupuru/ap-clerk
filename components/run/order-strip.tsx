@@ -1,84 +1,120 @@
-/** Ordered, received, already billed, this invoice: four figures drawn to the same scale, so a gap is easy to see. */
+/** Ordered, received, already billed and this invoice, drawn to one scale, so a gap or an overrun is easy to see. */
 import Link from "next/link";
-import { Figures } from "@/components/figures";
-import { Panel } from "@/components/panel";
-import { Table, Td, Th } from "@/components/table";
+import { BarRow, type BarPart } from "@/components/ui/bar-row";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Row, Table, Td, Th } from "@/components/ui/table";
+import { midSentence } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
-import { countOf } from "@/lib/rules/words";
-import type { Decision, Paise } from "@/lib/types";
+import { countOf, number } from "@/lib/rules/words";
+import type { Decision } from "@/lib/types";
 import type { OrderStripLine, RunDetail } from "@/lib/views";
 
 type Order = NonNullable<RunDetail["order"]>;
 
 export function OrderStrip({ order, decision }: { order: Order; decision: Decision }) {
-  const matchNotes = decision.lineMatches.filter((match) => match.how === "bundle" || match.how === "person" || match.how === "none");
+  // Said when one invoice line covers the whole order, when a person matched it, or when it isn't on the order.
+  const notes = decision.lineMatches.filter(({ how }) => how === "bundle" || how === "person" || how === "none").map(({ note }) => note);
   return (
-    <Panel title={`Order ${order.number}`} aside={<Link href={`/orders/${order.number}`} className="text-accent underline underline-offset-4">Open the order</Link>}>
-      <p className="mb-4 text-sm text-ink-soft">
-        {order.title}. {formatRupees(order.value)} before tax, {order.usedBefore > 0 ? `${formatRupees(order.usedBefore)} already billed.` : "nothing billed before this."}
-      </p>
-      {order.kind === "service" && <ServiceFigures order={order} thisInvoice={decision.ledger.taxable} />}
-      {order.kind === "goods" && (order.lines.length === 1 ? <GoodsLine line={order.lines[0]} /> : <GoodsTable lines={order.lines} />)}
-      {matchNotes.map((match) => <p key={match.invoiceLineNo} className="mt-3 text-sm text-ink-soft">{match.note}</p>)}
-    </Panel>
+    <Card>
+      <CardHeader title={`${order.number}, ${midSentence(order.title)}`} end={<Link href={`/orders/${order.number}`} className="font-medium text-accent hover:underline">Open the order</Link>} />
+      {order.kind === "service" && <ServiceBars order={order} billed={decision.ledger.taxable} />}
+      {order.kind === "goods" && (order.lines.length === 1 ? <GoodsBars line={order.lines[0]} /> : <GoodsTable lines={order.lines} />)}
+      {notes.length > 0 && <p className="border-t border-rule px-4 py-2.5 text-ink-soft">{notes.join(" ")}</p>}
+    </Card>
   );
 }
 
-function GoodsLine({ line }: { line: OrderStripLine }) {
-  const over = Math.max(0, Math.min(line.thisInvoice, line.billedBefore + line.thisInvoice - line.accepted));
-  const priceDiffers = line.invoicePrice !== null && line.invoicePrice !== line.poPrice;
-  const figure = (label: string, value: number) => ({ label, value, text: value.toLocaleString("en-IN") });
+function GoodsBars({ line }: { line: OrderStripLine }) {
+  const { ordered, accepted, rejected, billedBefore, thisInvoice } = line;
   return (
-    <>
-      <p className="mb-3 flex flex-wrap justify-between gap-x-4 text-sm">
-        <span className="font-medium">{line.description}</span>
-        <span className="tabular-nums text-ink-soft">
-          {priceDiffers ? `${formatRupees(line.invoicePrice!)} on the invoice, ${formatRupees(line.poPrice)} on the order` : `${formatRupees(line.poPrice)} per ${line.unit}`}
-        </span>
-      </p>
-      <Figures figures={[
-        figure("Ordered", line.ordered),
-        figure("Received", line.accepted),
-        figure("Already billed", line.billedBefore),
-        { ...figure("This invoice", line.thisInvoice), over, isMain: true },
-      ]} />
-      {over > 0 && <p className="mt-3 text-sm">{countOf(over, line)} {line.billedBefore > 0 ? "more than was received and not yet billed." : "billed but not received."}</p>}
-      {line.rejected > 0 && <p className="mt-1 text-sm text-ink-soft">{countOf(line.rejected, line)} arrived but not accepted.</p>}
-    </>
+    <Bars
+      total={Math.max(ordered, accepted, billedBefore + thisInvoice)}
+      write={(quantity) => countOf(quantity, line)}
+      rows={[
+        { name: "Ordered", parts: [{ key: "ordered", label: "", value: ordered }] },
+        { name: "Received", parts: [{ key: "received", label: "", value: accepted, tone: "accent" }], empty: "None yet" },
+      ]}
+      billedBefore={billedBefore}
+      thisInvoice={thisInvoice}
+      limit={accepted}
+      words={{ covered: "all received", over: "more than were received", label: "Not received" }}
+      note={rejected > 0 ? `${countOf(rejected, line)} arrived but weren't accepted.` : undefined}
+    />
   );
 }
 
-/** An order with several lines is easier to scan as a table. */
+/** A service has nothing to count, so the same bars are drawn in rupees. */
+function ServiceBars({ order, billed }: { order: Order; billed: number }) {
+  return (
+    <Bars
+      total={Math.max(order.value, order.usedBefore + billed)}
+      write={formatRupees}
+      rows={[{ name: "Order value", parts: [{ key: "value", label: "", value: order.value }] }]}
+      billedBefore={order.usedBefore}
+      thisInvoice={billed}
+      limit={order.value}
+      words={{ covered: "within the order", over: "more than the order has left", label: "Over" }}
+      note="Amounts are before tax."
+    />
+  );
+}
+
+interface BarsProps {
+  /** What the full width stands for. */
+  total: number;
+  write: (value: number) => string;
+  /** What this invoice is measured against. */
+  rows: { name: string; parts: BarPart[]; empty?: string }[];
+  billedBefore: number;
+  thisInvoice: number;
+  /** Everything billed beyond this is a problem. */
+  limit: number;
+  /** For the sentence when all is covered, for the sentence when it isn't, and for the part of the bar that is too much. */
+  words: { covered: string; over: string; label: string };
+  note?: string;
+}
+
+function Bars({ total, write, rows, billedBefore, thisInvoice, limit, words, note }: BarsProps) {
+  const covered = Math.min(thisInvoice, Math.max(0, limit - billedBefore));
+  const over = thisInvoice - covered;
+  const billed: BarPart[] = [
+    { key: "before", label: "Earlier invoices", value: billedBefore },
+    { key: "covered", label: "This invoice", value: covered, tone: "approved" },
+    { key: "over", label: covered > 0 ? words.label : "This invoice", value: over, tone: "held" },
+  ];
+  return (
+    <div className="space-y-2.5 px-4 pb-4">
+      {rows.map(({ name, parts, empty }) => <BarRow key={name} name={name} empty={empty} total={total} parts={parts.map((part) => ({ ...part, label: write(part.value) }))} />)}
+      <BarRow name="Billed" total={total} parts={billed.map((part) => labelled(part, total, write))} />
+      <p className="text-ink-soft sm:pl-[7.5rem]">
+        {billedBefore > 0 && `${write(billedBefore)} on earlier invoices. `}
+        This invoice bills {write(thisInvoice)}, {over > 0 ? <b className="font-medium text-held">{write(over)} {words.over}</b> : words.covered}.
+        {note && ` ${note}`}
+      </p>
+    </div>
+  );
+}
+
+/** A part too narrow for words stays empty. The sentence under the bars gives its number. */
+function labelled(part: BarPart, total: number, write: (value: number) => string): BarPart {
+  const share = part.value / total;
+  return { ...part, label: share < 0.14 ? "" : part.label, text: share < 0.3 ? undefined : write(part.value) };
+}
+
+/** An order with several lines is easier to read as a table. */
 function GoodsTable({ lines }: { lines: OrderStripLine[] }) {
   return (
-    <Table label="Ordered, received and billed, for each line of the order">
-      <thead>
-        <tr><Th>Order line</Th><Th number>Ordered</Th><Th number>Received</Th><Th number>Already billed</Th><Th number>This invoice</Th></tr>
-      </thead>
-      <tbody>
-        {lines.map((line) => (
-          <tr key={line.lineNo}>
-            <Td>{line.description}</Td>
-            {[line.ordered, line.accepted, line.billedBefore, line.thisInvoice].map((figure, i) => <Td key={i} number>{figure.toLocaleString("en-IN")}</Td>)}
-          </tr>
-        ))}
-      </tbody>
+    <Table label="Ordered, received and billed for each line of the order" className="max-md:border-t max-md:border-rule"
+      head={<><Th>Order line</Th><Th number>Ordered</Th><Th number>Received</Th><Th number>Billed before</Th><Th number>This invoice</Th></>}>
+      {lines.map((line) => (
+        <Row key={line.lineNo}>
+          <Td wide className="font-medium">{line.description}</Td>
+          <Td number wide label="Ordered">{number(line.ordered)}</Td>
+          <Td number wide label="Received">{number(line.accepted)}</Td>
+          <Td number wide label="Billed before">{number(line.billedBefore)}</Td>
+          <Td number wide label="This invoice">{number(line.thisInvoice)}</Td>
+        </Row>
+      ))}
     </Table>
-  );
-}
-
-/** Services have no goods to count, so the same strip is drawn in rupees. */
-function ServiceFigures({ order, thisInvoice }: { order: Order; thisInvoice: Paise }) {
-  const over = Math.max(0, order.usedBefore + thisInvoice - order.value);
-  const figure = (label: string, value: number) => ({ label, value, text: formatRupees(value) });
-  return (
-    <>
-      <Figures figures={[
-        figure("Order value", order.value),
-        figure("Already billed", order.usedBefore),
-        { ...figure("This invoice", thisInvoice), over, isMain: true },
-      ]} />
-      {over > 0 && <p className="mt-3 text-sm">{formatRupees(over)} more than the order has left.</p>}
-    </>
   );
 }

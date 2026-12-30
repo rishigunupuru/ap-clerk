@@ -1,18 +1,22 @@
 /**
- * What the company has received but not yet approved for payment, for finance to review at month-end.
+ * A draft of the month-end accrual: what the company has received that isn't on an approved invoice yet.
  * Goods: accepted minus billed on approved invoices, at the order's price. Services: confirmed minus approved, by month.
+ * Every row is one suggested journal line. Finance reviews it, and nothing is booked here.
  */
 import { query } from "../../db/client";
 import { listOrders } from "../../db/orders";
 import { listReceipts, listServiceConfirmations } from "../../db/receipts";
 import { listInvoices } from "../../db/runs";
 import { listVendors } from "../../db/vendors";
-import { countOf, monthName } from "../../rules/words";
+import { debitAccountFor, RECEIVED_NOT_INVOICED } from "../../demo/accounts";
+import { formatRupees } from "../../money";
+import { countOf, dateText, list, monthName } from "../../rules/words";
 import type { Decision, OtherInvoice } from "../../types";
 import type { MonthEndView } from "../../views";
 import { todayInIndia } from "../clock";
 import { OUTCOME_WORDS } from "../stages";
 import { approvedOn, billedBy, countReceived } from "./figures";
+import { ordersToConfirm } from "./list-item";
 
 const NOT_INCLUDED = [
   "GST. All amounts are before tax.",
@@ -20,6 +24,7 @@ const NOT_INCLUDED = [
   "Anything already approved for payment.",
   "Closed orders.",
   "Price rises. Every line uses the price on the order.",
+  "A decision whether furniture and equipment is an asset or an expense. Finance decides that.",
 ];
 
 export async function monthEndView(ws: string): Promise<MonthEndView> {
@@ -41,17 +46,44 @@ export async function monthEndView(ws: string): Promise<MonthEndView> {
         const amount = parts.reduce((sum, one) => sum + one.amount, 0) - billed;
         if (amount <= 0) return [];
         const sameMonth = waiting.filter((one) => one.decision.ledger.serviceMonth === month);
-        return [{ ...base, what: `${order.title}, ${monthName(month)}`, quantity: billed > 0 ? "Part of 1 month" : "1 month", amount, ...whyWaiting(sameMonth) }];
+        return [{
+          ...base, what: `${order.title}, ${monthName(month)}`, quantity: billed > 0 ? "Part of 1 month" : "1 month", amount, ...whyWaiting(sameMonth),
+          debitAccount: debitAccountFor(order.lines[0].itemCode),
+          calculation: billed > 0 ? `${formatRupees(amount + billed)} confirmed - ${formatRupees(billed)} approved` : `${formatRupees(amount)} confirmed`,
+          evidence: `Confirmed by ${list([...new Set(parts.map((one) => one.confirmedBy))])}`,
+        }];
       });
     }
     const received = receipts.filter((receipt) => receipt.poNumber === order.number);
     return order.lines.flatMap((line) => {
       const left = countReceived(received, line).accepted - billedBy(approved, line.lineNo);
-      return left <= 0 ? [] : [{ ...base, what: line.description, quantity: countOf(left, line), amount: Math.round(left * line.unitPrice), ...whyWaiting(waiting) }];
+      if (left <= 0) return [];
+      const grns = received.filter((receipt) => receipt.lines.some((one) => one.lineNo === line.lineNo && one.acceptedQty > 0));
+      return [{
+        ...base, what: line.description, quantity: countOf(left, line), amount: Math.round(left * line.unitPrice), ...whyWaiting(waiting),
+        debitAccount: debitAccountFor(line.itemCode),
+        calculation: `${countOf(left, line)} x ${formatRupees(line.unitPrice)}`,
+        evidence: list(grns.map((receipt) => `${receipt.grn}, ${dateText(receipt.receivedOn)}`)),
+      }];
     });
   });
-  return { asOf: todayInIndia(), total: rows.reduce((sum, row) => sum + row.amount, 0), rows, notIncluded: NOT_INCLUDED };
+  const asOf = todayInIndia();
+  const [year, month] = asOf.split("-").map(Number);
+  const accounts = Map.groupBy(rows, (row) => row.debitAccount);
+  return {
+    asOf, status: "draft", period: asOf.slice(0, 7), postingDate: isoDate(year, month, 0), reversesOn: isoDate(year, month, 1),
+    total: totalOf(rows), creditAccount: RECEIVED_NOT_INVOICED, rows,
+    debits: [...accounts].map(([account, ofAccount]) => ({ account, amount: totalOf(ofAccount) })).sort((a, b) => b.amount - a.amount),
+    notIncluded: NOT_INCLUDED,
+  };
 }
+
+/** JavaScript counts months from 0, so 12 means next January. Day 0 is the day before the 1st: the last day of December. */
+function isoDate(year: number, month: number, day: number): string {
+  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+}
+
+const totalOf = (rows: { amount: number }[]) => rows.reduce((sum, row) => sum + row.amount, 0);
 
 interface OpenDecision { runId: string; invoiceNumber: string | null; decision: Decision }
 
@@ -66,7 +98,7 @@ async function openDecisions(ws: string): Promise<OpenDecision[]> {
 
 /** On this order, or waiting for someone to confirm that it is. */
 function isFor({ poNumber, question }: Decision, order: string): boolean {
-  return poNumber === order || Boolean(question?.choices.some(({ action }) => action.type === "confirm_po" && action.poNumber === order));
+  return poNumber === order || ordersToConfirm(question).includes(order);
 }
 
 function serviceMonth(invoice: OtherInvoice): string | undefined {

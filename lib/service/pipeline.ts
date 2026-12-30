@@ -6,13 +6,13 @@ import { query, tx } from "../db/client";
 import { addEvent } from "../db/events";
 import { failRun, saveReading, saveStage } from "../db/runs";
 import type { Workspace } from "../db/workspace";
-import { formatRupees } from "../money";
 import { ReadError } from "../reading";
 import type { ReadResult, Stage, StreamEvent } from "../types";
 import { checkWithOthers, lockInvoice } from "./decide";
 import { ServiceError } from "./errors";
 import type { Received } from "./intake";
 import { readFile } from "./reader";
+import { howItWasRead, whatWasRead } from "./reading-words";
 import { stage } from "./stages";
 
 type Emit = (event: StreamEvent) => void;
@@ -38,8 +38,8 @@ async function processOne(workspace: Workspace, { runId, file, receive }: Receiv
     await show(stage("read", "running"));
     const result = await readFile(workspace, file, (progress) => tell(stage("read", "running", `${progress}.`)));
     await saveReading(query, ws, runId, result);
-    await addEvent(query, ws, { runId, whoKind: "ai", who: "Claude", text: `${howItWasRead(result)}.` });
-    await show(stage("read", "done", describeReading(result), Date.now() - started));
+    await addEvent(query, ws, { runId, whoKind: "ai", who: "Claude", text: `${describe(result)}.` });
+    await show(stage("read", "done", `${describe(result)}. ${whatWasRead(result)}.`, Date.now() - started));
 
     current = "check_reading";
     await show(stage("check_reading", "running"));
@@ -66,15 +66,6 @@ function messageFor(error: unknown): string {
   return "Something went wrong on our side. The invoice is kept, so you can try again.";
 }
 
-function howItWasRead({ source, quality: { pages, readings } }: ReadResult): string {
-  if (source === "saved") return "Live reading wasn't possible, so an earlier real reading of this same file was used";
-  const size = pages === 1 ? "1 page" : `${pages} pages`;
-  return readings === 2 ? `Read ${size} twice, because it is a scan` : `Read ${size}`;
-}
-
-/** "Read 1 page. 1 line, ₹89,680 in total." */
-function describeReading(result: ReadResult): string {
-  const { lines, total } = result.reading;
-  const count = lines.length === 1 ? "1 line" : `${lines.length} lines`;
-  return `${howItWasRead(result)}. ${count}, ${total.value === null ? "no total found" : `${formatRupees(total.value)} in total`}.`;
+function describe({ source, quality }: ReadResult): string {
+  return source === "saved" ? "Live reading wasn't possible, so an earlier real reading of this same file was used" : howItWasRead(quality);
 }

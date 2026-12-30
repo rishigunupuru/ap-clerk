@@ -8,12 +8,15 @@ import { WAITING_STAGES } from "../../client/stages";
 import { PEOPLE } from "../../demo/data";
 import { applyCorrections } from "../../rules/decisions";
 import type { ActionType, Decision, Facts, HumanDecision, RuleId } from "../../types";
-import type { RunDetail } from "../../views";
+import type { OriginalInvoice, RunDetail } from "../../views";
 import { buttonWords, reasonIn } from "../action-words";
 import { todayInIndia } from "../clock";
 import { noSuchInvoice } from "../errors";
 import { failStuckRuns } from "../stuck";
-import { approvedOn, billedBy, countReceived } from "./figures";
+import { compareChecks } from "./checks";
+import { approvedOn, billedBy, countReceived, usedOn } from "./figures";
+import { stepsOf, stoppedAt } from "./steps";
+import { suggestedOrders } from "./suggested-orders";
 
 export async function runView(ws: string, runId: string): Promise<RunDetail> {
   await failStuckRuns(ws);
@@ -27,11 +30,21 @@ export async function runView(ws: string, runId: string): Promise<RunDetail> {
   const { decision } = run;
   const read = run.reading && run.quality ? applyCorrections(run.reading, run.quality, answers, facts?.today ?? todayInIndia()) : null;
   const vendor = facts?.vendors.find((one) => one.code === run.vendorCode);
+  const original = facts && decision ? await originalOf(ws, facts, decision) : null;
+  // Names come from the code, so an invoice that was stored earlier shows the same words as a new one.
+  const shownStages = WAITING_STAGES.map((waiting) => ({ ...waiting, ...stages.find((stage) => stage.key === waiting.key), name: waiting.name }));
+
+  const progress = { ...run, mainProblem: decision?.failed[0] ?? null, stages: Object.fromEntries(stages.map((stage) => [stage.key, stage.status])) };
 
   return {
     id: run.id,
     state: run.state,
-    stages: WAITING_STAGES.map((waiting) => stages.find((stage) => stage.key === waiting.key) ?? waiting),
+    stages: shownStages,
+    steps: stepsOf(progress),
+    stoppedAt: stoppedAt(progress),
+    checks: facts && decision && read ? compareChecks({ facts, decision, ...read, original }) : [],
+    suggestedOrders: facts && decision ? suggestedOrders(facts, decision.question, decision.ledger.taxable) : [],
+    duplicateOf: original,
     outcome: run.outcome,
     sentence: run.sentence || run.errorMessage || "",
     decision,
@@ -59,6 +72,20 @@ async function factsOf(ws: string, runId: string): Promise<Facts | null> {
   return row?.facts ?? null;
 }
 
+/** The rule that found the duplicate names the original. Here it is looked up, with the day it was approved. */
+async function originalOf(ws: string, { others }: Facts, { checks }: Decision): Promise<OriginalInvoice | null> {
+  const found = checks.find(({ rule, found }) => (rule === "R6" || rule === "R6s") && found)?.found;
+  const named = others.filter((other) => other.invoiceNumber && found?.endsWith(` ${other.invoiceNumber}`));
+  const original = named.find((other) => other.outcome === "approved") ?? named[0];
+  if (!original) return null;
+  const { runId, invoiceNumber, invoiceDate, poNumber, total, outcome } = original;
+  const [stored] = await query<{ approvedAt: string | null; isHistory: boolean }>(
+    `select a.approved_at as "approvedAt", r.is_history as "isHistory" from runs r
+     left join approvals a on a.workspace_id = r.workspace_id and a.run_id = r.id
+     where r.workspace_id = $1 and r.id = $2`, [ws, runId]);
+  return { runId, invoiceNumber, invoiceDate, poNumber, total, outcome, approvedAt: stored?.approvedAt ?? null, isHistory: stored?.isHistory ?? false };
+}
+
 /** Ordered, received, already billed and this invoice, for each order line. */
 function orderFigures(facts: Facts, decision: Decision): RunDetail["order"] {
   const order = facts.purchaseOrders.find((one) => one.number === decision.poNumber);
@@ -72,8 +99,7 @@ function orderFigures(facts: Facts, decision: Decision): RunDetail["order"] {
   };
   return {
     number: order.number, title: order.title, kind: order.kind, value: order.value,
-    // Accepted price rises don't use up the order, the same as in rule R10.
-    usedBefore: approved.reduce((sum, other) => sum + other.taxable - other.acceptedPriceRise, 0),
+    usedBefore: usedOn(order, facts.others),
     lines: order.lines.map((line) => ({
       lineNo: line.lineNo, description: line.description, unit: line.unit, ordered: line.qty,
       ...countReceived(receipts, line),

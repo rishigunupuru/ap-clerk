@@ -2,14 +2,15 @@
 import { query } from "../../db/client";
 import { listOrders } from "../../db/orders";
 import { listReceipts } from "../../db/receipts";
-import { listInvoices, listRuns } from "../../db/runs";
+import { listInvoices, listRuns, type ListedRun } from "../../db/runs";
 import { listVendors } from "../../db/vendors";
 import { EXAMPLES } from "../../demo/examples";
 import { personFor } from "../../people";
-import type { OrderView, RunListItem } from "../../views";
+import type { OrderView } from "../../views";
 import { ServiceError } from "../errors";
 import { failStuckRuns } from "../stuck";
-import { approvedOn, billedBy, countReceived } from "./figures";
+import { approvedOn, billedBy, countReceived, usedOn } from "./figures";
+import { listItem } from "./list-item";
 
 export async function orderView(ws: string, poNumber: string): Promise<OrderView> {
   await failStuckRuns(ws);
@@ -22,19 +23,18 @@ export async function orderView(ws: string, poNumber: string): Promise<OrderView
   const receipts = allReceipts.filter((receipt) => receipt.poNumber === poNumber);
   const approved = approvedOn(order, invoices);
   return {
-    number: order.number, title: order.title, kind: order.kind, value: order.value, status: order.status,
+    number: order.number, title: order.title, kind: order.kind, value: order.value, status: order.status, createdOn: order.createdOn,
     vendorName: vendors.find((vendor) => vendor.code === order.vendorCode)!.name,
     lines: order.lines.map((line) => ({ ...line, ...countReceived(receipts, line), billedApproved: billedBy(approved, line.lineNo) })),
     receipts,
-    // Accepted price rises don't use up the order, the same as in rule R10.
-    approvedValue: approved.reduce((sum, one) => sum + one.taxable - one.acceptedPriceRise, 0),
-    invoices: runs.filter((run) => run.poNumber === poNumber || isExpectedOn(run, poNumber)),
+    approvedValue: usedOn(order, invoices),
+    invoices: runs.filter((run) => run.poNumber === poNumber || isExpectedOn(run, poNumber)).map((run) => ({ ...listItem(run), billed: run.billed })),
     receiver: personFor("receiver"),
   };
 }
 
 /** An example's invoice whose order number hasn't been read yet, or couldn't be. */
-function isExpectedOn(run: RunListItem, poNumber: string): boolean {
+function isExpectedOn(run: ListedRun, poNumber: string): boolean {
   if (run.poNumber !== null || run.state === "finished") return false;
   return EXAMPLES.some((example) => example.key === run.exampleKey && example.poNumbers.includes(poNumber));
 }

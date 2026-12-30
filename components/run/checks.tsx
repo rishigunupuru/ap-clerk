@@ -1,72 +1,50 @@
-/** Every check on the invoice: what stopped it first, then notes, then a count of what passed. */
+/** Every check as a row: what the invoice says, what our record says, and whether they match. Problems come first. */
 import { Icon, type IconName } from "@/components/icons";
-import { Money } from "@/components/money";
-import { More, Panel } from "@/components/panel";
+import { STATUS } from "@/components/ui/status-pill";
+import { Row, Table, Td, Th } from "@/components/ui/table";
+import { TONES, type Tone } from "@/components/ui/tones";
 import { Words } from "@/components/words";
-import { count } from "@/lib/client/format";
-import type { Check, CheckStatus, Decision } from "@/lib/types";
+import type { CheckView, RunDetail } from "@/lib/views";
 
-const MARKS: Record<CheckStatus, { icon: IconName; colour: string; word: string }> = {
-  fail: { icon: "cross-circle", colour: "text-held", word: "Stopped it" },
-  note: { icon: "note", colour: "text-ink-soft", word: "Note" },
-  pass: { icon: "check-circle", colour: "text-approved", word: "Passed" },
-  not_run: { icon: "dash", colour: "text-ink-faint", word: "Not run" },
-};
+/** `tone` is null for grey: nobody has to look at it. `place` sorts the rows. */
+interface Look { place: number; icon: IconName; tone: Tone | null }
 
-export function Checks({ decision }: { decision: Decision }) {
-  const withStatus = (status: CheckStatus) => decision.checks.filter((check) => check.status === status);
-  const failed = withStatus("fail").sort((a, b) => decision.failed.indexOf(a.rule) - decision.failed.indexOf(b.rule));
-  const passed = withStatus("pass");
-  const notRun = withStatus("not_run");
-
+export function Checks({ run, before }: { run: RunDetail; before: CheckView[] | null }) {
+  const rows = run.checks.map((check) => ({ check, look: lookOf(check, run) })).sort((a, b) => a.look.place - b.look.place);
   return (
-    <Panel title="Checks" aside={failed.length > 0 ? `${count(failed.length, "check")} stopped it` : "Nothing stopped it"}>
-      <CheckList checks={[...failed, ...withStatus("note")]} />
-      {passed.length > 0 && <More summary={`${count(passed.length, "check")} passed`}><CheckList checks={passed} /></More>}
-      {notRun.length > 0 && <More summary={`${count(notRun.length, "check")} not run`}><CheckList checks={notRun} /></More>}
-    </Panel>
+    <Table label="Checks" className="max-md:border-t max-md:border-rule" head={<><Th>Check</Th><Th className="w-[33%]">Invoice says</Th><Th className="w-[29%]">Our record says</Th><Th>Result</Th></>}>
+      {rows.map(({ check, look }) => {
+        const was = before?.find((one) => one.name === check.name)?.result;
+        const hasChanged = was !== undefined && was !== check.result;
+        return (
+          // The key changes with the result, so a changed row is drawn again and lights up for a moment.
+          <Row key={`${check.name}, ${check.result}`} className={`transition-colors duration-1500 ${hasChanged ? "starting:bg-accent-wash" : ""}`}>
+            <Td className="font-medium whitespace-nowrap">{check.name}</Td>
+            <Td wide label="Invoice says" className="wrap-anywhere text-ink-soft max-md:order-1">
+              <Words>{check.invoiceSays}</Words>
+              {check.status === "note" && <span className="block text-xs text-ink-faint">{check.sentence}</span>}
+            </Td>
+            <Td wide label="Our record says" className="wrap-anywhere text-ink-soft max-md:order-1"><Words>{check.recordSays}</Words></Td>
+            <Td className="whitespace-nowrap">
+              <span className={`flex gap-1.5 font-medium ${look.tone ? TONES[look.tone].text : "text-ink-faint"}`}>
+                <Icon name={look.icon} className={`mt-0.5 ${look.tone ? TONES[look.tone].mark : ""}`} />
+                <span>{check.result}{hasChanged && <span className="block text-xs font-normal text-ink-faint">Was: {was}</span>}</span>
+              </span>
+            </Td>
+          </Row>
+        );
+      })}
+    </Table>
   );
 }
 
-function CheckList({ checks }: { checks: Check[] }) {
-  return (
-    <ul className="border-rule not-empty:border-t">
-      {checks.map((check) => (
-        <li key={check.rule} className="border-b border-rule py-3">
-          <CheckRow check={check} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function CheckRow({ check }: { check: Check }) {
-  const mark = MARKS[check.status];
-  return (
-    <div className="grid grid-cols-[18px_1fr] gap-x-2.5 text-sm">
-      <Icon name={mark.icon} size={18} className={`mt-px ${mark.colour}`} />
-      <div className="min-w-0">
-        <p className="font-medium"><span className="sr-only">{mark.word}: </span>{check.name}</p>
-        <p className="text-ink-soft">
-          <Words>{check.sentence}</Words>
-          {check.status === "fail" && check.atRisk !== null && <> <Money paise={check.atRisk} className="font-medium text-ink" /> at risk.</>}
-        </p>
-        {(check.found || check.expected) && (
-          <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
-            {check.found && <Side label="Invoice says" value={check.found} />}
-            {check.expected && <Side label="We expected" value={check.expected} />}
-          </dl>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Side({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-ink-soft">{label}</dt>
-      <dd className="break-words tabular-nums">{value}</dd>
-    </div>
-  );
+function lookOf({ status, rules, result }: CheckView, { outcome, decision }: RunDetail): Look {
+  const isMain = decision?.headline != null && rules.includes(decision.headline);
+  if (status === "fail") {
+    const isAsked = isMain && outcome !== "blocked";
+    return { place: isMain ? 0 : 1, icon: isAsked ? "question" : isMain ? "cross-circle" : "alert", tone: isMain && outcome ? STATUS[outcome].tone : "held" };
+  }
+  if (status === "not_run") return result === "Waiting" ? { place: 2, icon: "clock", tone: null } : { place: 5, icon: "dash", tone: null };
+  if (status === "note") return { place: 3, icon: "note", tone: null };
+  return { place: 4, icon: "check-circle", tone: "approved" };
 }

@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { expect, vi } from "vitest";
 import * as dashboard from "@/app/api/dashboard/route";
+import * as invoices from "@/app/api/invoices/route";
 import * as monthEnd from "@/app/api/month-end/route";
+import * as orders from "@/app/api/orders/route";
 import * as order from "@/app/api/orders/[po]/route";
 import * as policy from "@/app/api/policy/route";
 import * as policyApprove from "@/app/api/policy/approve/route";
@@ -18,6 +20,7 @@ import * as runActions from "@/app/api/runs/[id]/actions/route";
 import * as runFile from "@/app/api/runs/[id]/file/route";
 import * as runRecheck from "@/app/api/runs/[id]/recheck/route";
 import * as session from "@/app/api/session/route";
+import { createWorkspace } from "@/lib/db/workspace";
 import type { Action, StreamEvent } from "@/lib/types";
 import type { ActionResult, DeliveryInput, DeliveryPreview, DeliveryResult, OrderView, RunDetail } from "@/lib/views";
 
@@ -32,6 +35,7 @@ export const backgroundWork = () => Promise.all(background.splice(0));
 type Handler = (request: NextRequest, context: { params: Promise<never> }) => Promise<Response>;
 /** "*" stands for one part of the address, which the route gets as its parameter. */
 const ROUTES: Record<string, { GET?: unknown; POST?: unknown; param?: string }> = {
+  "/api/invoices": invoices, "/api/orders": orders,
   "/api/session": session, "/api/dashboard": dashboard, "/api/month-end": monthEnd, "/api/reset": reset,
   "/api/policy": policy, "/api/policy/draft": policyDraft, "/api/policy/test": policyTest, "/api/policy/approve": policyApprove,
   "/api/receipts": receipts, "/api/receipts/preview": receiptsPreview, "/api/orders/*": { ...order, param: "po" },
@@ -41,12 +45,18 @@ const ROUTES: Record<string, { GET?: unknown; POST?: unknown; param?: string }> 
 const SITE = "https://clerk.test";
 
 export class Visitor {
-  constructor(readonly id = randomUUID() as string) {}
+  readonly id = randomUUID() as string;
+  /** Most tests want nothing in the queue except what they put there. A real visitor starts with the example invoices. */
+  private ready: Promise<void> | null = null;
+
+  constructor(private readonly queue: "empty" | "examples" = "empty") {}
 
   /** `body` is sent as JSON, or as a form when it is one. */
   async send(method: "GET" | "POST", path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Response> {
-    const value = path.split("/")[3];
-    const route = ROUTES[path] ?? ROUTES[path.replace(value, "*")];
+    if (this.queue === "empty") await (this.ready ??= createWorkspace(this.id, "visitor", "public"));
+    const [address] = path.split("?");
+    const value = address.split("/")[3];
+    const route = ROUTES[address] ?? ROUTES[address.replace(value, "*")];
     const isForm = body instanceof FormData;
     const request = new NextRequest(`${SITE}${path}`, {
       method,

@@ -44,7 +44,7 @@ it("lists, orders, deliveries and resets stay inside one workspace", async () =>
   expect((await one.run(run.id)).outcome).toBe("held");
   await other.post("/api/reset");
   expect((await one.order("PO-2004")).invoices.map((invoice) => invoice.id)).toEqual([run.id]);
-  expect((await other.get<OrderView>("/api/orders/PO-2004")).invoices).toEqual([]);
+  expect((await other.get<OrderView>("/api/orders/PO-2004")).invoices.map((invoice) => invoice.id), "back to the first queue").toEqual(["start-short"]);
 });
 
 it("an invoice from before the demo has no page, and unknown things are not found", async () => {
@@ -129,7 +129,7 @@ it("a private link gives its own budget, and a wrong or unset code gives nothing
   expect((await visitor.get<SessionView>("/api/session")).pool).toBe("public");
   const response = await open("sesame-reviewer");
   expect([response.status, response.headers.get("location")]).toEqual([307, "https://clerk.test/"]);
-  expect(await visitor.get<SessionView>("/api/session")).toEqual({ pool: "reviewer", liveReading: true, readingsLeft: null, message: null });
+  expect(await visitor.get<SessionView>("/api/session")).toEqual({ pool: "reviewer", liveReading: true, readingsLeft: null, message: null, needsPerson: 0 });
 });
 
 it("the scoring route doesn't exist without the testing code", async () => {

@@ -25,7 +25,7 @@ export async function readFile(workspace: Workspace, file: InvoiceFile, onProgre
   try {
     return await withinBudget(workspace, maxCostMicroUsd(file.info), () => readInvoice(file, { onProgress }));
   } catch (error) {
-    const saved = SAVED[file.sha256];
+    const saved = savedReading(file.sha256);
     if (!saved || !(error instanceof ReadError || error instanceof ServiceError)) throw error;
     return { ...saved, source: "saved", usage: saved.usage.map((one) => ({ ...one, costMicroUsd: 0 })) };
   }
@@ -38,6 +38,11 @@ export async function readFile(workspace: Workspace, file: InvoiceFile, onProgre
 export function usesTestReader(): boolean {
   const databaseIsLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL ?? "");
   return process.env.TEST_READER === "1" && !process.env.VERCEL && databaseIsLocal;
+}
+
+/** An earlier real reading of exactly this file, if there is one. */
+export function savedReading(sha256: string): ReadResult | undefined {
+  return SAVED[sha256];
 }
 
 export function hasSavedExamples(): boolean {

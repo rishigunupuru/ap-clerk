@@ -87,8 +87,8 @@ it("duplicate: blocked, and rejecting is the only way out", async () => {
   expect(run).toMatchObject({ outcome: "blocked", decision: { headline: "R6" }, acting: { name: "Asha" } });
   expect(run.decision!.question!.choices.map((choice) => choice.action.type)).toEqual(["reject"]);
   expect((await visitor.act(run.id, { type: "reject", why: "duplicate" })).run).toMatchObject({ outcome: "rejected", acting: null });
-  const { figures } = await visitor.get<DashboardView>("/api/dashboard");
-  expect(figures).toMatchObject({ processed: 1, approvedAlone: 0, heldForChecking: 0, duplicatesStopped: 73_160_000 });
+  const view = await visitor.get<DashboardView>("/api/dashboard");
+  expect(view).toMatchObject({ approvedWithoutHelp: { count: 0, of: 1 }, needsPerson: { count: 0 }, held: { count: 0 }, duplicates: { count: 1, amount: 73_160_000 } });
 });
 
 it("split: over the order until procurement and the finance lead raise it", async () => {
@@ -134,9 +134,8 @@ it("clean: approved without anyone", async () => {
   const visitor = new Visitor();
   const [run] = await visitor.example("clean");
   expect(run).toMatchObject({ outcome: "approved", acting: null });
-  const { figures, needsYou, whyStopped } = await visitor.get<DashboardView>("/api/dashboard");
-  expect(figures).toMatchObject({ processed: 1, approvedAlone: 1, heldForChecking: 0, aiCostMicroUsd: 0 });
-  expect([needsYou, whyStopped]).toEqual([[], []]);
+  const view = await visitor.get<DashboardView>("/api/dashboard");
+  expect(view).toMatchObject({ approvedWithoutHelp: { count: 1, of: 1 }, needsPerson: { count: 0, people: [] }, held: { count: 0 }, heldByReason: [], aiCostMicroUsd: 0 });
 });
 
 it("sending an example again is caught, and starting it again starts fresh", async () => {
@@ -158,10 +157,9 @@ it("every example can run side by side in one workspace and still ends the same"
   expect(results.map((runs) => runs.map((run) => run.outcome))).toEqual([
     ["needs_review"], ["held", "held", "held"], ["blocked"], ["held"], ["held"], ["held"], ["approved"],
   ]);
-  const { needsYou, figures, whyStopped } = await visitor.get<DashboardView>("/api/dashboard");
-  expect(needsYou).toHaveLength(8);
-  expect(figures.heldForChecking).toBe(needsYou.reduce((sum, run) => sum + run.total!, 0));
-  expect(whyStopped[0]).toMatchObject({ rule: "R9", count: 3 });
+  const { needsPerson, held, heldByReason } = await visitor.get<DashboardView>("/api/dashboard");
+  expect([needsPerson.count, held.count]).toEqual([7, 6]);
+  expect(heldByReason[0]).toMatchObject({ rule: "R9", count: 3 });
 });
 
 it("month-end lists what was received and not yet approved, with the reason", async () => {
@@ -173,6 +171,7 @@ it("month-end lists what was received and not yet approved, with the reason", as
   expect(row("PO-2004")).toEqual([{
     poNumber: "PO-2004", vendorName: "Nimbus Office Systems Pvt Ltd", what: "Ergonomic mesh chair", quantity: "80 chairs", amount: 33_600_000,
     why: "NOS-355: held. 100 billed, 80 received. 20 chairs haven't arrived.", runId: expect.any(String),
+    debitAccount: "Furniture and equipment", calculation: "80 chairs x ₹4,200", evidence: "GRN-3004, 22 Dec 2026",
   }]);
   expect(row("PO-2003")).toMatchObject([{ what: "Deep cleaning, Unit 2, December 2026", quantity: "1 month", amount: 35_000_000, runId: expect.any(String) }]);
   expect(row("PO-2011").map((one) => one.why)[0], "it waits for someone to confirm the order").toMatch(/^NOS-360: needs review/);

@@ -13,7 +13,7 @@ import { getRun, listRuns } from "../../lib/db/runs";
 import { reserve, spentByPool } from "../../lib/db/spend";
 import { addBankChange, listVendors } from "../../lib/db/vendors";
 import {
-  clearExample, createWorkspace, deleteOldWorkspaces, getOrCreateWorkspace, resetWorkspace, setWorkspacePool,
+  clearExample, createWorkspace, deleteOldWorkspaces, findWorkspace, resetWorkspace, setWorkspacePool,
 } from "../../lib/db/workspace";
 import { arrive, BOLTS, madeByHand, newWorkspace, TODAY, type SampleInvoice } from "./samples";
 import { setUpTestDatabase } from "./test-database";
@@ -89,12 +89,13 @@ describe("a new workspace", () => {
 
   it("is made once when a visitor's first two requests arrive together", async () => {
     const id = randomUUID();
-    const both = await Promise.all([getOrCreateWorkspace(id), getOrCreateWorkspace(id)]);
-    expect(both).toEqual([{ id, kind: "visitor", pool: "public" }, { id, kind: "visitor", pool: "public" }]);
+    expect(await findWorkspace(id)).toBeNull();
+    await Promise.all([createWorkspace(id, "visitor", "public"), createWorkspace(id, "visitor", "public")]);
+    expect(await findWorkspace(id)).toEqual({ id, kind: "visitor", pool: "public" });
     await expectSampleRecords(id);
 
     await setWorkspacePool(id, "reviewer");
-    expect((await getOrCreateWorkspace(id)).pool).toBe("reviewer");
+    expect((await findWorkspace(id))!.pool).toBe("reviewer");
   });
 });
 
@@ -207,10 +208,11 @@ describe("starting an example again", () => {
 
 it("deletes only old workspaces that nobody has used lately", async () => {
   const [unused, stillUsed, recent] = [await newWorkspace(), await newWorkspace(), await newWorkspace()];
-  await query("update workspaces set created_at = now() - interval '40 days' where id = any($1)", [[unused, stillUsed]]);
-  const oldRun = await arrive(unused, BOLTS);
-  await query("update runs set created_at = now() - interval '39 days' where id = $1", [oldRun]);
-  await arrive(stillUsed, BOLTS);
+  await query("update workspaces set created_at = now() - interval '40 days', last_used_at = now() - interval '31 days' where id = any($1)",
+    [[unused, stillUsed]]);
+  await arrive(unused, BOLTS);
+  // Opening any page counts as use.
+  await findWorkspace(stillUsed);
   await createWorkspace(recent, "test", "testing"); // Already there, so nothing happens.
 
   expect(await deleteOldWorkspaces(30)).toBe(1);

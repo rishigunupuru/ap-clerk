@@ -11,11 +11,14 @@ export function useStartRun() {
   const [starting, setStarting] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  async function start(button: string, input: RunInput) {
+  /** `replaces` is for starting the invoice on screen again. Its page is gone afterwards, so "back" must not lead to it. */
+  async function start(button: string, input: RunInput, replaces = false) {
     setStarting(button);
     setProblem(null);
     try {
-      router.push(`/runs/${await startRun(input)}`);
+      const page = `/runs/${await startRun(input)}`;
+      if (replaces) router.replace(page);
+      else router.push(page);
     } catch (error) {
       setProblem(messageOf(error));
       setStarting(null);

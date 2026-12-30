@@ -22,7 +22,7 @@ function answerWith(pieces: string[], breaks = false) {
 
 const line = (event: StreamEvent) => JSON.stringify(event) + "\n";
 const started = (runId: string): StreamEvent => ({ type: "run", runId, fileName: "a.pdf", index: 0, count: 1 });
-const received = (runId: string): StreamEvent => ({ type: "stage", runId, stage: { key: "receive", name: "Receive", status: "done", summary: "1 page.", ms: 90 } });
+const received = (runId: string): StreamEvent => ({ type: "stage", runId, stage: { key: "receive", name: "Receive the file", status: "done", summary: "1 page.", ms: 90 } });
 
 test("a line that arrives in two pieces is read once, whole", async () => {
   const text = line(started("a")) + line(received("a")) + line({ type: "done", runId: "a", state: "finished", outcome: "approved", sentence: "Approved." });

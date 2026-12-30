@@ -1,7 +1,7 @@
 /** What the rules decided and what people did. The approval is recorded here, exactly once per invoice. */
 import { applyCorrections, decisionsOf } from "../rules/decisions";
 import { cleanNumber, financialYear } from "../text";
-import type { Action, Decision, Facts, HumanDecision, Person } from "../types";
+import type { Action, Decision, Facts, HumanDecision, OtherInvoice, Person } from "../types";
 import type { AttemptView } from "../views";
 import type { Query } from "./client";
 
@@ -62,19 +62,10 @@ export async function saveDecision(q: Query, ws: string, toSave: DecisionToSave)
   if (!run) throw new Error("No such run in this workspace");
   if (run.archived) return { saved: false, reason: "archived" };
 
-  // The same corrected values the rules used, so a corrected number is also the one that can't be approved twice.
-  const { reading } = applyCorrections(facts.reading, facts.quality, facts.decisions, facts.today);
-  const invoiceNumber = reading.invoiceNumber.value;
-  const invoiceDate = reading.invoiceDate.value;
-  // Printed on the invoice, or linked to it by our receiver. Other invoices can then see which goods are spoken for.
-  const deliveries = [
-    ...reading.challanNumbers.flatMap((challan) => challan.value ?? []),
-    ...decisionsOf(facts.decisions, "assign_delivery").map((d) => d.action.grn),
-  ];
-
+  const result = resultOf(facts, decision);
   await q("delete from approvals where workspace_id = $1 and run_id = $2", [ws, runId]);
   if (decision.outcome === "approved") {
-    const earlier = await approve(q, ws, runId, decision.vendorCode, invoiceNumber, invoiceDate);
+    const earlier = await approve(q, ws, runId, result.vendorCode, result.invoiceNumber, result.invoiceDate);
     if (earlier) return { saved: false, reason: "already_approved", byRunId: earlier };
   }
 
@@ -85,10 +76,9 @@ export async function saveDecision(q: Query, ws: string, toSave: DecisionToSave)
        policy_version_id = $17, challan_numbers = $18,
        finished_in_ms = coalesce(finished_in_ms, 1000 * extract(epoch from clock_timestamp() - created_at))
      where workspace_id = $1 and id = $2`,
-    [ws, runId, decision.outcome, decision.headline, decision.sentence, decision.vendorCode, invoiceNumber, invoiceDate,
-      decision.poNumber ?? reading.poNumber.value, decision.ledger.taxable, decision.ledger.total,
-      decision.ledger.acceptedPriceRise, JSON.stringify(decision.ledger.billed), decision.ledger.serviceMonth,
-      JSON.stringify(decision), JSON.stringify(facts), policyVersionId, deliveries],
+    [ws, runId, result.outcome, decision.headline, decision.sentence, result.vendorCode, result.invoiceNumber, result.invoiceDate,
+      result.poNumber, result.taxable, result.total, result.acceptedPriceRise, JSON.stringify(result.billed), result.serviceMonth,
+      JSON.stringify(decision), JSON.stringify(facts), policyVersionId, result.challanNumbers],
   );
   const [attempt] = await q<{ n: number }>(
     `insert into attempts (workspace_id, run_id, n, trigger, outcome, sentence, failed)
@@ -97,6 +87,26 @@ export async function saveDecision(q: Query, ws: string, toSave: DecisionToSave)
     [ws, runId, trigger, decision.outcome, decision.sentence, decision.failed],
   );
   return { saved: true, attempt: attempt.n };
+}
+
+/** The decided invoice as other invoices will see it. These values go in the flat columns of its row. */
+export function resultOf(facts: Facts, decision: Decision): Omit<OtherInvoice, "runId" | "seq" | "sha256"> {
+  // The same corrected values the rules used, so a corrected number is also the one that can't be approved twice.
+  const { reading } = applyCorrections(facts.reading, facts.quality, facts.decisions, facts.today);
+  const { taxable, total, acceptedPriceRise, billed, serviceMonth } = decision.ledger;
+  return {
+    outcome: decision.outcome,
+    vendorCode: decision.vendorCode,
+    invoiceNumber: reading.invoiceNumber.value,
+    invoiceDate: reading.invoiceDate.value,
+    poNumber: decision.poNumber ?? reading.poNumber.value,
+    taxable, total, acceptedPriceRise, billed, serviceMonth,
+    // Printed on the invoice, or linked to it by our receiver. Other invoices can then see which goods are spoken for.
+    challanNumbers: [
+      ...reading.challanNumbers.flatMap((challan) => challan.value ?? []),
+      ...decisionsOf(facts.decisions, "assign_delivery").map((d) => d.action.grn),
+    ],
+  };
 }
 
 /** Records the approval. Returns the other run's id if this invoice number was already approved. */

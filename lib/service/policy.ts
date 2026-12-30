@@ -17,11 +17,15 @@ import { usesTestReader } from "./reader";
 import { SAMPLE_POLICY } from "./sample-policy";
 import { withinBudget } from "./spending";
 
+/** The screen adds the full stop, as it does for every other effect. */
+const ALWAYS_ON = "This check is always on, and no policy can switch it off";
+
 export async function policyPage(ws: string, test: PolicyTest | null = null): Promise<PolicyPage> {
   const versions = await listPolicyVersions(query, ws);
   return {
     live: versions.find((one) => one.status === "live")!,
     draft: versions.find((one) => one.status === "draft") ?? null,
+    versions,
     test,
     sample: SAMPLE_POLICY,
   };
@@ -29,7 +33,8 @@ export async function policyPage(ws: string, test: PolicyTest | null = null): Pr
 
 export async function draftPolicy(workspace: Workspace, text: string): Promise<PolicyPage> {
   const draft = await sortSentences(workspace, text);
-  await saveDraft(workspace.id, { ...draft, sourceText: text, authorId: personFor("ap_reviewer").id });
+  const sentences = draft.sentences.map((one) => (one.status === "always_on" && !one.effect ? { ...one, effect: ALWAYS_ON } : one));
+  await saveDraft(workspace.id, { ...draft, sentences, sourceText: text, authorId: personFor("ap_reviewer").id });
   return policyPage(workspace.id);
 }
 
@@ -45,10 +50,10 @@ export async function testPolicy(ws: string, draftId: string): Promise<PolicyPag
     const facts = { ...one.facts, settings: draft.settings };
     return { ...one, facts, decision: evaluate(facts) };
   });
-  const changes = past.filter((one) => one.decision.outcome !== one.outcome).map(({ runId, invoiceNumber, vendorName, total, outcome, decision }) =>
-    ({ runId, invoiceNumber, vendorName, total, before: outcome, after: decision.outcome, sentence: decision.sentence }));
+  const changes = past.filter((one) => one.decision.outcome !== one.outcome).map(({ runId, invoiceNumber, vendorName, total, outcome, decision, isHistory }) =>
+    ({ runId, invoiceNumber, vendorName, total, before: outcome, after: decision.outcome, sentence: decision.sentence, isHistory }));
   await markTested(query, ws, draftId);
-  return policyPage(ws, { tested: past.length, changes, untested: rulesNotReached(draft, past) });
+  return policyPage(ws, { tested: past.length, history: past.filter((one) => one.isHistory).length, changes, untested: rulesNotReached(draft, past) });
 }
 
 /**

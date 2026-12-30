@@ -27,7 +27,7 @@ it("a file that can't be used is refused before anything is stored", async () =>
     [fileForm(await textPdf(undefined, { pages: 16 }), "long.pdf"), "This PDF has 16 pages. The limit is 15."],
   ];
   for (const [form, message] of refusals) expect(await visitor.refused("/api/runs", form)).toEqual({ status: 400, message });
-  expect((await visitor.get<DashboardView>("/api/dashboard")).past.every((run) => run.isHistory)).toBe(true);
+  expect((await visitor.get<DashboardView>("/api/dashboard")).invoices).toEqual([]);
 });
 
 it("when reading fails, the file is kept and can be sent again", async () => {
@@ -79,8 +79,7 @@ it("the work finishes even when the visitor leaves after the first line", async 
 it("starting an example twice quickly leaves one clean set", async () => {
   const visitor = new Visitor();
   await Promise.all([visitor.start({ example: "clean" }), visitor.start({ example: "clean" })]);
-  const { past } = await visitor.get<DashboardView>("/api/dashboard");
-  const mine = past.filter((run) => !run.isHistory);
+  const { invoices: mine } = await visitor.get<DashboardView>("/api/dashboard");
   expect(mine.every((run) => run.state !== "running")).toBe(true);
   expect(mine.filter((run) => run.outcome === "approved").length).toBeLessThanOrEqual(1);
 });

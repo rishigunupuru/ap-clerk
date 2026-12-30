@@ -1,4 +1,4 @@
-/** R7: is there an open order for this supplier? R7s: when no PO number is printed, suggest the one order that fits. */
+/** R7: is there an open order for this supplier? R7s: when no PO number is printed, ask a person which open order it is for. */
 import { formatRupees } from "../money";
 import { cleanNumber } from "../text";
 import type { PurchaseOrder, Vendor } from "../types";
@@ -65,13 +65,25 @@ export function checkOrder({ facts, reading }: Invoice, vendor: Vendor, search: 
         }, { expected: `A PO number. ${number} is for ${formatRupees(value)} before tax`, found: `None printed. ${billed} before tax`, atRisk }),
       ];
     }
-    const sentence = candidates.length === 0
-      ? `No PO number is printed, and no open order with ${vendor.name} fits.`
-      : `No PO number is printed, and ${candidates.length} open orders could fit: ${list(candidates.map((candidate) => candidate.number))}.`;
+    if (candidates.length > 1) {
+      const billed = formatRupees(reading.taxable.value ?? 0);
+      const numbers = list(candidates.map((candidate) => candidate.number));
+      return [
+        notRun("R7", "Not checked: waiting for a person to choose the order."),
+        fail("R7s", `No PO number is printed, and ${candidates.length} open orders could fit: ${numbers}.`, {
+          role: "ap_reviewer", text: `This invoice bills ${billed} before tax. Which order is it for?`,
+          choices: [
+            ...candidates.map(({ number, title }) => choice(`${number}, ${title}`, { type: "confirm_po", poNumber: number }, "plain")),
+            { ...rejectChoice(askSupplier, "no_po"), tone: "plain" },
+          ],
+        }, { expected: `A PO number. ${numbers} could fit`, found: `None printed. ${billed} before tax`, atRisk }),
+      ];
+    }
+    const sentence = `No PO number is printed, and no open order with ${vendor.name} fits.`;
     return [
       fail("R7", sentence, { role: "procurement", text: `${sentence} Ask the supplier which order this is for?`, choices: [rejectChoice(askSupplier, "no_po")] },
         { expected: "One open order", found: "No PO number", atRisk }),
-      notRun("R7s", "Not checked: there isn't one single order to suggest."),
+      notRun("R7s", "Not checked: there is no order to suggest."),
     ];
   }
 

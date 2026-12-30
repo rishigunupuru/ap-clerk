@@ -11,13 +11,12 @@ import { loadFacts, lockForDecision } from "../db/facts";
 import { livePolicy } from "../db/policies";
 import { getRun, listInvoices, saveStage, type StoredRun } from "../db/runs";
 import { evaluate } from "../rules";
-import { ruleInfo } from "../rules/catalog";
 import { applyCorrections } from "../rules/decisions";
 import type { Decision, OtherInvoice, Outcome, Stage } from "../types";
 import type { ChangedRun } from "../views";
 import { todayInIndia } from "./clock";
 import { noSuchInvoice, outOfDate } from "./errors";
-import { checkStages } from "./stages";
+import { checkStages, decidedBy } from "./stages";
 
 /** Why the rules run: a sentence for the history of checks, and what to add to the timeline of invoices it changes. */
 export interface Cause {
@@ -80,10 +79,7 @@ export async function checkInvoice(q: Query, ws: string, runId: string, cause: C
     for (const one of stages) await saveStage(q, ws, runId, one);
     if (cause.event) await addEvent(q, ws, { runId, ...cause.event });
     const byPerson = decision.outcome === "rejected" && !decision.headline;
-    if (!byPerson) {
-      const who = decision.headline ? ruleInfo(decision.headline).name : "All checks";
-      await addEvent(q, ws, { runId, whoKind: "rule", who, text: decision.sentence });
-    }
+    if (!byPerson) await addEvent(q, ws, { runId, ...decidedBy(decision) });
   }
   const { reading } = applyCorrections(facts.reading, facts.quality, facts.decisions, facts.today);
   return {

@@ -1,7 +1,7 @@
 /** The shape of everything the screens may send. Anything else is refused before it reaches the app. */
 import { z } from "zod";
 import type { Action } from "@/lib/types";
-import type { DeliveryInput } from "@/lib/views";
+import { INVOICE_TABS, type DeliveryInput } from "@/lib/views";
 
 const short = z.string().max(100);
 const reason = z.string().max(300).optional();
@@ -55,3 +55,6 @@ export const startBody = z.union([
 
 export const policyTextBody = z.object({ text: z.string().trim().min(1).max(6000) });
 export const policyIdBody = z.object({ id: short });
+
+/** The part after "?" in the address of the invoice list. */
+export const invoiceFilter = z.object({ search: z.string().max(100).default(""), tab: z.enum(INVOICE_TABS).default("all") });

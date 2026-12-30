@@ -1,24 +1,34 @@
 /** One part of "How it works", with an address of its own so other screens can link to it. */
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
 
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+interface SectionProps {
+  id: string;
+  title: string;
+  /** What this part says, in a sentence or two. */
+  intro: ReactNode;
+  children: ReactNode;
+}
+
+export function Section({ id, title, intro, children }: SectionProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 space-y-4 border-t border-ink pt-3">
-      <h2 id={`${id}-title`} className="text-lg font-semibold">{title}</h2>
+    <Card id={id} aria-labelledby={`${id}-title`}>
+      {/* The line overlaps the top line of a table that follows, so there is never a double one. */}
+      <div className="border-b md:-mb-px border-rule px-4 py-3.5">
+        <h2 id={`${id}-title`} className="text-lg font-semibold">{title}</h2>
+        <p className="mt-0.5 max-w-3xl text-ink-soft">{intro}</p>
+      </div>
       {children}
-    </section>
+    </Card>
   );
 }
 
-/** Running text, kept to a comfortable line length. */
-export function Text({ children }: { children: ReactNode }) {
-  return <p className="max-w-[72ch]">{children}</p>;
-}
-
-export function Bullets({ items }: { items: ReactNode[] }) {
+/** Running text at the end of a part, kept to a comfortable line length. */
+export function Text({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <ul className="max-w-[72ch] list-disc space-y-1.5 pl-5 marker:text-ink-faint">
-      {items.map((item, i) => <li key={i}>{item}</li>)}
-    </ul>
+    <div className="px-4 py-3.5 not-first:border-t not-first:border-rule">
+      {title && <h3 className="font-semibold">{title}</h3>}
+      <p className="max-w-3xl text-ink-soft">{children}</p>
+    </div>
   );
 }

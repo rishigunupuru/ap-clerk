@@ -4,10 +4,11 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { DecisionsPart } from "@/components/scores/decisions-part";
 import { ReadingPart } from "@/components/scores/reading-part";
+import { PageHeader } from "@/components/shell/page-header";
 import { formatDate } from "@/lib/client/format";
 import type { Scores } from "@/lib/client/scores";
 
-export const metadata: Metadata = { title: "Scores" };
+export const metadata: Metadata = { title: "Accuracy" };
 
 /** Read once, when the site is built. Only a missing file means "not measured"; a broken one stops the build. */
 async function loadScores(): Promise<Scores | null> {
@@ -18,18 +19,17 @@ async function loadScores(): Promise<Scores | null> {
   return text === null ? null : JSON.parse(text);
 }
 
-export default async function ScoresPage() {
+export default async function AccuracyPage() {
   const scores = await loadScores();
   return (
-    <div className="pt-6 sm:pt-8">
-      <h1 className="text-xl font-semibold tracking-tight">Scores</h1>
-      <p className="mt-1 mb-8 max-w-[72ch] text-ink-soft">
-        {scores ? `Measured on ${formatDate(scores.measuredOn)} with ${scores.model}.` : "The scores haven't been measured yet."} Reading and deciding are scored apart, because they fail in different ways.
-      </p>
-      <div className="space-y-12">
+    <>
+      <PageHeader title="Accuracy">
+        Reading and deciding are measured apart, because they fail in different ways. {scores ? `Measured on ${formatDate(scores.measuredOn)}.` : "Nothing has been measured yet."}
+      </PageHeader>
+      <div className="grid gap-10">
         <ReadingPart scores={scores?.reading ?? null} />
         <DecisionsPart scores={scores?.decisions ?? null} />
       </div>
-    </div>
+    </>
   );
 }

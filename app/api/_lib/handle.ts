@@ -4,10 +4,11 @@
  */
 import type { NextRequest } from "next/server";
 import { ZodError, type ZodType } from "zod";
-import { getOrCreateWorkspace, type Workspace } from "@/lib/db/workspace";
+import type { Workspace } from "@/lib/db/workspace";
 import { ReadError } from "@/lib/reading";
 import { ServiceError } from "@/lib/service/errors";
 import { isVisitorId, VISITOR_COOKIE } from "@/lib/service/visitor";
+import { workspaceFor } from "@/lib/service/workspace";
 
 type Work<Params> = (request: NextRequest, workspace: Workspace, params: Params) => Promise<Response>;
 
@@ -35,7 +36,7 @@ function refuseOtherWebsites(request: NextRequest): void {
 export async function workspaceOf(request: NextRequest): Promise<Workspace> {
   const id = request.cookies.get(VISITOR_COOKIE)?.value;
   if (!isVisitorId(id)) throw new ServiceError(400, "Allow cookies for this site, then reload the page.");
-  return getOrCreateWorkspace(id);
+  return workspaceFor(id);
 }
 
 export async function readBody<T>(request: Request, shape: ZodType<T>): Promise<T> {

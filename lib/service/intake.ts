@@ -3,8 +3,6 @@
  * There are three ways in: their own file, an example (one or several files), or an invoice from "Try to fool it".
  */
 import { createHash } from "node:crypto";
-import { readFile as readFromDisk } from "node:fs/promises";
-import path from "node:path";
 import { tx } from "../db/client";
 import { addDocument, type StoredFile } from "../db/documents";
 import { addEvent } from "../db/events";
@@ -17,7 +15,9 @@ import { inspectFile, type Mime } from "../reading";
 import type { Stage } from "../types";
 import { ServiceError } from "./errors";
 import type { InvoiceFile } from "./reader";
-import { stage } from "./stages";
+import { arrived } from "./reading-words";
+import { readSample } from "./samples";
+import { receiveStage } from "./stages";
 
 export interface Upload { fileName: string; mime: Mime; bytes: Uint8Array }
 export type RunRequest = { upload: Upload } | { example: string; again?: boolean } | { fool: FoolEdits };
@@ -63,11 +63,8 @@ async function store(ws: string, uploads: (Upload & { samplePath?: string })[], 
       const content = samplePath ? { samplePath } : { bytes };
       const documentId = await addDocument(q, ws, { fileName, mime, sha256, pages, content });
       const runId = await createRun(q, ws, { documentId, exampleKey });
-      const size = `${pages} ${pages === 1 ? "page" : "pages"}`;
-      await addEvent(q, ws, { runId, whoKind: "system", who: "AP Clerk", text: `${fileName} arrived, ${size}.` });
-      const kind = { "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG" }[mime];
-      const summary = `${kind}, ${size}, ${Math.ceil(bytes.length / 1024)} KB.`;
-      received.push({ runId, fileName, file: { bytes, mime, sha256, info }, receive: stage("receive", "done", summary, ms) });
+      await addEvent(q, ws, { runId, ...arrived(fileName, pages) });
+      received.push({ runId, fileName, file: { bytes, mime, sha256, info }, receive: receiveStage(mime, pages, bytes.length, ms) });
     }
     return received;
   });
@@ -76,9 +73,4 @@ async function store(ws: string, uploads: (Upload & { samplePath?: string })[], 
 /** The bytes of a stored file. Samples are read from the public folder and not copied into the database. */
 export async function bytesOf(file: StoredFile): Promise<Uint8Array> {
   return file.bytes ?? readSample(file.samplePath!);
-}
-
-/** Written out like this, the build can see that these files must be shipped with the server. */
-async function readSample(samplePath: string): Promise<Uint8Array> {
-  return new Uint8Array(await readFromDisk(path.join(process.cwd(), "public", "samples", path.basename(samplePath))));
 }

@@ -12,13 +12,15 @@
 |---|---|---|---|
 | 1 | Receive | Check file type, size and pages. Fingerprint the file. Extract the PDF's own text | No |
 | 2 | Read the invoice | Claude returns each field with the exact words it came from. It never sees our records | **Yes** |
-| 3 | Check the reading | Sums, quotes found in the PDF text, two independent readings for scans (R1, R2) | Second reading, for scans only |
+| 3 | Check the reading | Sums, quotes found in the PDF text, two independent readings for scans (R1, R2). A different Claude model does the second reading | Second reading, for scans only |
 | 4 | Supplier, tax and duplicates | R3, R4, R5, R6, R6s | No |
 | 5 | Match order and delivery | R7, R7s, R8, R8s, R9, R9q, R10 | No |
 | 6 | Payment safety | R11, R12, R13 | No |
 | 7 | Decide and route | One outcome, one question, one owner | No |
 
 A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to 7 on the saved reading. It makes no AI call and costs nothing.
+
+**What the screens show.** `RunDetail.stages` is what each stage found and how long it took. `steps` is the same seven as a bar: passed, needs attention, waiting or not needed. While an invoice waits for a person, "Decide" is still waiting. After a duplicate, the later steps are "not needed". Lists and the invoice page use the same function (`lib/service/views/steps.ts`), so they always agree.
 
 **Run state** (Running, Finished, Could not finish) is separate from the **outcome** (Approved, Held, Needs review, Blocked, Rejected). "Could not finish" means the system failed. It is never used for a bad invoice.
 
@@ -28,7 +30,7 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 
 | ID | Name | Passes when | If not | Owner |
 |---|---|---|---|---|
-| R1 | Valid invoice for us | It is a tax invoice, in rupees, addressed to Aurora Labs, with number, date, supplier and total. The date isn't in the future | Needs review | AP reviewer |
+| R1 | Valid invoice for us | It is a tax invoice, in rupees, addressed to Aurora Labs, with number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future | Needs review | AP reviewer |
 | R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree | Needs review | AP reviewer |
 | R3 | Approved supplier | The supplier matches our list (tax number first, then name or alias) and is approved | Held | Procurement |
 | R4 | Tax number | The GSTIN passes its check digit and equals our record | Held | Tax |
@@ -36,7 +38,7 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 | R6 | Exact duplicate | Not the identical file, and not the same supplier + cleaned number + financial year as an **approved** invoice | **Blocked** | AP reviewer |
 | R6s | Possible duplicate | No other invoice from this supplier has the same total plus the same date or the same digits in its number. Not a corrected copy of an open invoice | Needs review | AP reviewer |
 | R7 | Purchase order | The PO number exists, is open and belongs to this supplier | Held | Procurement |
-| R7s | Missing PO number | A PO number is printed. If not, and exactly one open order fits: ask | Needs review | AP reviewer |
+| R7s | Missing PO number | A PO number is printed. If not, and one or more open orders fit: ask which one it is | Needs review | AP reviewer |
 | R8s | Small price rise | Nothing is above the PO price. A rise within 2%, and within Rs 5,000 in total for the order, needs one person | Needs review | Buyer |
 | R8 | Large price rise | Anything beyond that needs two people | Held | Buyer, then finance lead |
 | R9 | Goods or work received | Goods: billed quantity <= accepted quantity not yet used. Services: the month's work is confirmed and not yet billed | Held | Receiver (goods), buyer (services) |
@@ -55,7 +57,7 @@ Every failure is listed. **Approval needs all of them cleared.** The outcome is 
 - **Rejected invoices** never block a corrected one. Resending an identical file is caught unless the earlier run was rejected.
 - **A monthly bill for the same amount is not a duplicate:** a different date and different digits.
 - **When R1 stops on something basic** (not a tax invoice, wrong currency, wrong company) or R3 doesn't know the supplier, later checks are marked "not run", not "failed".
-- **Finding an order when no number is printed:** the supplier's open orders where every invoice line fits, or where one bundled line equals the full order value (within Rs 1). One fit: suggest it (R7s). None or several: R7, listing the candidates.
+- **Finding an order when no number is printed:** the supplier's open orders where every invoice line fits, or where one bundled line equals the full order value (within Rs 1). One fit: suggest it (R7s). Several: the AP reviewer picks one (R7s), and the page shows what speaks for and against each. None: R7, and only the supplier can say.
 - **No PO number offers two equal buttons:** "Yes, it's PO-2011" and "Reject and ask the supplier for the PO number". Many organisations run a "No PO, No Pay" policy.
 - **Matching lines:** item code, then cleaned description with the same unit, then one bundled line equal to the full order value. A line that matches nothing (such as freight) counts as an extra charge: its whole amount is a price rise.
 - **Units:** the invoice, the order and the receipt must use the same unit. "120 packets" never covers "120 boxes".
@@ -110,7 +112,7 @@ A visitor can paste a policy in plain English. Claude proposes values for **five
 
 **A policy can tighten a limit. It can never loosen one.** These are always on: duplicates, bank account, goods received, missing fields, order balance, "a price rise needs a person", "a missing PO needs a person", supplier and tax number, and separate people.
 
-Every sentence is shown as *applied*, *always on*, *can't do this yet* or *unclear*. Before going live the new version is tested on past decisions (each run stores its facts, so this makes no AI call), and a different person approves it. Old decisions keep the version they were made under.
+Every sentence is shown as *applied*, *always on*, *can't do this yet* or *unclear*. Before going live the new version is tested on past decisions, and a different person approves it. An untested version can't be approved. Each run stores its facts, so the test makes no AI call. The five invoices of the sample history have facts too (`lib/demo/past-facts.ts`), so a new visitor sees real changes at once. They are always labelled as sample history. Old decisions keep the version they were made under.
 
 ---
 
@@ -194,6 +196,14 @@ SCENARIOS: Scenario[]                             // every test case with its ex
 
 Starting an example again first clears that example's earlier runs, receipts and approvals, so it always starts fresh. "Send it again" deliberately doesn't.
 
+### The starting queue
+
+A new visitor doesn't see an empty screen. The nine invoices above are already in the queue: NOS-360 needs review, SBP-801 to 803, CFS/083, NOS-355 and SBP-774 are held, INV 1987 is blocked, and DF/2612 is approved.
+
+- `lib/service/starting-queue.ts` runs the real rules on them, once per server and day, and `lib/db/starting-queue.ts` copies the result into each new workspace with one statement per table. A test runs every example for real and checks that the stored rows are the same.
+- What Claude read, how long it took and what it cost come from `lib/demo/saved-readings.json`: real readings, found by the fingerprint of the file. The timeline says that a saved reading was used. An invoice without a saved reading is left out, never made up.
+- They belong to their example, so starting that example replaces them. "Reset demo" brings them back.
+
 ---
 
 ## 7. Database
@@ -202,7 +212,7 @@ Plain Postgres. Every table is keyed by `workspace_id`. A visitor's workspace is
 
 | Table | Holds |
 |---|---|
-| `workspaces` | id, kind (visitor, test), spending pool, created_at |
+| `workspaces` | id, kind (visitor, test), spending pool, created_at, last_used_at |
 | `vendors`, `purchase_orders`, `po_lines` | Reference data |
 | `receipts`, `receipt_lines`, `service_confirmations` | What arrived. A GRN or challan can't be recorded twice |
 | `documents` | The file, its fingerprint and page count |
@@ -215,6 +225,10 @@ Plain Postgres. Every table is keyed by `workspace_id`. A visitor's workspace is
 | `policy_versions` | Settings, source text, author, approver |
 | `events` | The timeline |
 | `spend` | Every AI call: reserved, then actual cost |
+
+**Changing a table.** `lib/db/schema.ts` holds numbered steps. A step that has run in production is never edited: a change is a new step at the end, and it must be safe while the earlier version of the app still runs. The first call after a deployment runs the missing steps, one server at a time.
+
+**Cleaning up.** A workspace that nobody has opened for 7 days is deleted with its files the next time someone sends an invoice.
 
 **Approve exactly once.** Each evaluation runs in one transaction that first locks the supplier row and the order row. Two invoices racing for the last of an order can't both win: the second waits, sees the new balance and is held. The unique key on `approvals` is the second lock.
 
@@ -236,3 +250,24 @@ Before each AI call the app reserves the most it could cost. If the pool can't c
 ## 9. Deliberately not covered
 
 TDS, advances, reverse charge, GSTR-2B matching, posting credit notes to a ledger, e-invoice QR checks, foreign currency, real email intake, real logins. The screens say so.
+
+---
+
+## 10. Figures and month-end
+
+Every figure is worked out from the rows on the same screen. Sample history is never counted.
+
+| Figure | Meaning |
+|---|---|
+| Needs a person | Held and needs review. A blocked invoice isn't counted: a duplicate can't be approved, whoever answers |
+| Amount held | Invoices that are held, split by their main problem |
+| Approved without help | Approved, and nobody had to answer a question about it. Recording a delivery is the receiver's normal work, so it doesn't count as help |
+| Duplicates stopped | Blocked or rejected, with R6 or R6s as the main problem |
+| Time to decision | From arrival to the first decision. The typical time is the median |
+
+**Month-end** is a draft journal for finance to review. AP Clerk books nothing.
+
+- One row for each order line with goods accepted, or month of work confirmed, that isn't on an approved invoice. Quantity times the price on the order, before tax.
+- Each row suggests: debit an expense, inventory or equipment account (`lib/demo/accounts.ts`), credit "Goods received, not invoiced". Total debits equal total credits.
+- It is dated the last day of the month and should be reversed on the first day of the next one, or the cost would be counted twice when the invoice is approved.
+- Each row carries its calculation, the receipts or the person behind it, and why the invoice isn't approved yet.

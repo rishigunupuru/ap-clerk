@@ -1,0 +1,59 @@
+/** The question for the person who approves a new policy, with what they need to know first. */
+import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { DecisionCard } from "@/components/ui/card";
+import { count } from "@/lib/client/format";
+import { personFor } from "@/lib/people";
+import type { PolicyPage, PolicyVersionView } from "@/lib/views";
+import type { PolicyStep } from "./policy-screen";
+
+interface GoLiveCardProps {
+  live: PolicyVersionView;
+  draft: PolicyVersionView;
+  test: PolicyPage["test"];
+  /** How many sentences of the draft changed a setting. */
+  applied: number;
+  busy: PolicyStep | null;
+  className?: string;
+  onTest: () => void;
+  onApprove: () => void;
+}
+
+export function GoLiveCard({ live, draft, test, applied, busy, className, onTest, onApprove }: GoLiveCardProps) {
+  const approver = personFor("finance_lead");
+  const testedOn = test ? `Tested on ${count(test.tested, "past invoice")}: ${test.changes.length} would end differently.` : "Tested on past invoices.";
+  // The next step comes first and is the only coloured button.
+  const runTest = (
+    <Button key="test" tone={draft.tested ? "secondary" : "primary"} size="large" loading={busy === "test"} disabled={busy !== null} onClick={onTest}>
+      {draft.tested ? "Test again" : "Test on past invoices"}
+    </Button>
+  );
+  const approve = (
+    <Button key="approve" tone={draft.tested ? "primary" : "secondary"} size="large" loading={busy === "approve"} disabled={busy !== null || !draft.tested} onClick={onApprove}>
+      Approve version {draft.version}
+    </Button>
+  );
+  return (
+    <DecisionCard tone="review" icon="question" className={className} strip={`One question for ${approver.name}, ${approver.title.toLowerCase()}`}
+      title={`Should version ${draft.version} replace version ${live.version}?`}>
+      <ul className="mt-3 grid gap-2 text-ink-soft">
+        <Fact isDone>{applied} of {count(draft.sentences.length, "sentence")} changed a setting.</Fact>
+        <Fact isDone={draft.tested}>{draft.tested ? testedOn : "Not tested on past invoices yet."}</Fact>
+      </ul>
+      <div className="mt-4 grid gap-2 sm:max-xl:grid-cols-2">{draft.tested ? [approve, runTest] : [runTest, approve]}</div>
+      <p className="mt-3 text-xs text-ink-faint">
+        {!draft.tested && "A draft has to be tested before it can be approved. "}
+        {draft.author?.name ?? "Someone else"} wrote it, so {approver.name} approves it. You stand in for both. Decisions already made keep the version they were made under.
+      </p>
+    </DecisionCard>
+  );
+}
+
+function Fact({ isDone, children }: { isDone: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-2.5">
+      <Icon name={isDone ? "check" : "waiting"} className={`mt-0.5 ${isDone ? "text-approved-dot" : "text-ink-ghost"}`} />
+      <span>{children}</span>
+    </li>
+  );
+}

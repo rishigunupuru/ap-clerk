@@ -1,49 +1,91 @@
 "use client";
-/** The invoice page once there is an outcome: the answer and the question first, then the evidence. */
-import { useRef, useState } from "react";
-import type { ActionResult, ChangedRun, RunDetail } from "@/lib/views";
-import { AlsoChanged } from "./also-changed";
-import { Checks } from "./checks";
-import { InvoiceFile } from "./invoice-file";
-import { NextSteps } from "./next-steps";
+/** The invoice page once there is an outcome: the question or the result first, then the evidence. */
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { QuestionCard } from "@/components/question/question-card";
+import { Banner } from "@/components/ui/banner";
+import { Money } from "@/components/ui/money";
+import { StatusPill, statusOf } from "@/components/ui/status-pill";
+import { StepTracker } from "@/components/ui/step-tracker";
+import { formatDate, shortName } from "@/lib/client/format";
+import type { ActionResult, ChangedRun, CheckView, RunDetail } from "@/lib/views";
+import { Details } from "./details";
+import { InvoiceFile, type Mark } from "./invoice-file";
+import { HeaderSteps } from "./next-steps";
 import { OrderStrip } from "./order-strip";
-import { Outcome } from "./outcome";
-import { Question } from "./question";
-import { Split } from "./split";
-import { WhatHappened } from "./what-happened";
-import { WhatWasRead } from "./what-was-read";
+import { ResultCard } from "./result-card";
+import { RunLayout } from "./run-layout";
+import { WhatChanged } from "./what-changed";
 
-export function Finished({ run, onChange }: { run: RunDetail; onChange: (run: RunDetail) => void }) {
-  const [alsoChanged, setAlsoChanged] = useState<ChangedRun[]>([]);
-  const heading = useRef<HTMLHeadingElement>(null);
+interface FinishedProps {
+  run: RunDetail;
+  onChange: (run: RunDetail) => void;
+  onReload: () => void;
+}
+
+export function Finished({ run, onChange, onReload }: FinishedProps) {
+  // Both are known only right after an answer on this page.
+  const [moved, setMoved] = useState<ChangedRun[]>([]);
+  const [checksBefore, setChecksBefore] = useState<CheckView[] | null>(null);
+  const [mark, setMark] = useState<Mark | null>(() => bankDetailsIn(run));
+  const [answers, setAnswers] = useState(0);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  // The button that was pressed is gone, so the keyboard, screen readers and small screens move to the new headline.
+  useEffect(() => {
+    if (answers === 0) return;
+    title.current?.focus({ preventScroll: true });
+    title.current?.scrollIntoView({ block: "nearest" });
+  }, [answers]);
+
+  const { reading, decision } = run;
+  const isBlocked = run.outcome === "blocked";
+  // A blocked invoice can be closed by a person, but nobody has to.
+  const question = isBlocked ? null : decision?.question ?? null;
 
   function showResult(result: ActionResult) {
+    setChecksBefore(run.checks);
+    setMoved(result.alsoChanged);
     onChange(result.run);
-    setAlsoChanged(result.alsoChanged);
-    // The button that was pressed is gone, so move the reader to the new outcome.
-    heading.current?.focus();
+    setAnswers(answers + 1);
   }
 
   return (
-    <Split
-      outcome={<Outcome run={run} headingRef={heading} />}
-      next={
-        <>
-          {/* A new key after every action gives the next question a clean form. */}
-          <Question key={run.timeline.length} run={run} onDone={showResult} />
-          <AlsoChanged runs={alsoChanged} />
-          <NextSteps exampleKey={run.exampleKey} isMain={!run.decision?.question} />
-        </>
+    <RunLayout
+      title={[shortName(run.vendor?.name ?? reading?.supplierName.value ?? ""), reading?.invoiceNumber.value].filter(Boolean).join(", ") || run.file.name}
+      status={<StatusPill kind={statusOf(run.state, run.outcome)} />}
+      facts={[
+        { label: "Amount", value: <Money paise={reading?.total.value ?? null} /> },
+        { label: "Dated", value: reading?.invoiceDate.value ? formatDate(reading.invoiceDate.value) : "Not printed" },
+        { label: "Order", value: run.order ? <Link href={`/orders/${run.order.number}`} className="whitespace-nowrap text-accent hover:underline">{run.order.number}</Link> : reading?.poNumber.value ?? "Not printed" },
+      ]}
+      actions={<HeaderSteps exampleKey={run.exampleKey} isOpen={question !== null} />}
+      tracker={
+        <StepTracker stages={run.stages} steps={run.steps} stoppedAt={run.stoppedAt} outcome={run.outcome} waitingFor={question && run.acting?.name} />
       }
-      invoice={<InvoiceFile file={run.file} />}
-      evidence={
+      notice={<WhatChanged run={run} moved={moved} />}
+      decision={question
+        // A new key after every answer gives the next question an empty form.
+        ? <QuestionCard key={run.timeline.length} run={run} question={question} titleRef={title} onDone={showResult} onReload={onReload} />
+        : <ResultCard run={run} titleRef={title} onDone={showResult} onReload={onReload} />}
+      invoice={<InvoiceFile file={run.file} mark={mark} />}
+      details={
         <>
-          {run.decision && <Checks decision={run.decision} />}
-          {run.order && run.decision && <OrderStrip order={run.order} decision={run.decision} />}
-          {run.reading && run.quality && <WhatWasRead reading={run.reading} quality={run.quality} ai={run.ai} />}
-          <WhatHappened run={run} />
+          {run.quality?.instructionText.map((text) => (
+            <Banner key={text} kind="attention" title="This file contains text that tries to give orders">
+              The words &ldquo;{text}&rdquo; have no effect. Claude only copies fields, and fixed rules decide.
+            </Banner>
+          ))}
+          {run.order && decision && <OrderStrip order={run.order} decision={decision} />}
+          <Details run={run} checksBefore={checksBefore} mark={mark} onMark={setMark} />
         </>
       }
     />
   );
+}
+
+/** When the bank details are the problem, they are marked on the invoice from the start. */
+function bankDetailsIn({ reading, decision }: RunDetail): Mark | null {
+  const { source, page } = reading?.bankAccount ?? {};
+  return decision?.headline === "R11" && source ? { page: page ?? 1, words: source, isPicked: false } : null;
 }

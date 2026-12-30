@@ -1,10 +1,12 @@
-/** A visitor's private copy of the demo company: creating it, starting it again, and clearing old ones away. */
+/** A private copy of the demo company: creating it, starting it again, and clearing old ones away. */
 import { DEFAULT_SETTINGS, PAST_INVOICES, PURCHASE_ORDERS, RECEIPTS, SERVICE_CONFIRMATIONS, VENDORS } from "../demo/data";
+import { pastFacts } from "../demo/past-facts";
 import { cleanNumber, financialYear } from "../text";
 import { type Query, query, tx } from "./client";
 import { insertRows } from "./insert-rows";
 import { ensureSchema } from "./schema";
 import type { SpendingPool } from "./spend";
+import { addStartingQueue, type QueuedInvoice } from "./starting-queue";
 
 export interface Workspace {
   id: string;
@@ -15,19 +17,20 @@ export interface Workspace {
 const FIRST_POLICY = "policy-1";
 
 /** Does nothing if the workspace is already there, so two first requests at once are safe. */
-export async function createWorkspace(id: string, kind: Workspace["kind"], pool: SpendingPool): Promise<void> {
+export async function createWorkspace(id: string, kind: Workspace["kind"], pool: SpendingPool, queue: QueuedInvoice[] = []): Promise<void> {
   await ensureSchema();
-  await tx((q) => insertWorkspace(q, { id, kind, pool }));
+  await tx((q) => insertWorkspace(q, { id, kind, pool }, queue));
 }
 
-/** New visitors start in the public spending pool. */
-export async function getOrCreateWorkspace(id: string): Promise<Workspace> {
+/** Also notes that the workspace is still in use. Once an hour is enough, so most calls only read. */
+export async function findWorkspace(id: string): Promise<Workspace | null> {
   await ensureSchema();
-  const find = () => query<Workspace>("select id, kind, pool from workspaces where id = $1", [id]);
-  const [existing] = await find();
-  if (existing) return existing;
-  await createWorkspace(id, "visitor", "public");
-  return (await find())[0];
+  const [workspace] = await query<Workspace>(
+    `with used as (update workspaces set last_used_at = now() where id = $1 and last_used_at < now() - interval '1 hour')
+     select id, kind, pool from workspaces where id = $1`,
+    [id],
+  );
+  return workspace ?? null;
 }
 
 /** Used when a visitor opens a private link that has its own budget. */
@@ -36,10 +39,10 @@ export async function setWorkspacePool(id: string, pool: SpendingPool): Promise<
 }
 
 /** Throws away everything the visitor did and copies the demo company again. Their AI spending still counts. */
-export async function resetWorkspace(id: string): Promise<void> {
+export async function resetWorkspace(id: string, queue: QueuedInvoice[] = []): Promise<void> {
   await tx(async (q) => {
     const [old] = await q<Workspace>("delete from workspaces where id = $1 returning id, kind, pool", [id]);
-    if (old) await insertWorkspace(q, old);
+    if (old) await insertWorkspace(q, old, queue);
   });
 }
 
@@ -78,11 +81,7 @@ export async function clearExample(ws: string, exampleKey: string, poNumbers: st
 export async function deleteOldWorkspaces(days: number): Promise<number> {
   const deleted = await query(
     `delete from workspaces where id in (
-       select w.id from workspaces w
-       where w.created_at < now() - make_interval(days => $1)
-         and not exists (select 1 from runs r where r.workspace_id = w.id and not r.is_history
-                         and r.created_at > now() - make_interval(days => $1))
-       limit 20)
+       select id from workspaces where last_used_at < now() - make_interval(days => $1) order by last_used_at limit 20)
      returning id`,
     [days],
   );
@@ -91,10 +90,12 @@ export async function deleteOldWorkspaces(days: number): Promise<number> {
 
 // ---------------------------------------------------------------- copying the demo company
 
-async function insertWorkspace(q: Query, workspace: Workspace): Promise<void> {
+async function insertWorkspace(q: Query, workspace: Workspace, queue: QueuedInvoice[]): Promise<void> {
   const added = await q("insert into workspaces (id, kind, pool) values ($1, $2, $3) on conflict do nothing returning id",
     [workspace.id, workspace.kind, workspace.pool]);
-  if (added.length > 0) await copyDemoCompany(q, workspace.id);
+  if (added.length === 0) return;
+  await copyDemoCompany(q, workspace.id);
+  await addStartingQueue(q, workspace.id, FIRST_POLICY, queue);
 }
 
 /** One statement per table. */
@@ -129,13 +130,13 @@ async function copyDemoCompany(q: Query, ws: string): Promise<void> {
     ["workspace_id", "id", "version", "status", "settings", "set_by", "sentences", "source_text"],
     [[ws, FIRST_POLICY, 1, "live", JSON.stringify(DEFAULT_SETTINGS), JSON.stringify(allDefault), "[]", ""]]);
 
-  // Invoices approved before the demo starts. They have no file and no reading, only the figures.
+  // Invoices approved before the demo starts. They have no file to open, only the figures, and the facts for testing a policy.
   await insertRows(q, "runs",
     ["workspace_id", "id", "is_history", "state", "outcome", "sentence", "vendor_code", "invoice_number", "invoice_date",
-      "po_number", "taxable", "total", "billed", "service_month", "policy_version_id", "created_at"],
+      "po_number", "taxable", "total", "billed", "service_month", "facts", "policy_version_id", "created_at"],
     PAST_INVOICES.map((p) => [ws, p.key, true, "finished", "approved",
       `Approved for payment on ${longDate(p.approvedOn)}, before this demo began.`, p.vendorCode, p.number, p.date,
-      p.poNumber, p.taxable, p.total, JSON.stringify(p.billed), p.serviceMonth, FIRST_POLICY, p.approvedOn]));
+      p.poNumber, p.taxable, p.total, JSON.stringify(p.billed), p.serviceMonth, JSON.stringify(pastFacts(p)), FIRST_POLICY, p.approvedOn]));
 
   await insertRows(q, "approvals",
     ["workspace_id", "vendor_code", "clean_number", "financial_year", "run_id", "approved_at"],

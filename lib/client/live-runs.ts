@@ -13,6 +13,7 @@ export type RunInput =
   | { fool: FoolEdits };
 
 export interface LiveRun {
+  fileName: string;
   stages: Stage[];
   /** When this browser saw each stage start. */
   startedAt: Partial<Record<StageKey, number>>;
@@ -71,7 +72,7 @@ function requestFor(input: RunInput): RequestInit {
 }
 
 function remember(event: StreamEvent): void {
-  if (event.type === "run") update(event.runId, { stages: WAITING_STAGES, startedAt: {}, connection: "open" });
+  if (event.type === "run") update(event.runId, { fileName: event.fileName, stages: WAITING_STAGES, startedAt: {}, connection: "open" });
   if (event.type === "done" || event.type === "error") close(event.runId, "finished");
   if (event.type !== "stage") return;
 

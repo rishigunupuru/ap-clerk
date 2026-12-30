@@ -1,44 +1,67 @@
 "use client";
-/** Where to go after an invoice: send the same example again, see the next one, or go back to the start. */
-import { useRouter } from "next/navigation";
-import { Button, ButtonLink } from "@/components/button";
-import { Problem } from "@/components/notice";
-import { useStartRun } from "@/lib/client/use-start-run";
-import { EXAMPLES } from "@/lib/demo/examples";
+/** Where to go from here: see this example again from the start, send the same file twice, or go on to the next example. */
+import type { ReactNode } from "react";
+import { Banner } from "@/components/ui/banner";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { midSentence } from "@/lib/client/format";
+import { useExample } from "@/lib/client/use-example";
 import { FOOL_KEY } from "@/lib/demo/fool";
+
+const isExample = (key: string | null): key is string => key !== null && key !== FOOL_KEY;
+
+/** Small buttons beside the page title. While a question is open, the next example is here instead of in the result. */
+export function HeaderSteps({ exampleKey, isOpen }: { exampleKey: string | null; isOpen: boolean }) {
+  return isExample(exampleKey) ? <ExampleHeaderSteps exampleKey={exampleKey} isOpen={isOpen} /> : null;
+}
+
+function ExampleHeaderSteps({ exampleKey, isOpen }: { exampleKey: string; isOpen: boolean }) {
+  const { runAgain, runNext, starting, problem } = useExample(exampleKey);
+  return (
+    <>
+      <Button icon="refresh" loading={starting === "again"} disabled={starting !== null} onClick={runAgain}>Run again</Button>
+      {isOpen && <Button loading={starting === "next"} disabled={starting !== null} onClick={runNext}>Next example</Button>}
+      {problem && <p role="alert" className="max-w-60 text-problem">{problem}</p>}
+    </>
+  );
+}
 
 interface NextStepsProps {
   exampleKey: string | null;
-  /** True when nobody has a question to answer, so moving on is the main thing to do. */
-  isMain: boolean;
+  isApproved: boolean;
+  /** Another button in the same row. */
+  children?: ReactNode;
 }
 
-export function NextSteps({ exampleKey, isMain }: NextStepsProps) {
-  const router = useRouter();
-  const { start, starting, problem } = useStartRun();
-  if (exampleKey === FOOL_KEY) return <ButtonLink href="/fool" tone={isMain ? "main" : "quiet"}>Try another trick</ButtonLink>;
-  if (!exampleKey) return <ButtonLink href="/" tone={isMain ? "main" : "quiet"}>Check another invoice</ButtonLink>;
-
-  const next = EXAMPLES[(EXAMPLES.findIndex((example) => example.key === exampleKey) + 1) % EXAMPLES.length];
-
-  function openNext() {
-    if (next.opens === "order") router.push(`/orders/${next.poNumbers[0]}?example=${next.key}`);
-    else start("next", { example: next.key });
-  }
-
+/** The buttons at the end of a result. */
+export function NextSteps({ exampleKey, isApproved, children }: NextStepsProps) {
+  const isFool = exampleKey === FOOL_KEY;
   return (
-    <div className="space-y-3">
-      <div className={`flex flex-wrap items-center ${isMain ? "gap-3" : "gap-x-5 gap-y-1"}`}>
-        <Button tone={isMain ? "main" : "quiet"} busy={starting === "next"} disabled={starting !== null} onClick={openNext}>
-          Next example: {next.title}
-        </Button>
-        <Button tone={isMain ? "plain" : "quiet"} busy={starting === "again"} disabled={starting !== null}
-          onClick={() => start("again", { example: exampleKey, again: true })}>
-          Send it again
-        </Button>
-      </div>
-      {isMain && <p className="text-sm text-ink-soft">Sending the same invoice again shows how a repeat is caught.</p>}
-      {problem && <Problem message={problem} />}
+    <div className="mt-4 border-t border-rule pt-4">
+      {isExample(exampleKey) ? <ExampleSteps exampleKey={exampleKey} isApproved={isApproved}>{children}</ExampleSteps> : (
+        <div className={BUTTONS}>
+          <ButtonLink tone="primary" href={isFool ? "/fool" : "/"}>{isFool ? "Try another trick" : "Check another invoice"}</ButtonLink>
+          {children}
+        </div>
+      )}
     </div>
+  );
+}
+
+const BUTTONS = "flex flex-wrap gap-2 max-sm:*:w-full";
+
+function ExampleSteps({ exampleKey, isApproved, children }: NextStepsProps & { exampleKey: string }) {
+  const { next, runNext, sendTwice, starting, problem } = useExample(exampleKey);
+  // Only an approved invoice shows how a repeat is caught.
+  const canRepeat = isApproved && sendTwice !== null;
+  return (
+    <>
+      <div className={BUTTONS}>
+        <Button tone="primary" loading={starting === "next"} disabled={starting !== null} onClick={runNext}>Next example: {midSentence(next.title)}</Button>
+        {canRepeat && <Button icon="copy" loading={starting === "twice"} disabled={starting !== null} onClick={sendTwice}>Send it again</Button>}
+        {children}
+      </div>
+      {canRepeat && <p className="mt-2 text-xs text-ink-faint">Sending the same file again shows how a repeat is caught.</p>}
+      {problem && <Banner kind="problem" className="mt-3">{problem}</Banner>}
+    </>
   );
 }

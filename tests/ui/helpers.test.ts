@@ -7,9 +7,16 @@ import { SETTINGS } from "@/lib/client/policy-words";
 import { percent } from "@/lib/client/scores";
 import { DEFAULT_SETTINGS } from "@/lib/demo/data";
 import { RULES } from "@/lib/rules/catalog";
-import { CARTONS, CARTONS_ARRIVED, ORDERS } from "./page-fixtures";
+import type { OrderView } from "@/lib/views";
 
 const TODAY = "2026-12-30";
+
+/** Only what the delivery form reads: how much of each line was ordered, and how much has arrived. */
+function order(number: string, lines: [ordered: number, accepted: number][], exampleKey: string | null = null): OrderView {
+  return { number, receipts: [], invoices: [{ exampleKey }], lines: lines.map(([qty, accepted], i) => ({ lineNo: i + 1, unit: "piece", qty, accepted })) } as unknown as OrderView;
+}
+const CARTONS = order("PO-2015", [[10_000, 0]], "delivery");
+const CHAIRS = order("PO-2004", [[100, 80]], "short");
 
 test("quantities can be typed with commas, and anything but a whole number is refused", () => {
   expect([parseQuantity("10,000"), parseQuantity(" 20 "), parseQuantity("")]).toEqual([10000, 20, null]);
@@ -18,19 +25,30 @@ test("quantities can be typed with commas, and anything but a whole number is re
 
 test("only the delivery example starts with a challan, and never with a count", () => {
   expect(emptyDraft(CARTONS, TODAY)).toEqual({ challanNo: "SBP/DC/2207", receivedOn: TODAY, lines: [{ lineNo: 1, challanSays: "10,000", counted: "", rejected: "" }] });
-  expect(emptyDraft(CARTONS_ARRIVED, TODAY).challanNo).toBe("");
-  expect(emptyDraft(ORDERS["PO-2004"], TODAY).lines[0].challanSays).toBe("");
+  expect(emptyDraft({ ...CARTONS, receipts: [{} as OrderView["receipts"][number]] }, TODAY).challanNo, "it was used already").toBe("");
+  expect(emptyDraft(CHAIRS, TODAY).lines[0].challanSays).toBe("");
 });
 
 test("on an order with several lines, only the ones that arrived are sent", () => {
-  const order = ORDERS["PO-2011"];
-  const draft = emptyDraft(order, TODAY);
+  const furniture = order("PO-2011", [[4, 0], [4, 0], [4, 0]]);
+  const draft = emptyDraft(furniture, TODAY);
   draft.lines[1].counted = "4";
-  expect(readDraft(draft, order, TODAY).errors).toEqual({ "counted-2": "Only 0 can be accepted. Put the rest under Rejected." });
-  const nothingYet = { ...order, lines: order.lines.map((line) => ({ ...line, accepted: 0 })) };
-  const { delivery, errors } = readDraft(draft, nothingYet, TODAY);
+  const { delivery, errors } = readDraft(draft, furniture, TODAY);
   expect(errors).toEqual({});
   expect(delivery.lines).toEqual([{ lineNo: 2, unit: "piece", challanQty: null, acceptedQty: 4, rejectedQty: 0 }]);
+});
+
+test("the form refuses numbers that can't be right, field by field", () => {
+  const typed = (counted: string, rejected = "", receivedOn = TODAY) => {
+    const draft = { ...emptyDraft(CHAIRS, TODAY), receivedOn };
+    Object.assign(draft.lines[0], { counted, rejected });
+    return readDraft(draft, CHAIRS, TODAY).errors;
+  };
+  expect(typed("20")).toEqual({});
+  expect(typed("")).toEqual({ "counted-1": "Type how many you counted." });
+  expect(typed("twenty")).toMatchObject({ "counted-1": "Type a whole number." });
+  expect(typed("21")).toEqual({ "counted-1": "Only 20 can be accepted. Put the rest under Rejected." });
+  expect(typed("20", "21", "2099-01-01")).toEqual({ "rejected-1": "This is more than you counted.", receivedOn: "This day hasn't happened yet." });
 });
 
 test("a delivery where everything was rejected can still be recorded", () => {

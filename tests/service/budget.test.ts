@@ -45,7 +45,7 @@ it("sets money aside before asking, and records the real cost afterwards", async
   expect(setAside).toBeGreaterThan(5_000); // The most one digital page can cost, about a cent.
   expect((await spentByPool()).public).toBe(12_000);
   expect(run).toMatchObject({ outcome: "approved", ai: { source: "live", readings: 1, costMicroUsd: 12_000, model: "stand-in" } });
-  expect((await visitor.get<DashboardView>("/api/dashboard")).figures.aiCostMicroUsd).toBe(12_000);
+  expect((await visitor.get<DashboardView>("/api/dashboard")).aiCostMicroUsd).toBe(12_000);
   expect(await visitor.get<SessionView>("/api/session")).toMatchObject({ pool: "public", liveReading: true, readingsLeft: 14, message: "You have 14 live readings left." });
 });
 

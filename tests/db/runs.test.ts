@@ -1,6 +1,6 @@
 /** What is saved about an invoice comes back the same, and the rules get exactly the facts they need. */
 import { describe, expect, it } from "vitest";
-import { COMPANY, DEFAULT_SETTINGS, PEOPLE, PURCHASE_ORDERS, RECEIPTS, VENDORS } from "../../lib/demo/data";
+import { COMPANY, DEFAULT_SETTINGS, PAST_INVOICES, PEOPLE, PURCHASE_ORDERS, RECEIPTS, VENDORS } from "../../lib/demo/data";
 import { query, tx } from "../../lib/db/client";
 import { addHumanDecision, saveDecision } from "../../lib/db/decisions";
 import { addDocument, getDocument } from "../../lib/db/documents";
@@ -101,10 +101,10 @@ describe("a run", () => {
     expect(new Uint8Array(file!.bytes!)).toEqual(bytes);
 
     await saveStage(query, ws, runId, { key: "read", name: "Read", status: "running", summary: null, ms: null });
-    await saveStage(query, ws, runId, { key: "receive", name: "Receive", status: "done", summary: "2 pages.", ms: 12 });
+    await saveStage(query, ws, runId, { key: "receive", name: "Receive the file", status: "done", summary: "2 pages.", ms: 12 });
     await saveStage(query, ws, runId, { key: "read", name: "Read", status: "done", summary: "Read 14 fields.", ms: 4100 });
     expect(await listStages(query, ws, runId)).toEqual([
-      { key: "receive", name: "Receive", status: "done", summary: "2 pages.", ms: 12 },
+      { key: "receive", name: "Receive the file", status: "done", summary: "2 pages.", ms: 12 },
       { key: "read", name: "Read", status: "done", summary: "Read 14 fields.", ms: 4100 },
     ]);
     expect(await getRun(query, ws, runId)).toMatchObject({
@@ -132,16 +132,16 @@ describe("a run", () => {
 
     const [latest] = await listRuns(query, ws);
     expect(latest).toEqual({
-      id: runId, vendorName: "Deccan Fasteners Pvt Ltd", invoiceNumber: "DF/2612", poNumber: "PO-2001", total: 12_036_000,
-      state: "finished", outcome: "held", headline: "R10", sentence: "Decided by hand: held.",
-      waitingFor: PEOPLE.find((p) => p.id === "divya"), createdAt: expect.stringMatching(/^2\d{3}-.*Z$/),
-      finishedInMs: expect.any(Number), costMicroUsd: 21_000, exampleKey: null, isHistory: false, attempts: 2,
+      id: runId, vendorName: "Deccan Fasteners Pvt Ltd", invoiceNumber: "DF/2612", invoiceDate: "2026-12-26", poNumber: "PO-2001",
+      total: 12_036_000, billed: decision.ledger.billed, state: "finished", outcome: "held", headline: "R10", mainProblem: "R10", sentence: "Decided by hand: held.",
+      question, headlineCheck: null, waitingFor: PEOPLE.find((p) => p.id === "divya"), stages: {}, createdAt: expect.stringMatching(/^2\d{3}-.*Z$/),
+      finishedInMs: expect.any(Number), costMicroUsd: 21_000, exampleKey: null, isHistory: false, attempts: 2, answers: 0,
     });
     expect(await getRun(query, ws, runId)).toMatchObject({ decision, policyVersion: 1, aiSource: "live", aiModel: "test-model", aiMs: 4200 });
-    // Sample history has no stored facts, so only this run can be tested against a new policy.
+    // Sample history has facts too, so a new policy can be tested on all of them.
     const past = await listPastDecisions(query, ws);
-    expect(past.map((p) => p.runId)).toEqual([runId]);
-    expect({ ...past[0].facts, others: [] }).toEqual({ ...facts, others: [] });
+    expect(past.map((p) => [p.runId, p.isHistory])).toEqual([...PAST_INVOICES.map((p) => [p.key, true]), [runId, false]]);
+    expect({ ...past.at(-1)!.facts, others: [] }).toEqual({ ...facts, others: [] });
   });
 
   it("approves under the corrected number, but only when the reading was in doubt", async () => {

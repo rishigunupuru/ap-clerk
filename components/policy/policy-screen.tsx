@@ -1,95 +1,99 @@
 "use client";
-/** The company's own policy: what applies now, a box to paste a new one, and the draft made from it. */
-import { useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/button";
-import { TextArea } from "@/components/field";
-import { Loading, Notice, Problem } from "@/components/notice";
-import { More, Panel } from "@/components/panel";
+/** The policy that applies now, and a new one on its way to going live: read, tested, then approved by a different person. */
+import { useState } from "react";
+import { AlwaysOn } from "@/components/how/always-on";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { ErrorState } from "@/components/ui/empty-state";
 import { messageOf, postJson } from "@/lib/client/api";
+import { count } from "@/lib/client/format";
+import { focusOnMount } from "@/lib/client/focus";
 import { useLoad } from "@/lib/client/use-load";
 import type { PolicyPage } from "@/lib/views";
-import { PolicyDraft } from "./policy-draft";
-import { SentenceList } from "./sentence-list";
+import { GoLiveCard } from "./go-live-card";
+import { GoLiveSteps } from "./go-live-steps";
+import { PolicyEditor } from "./policy-editor";
+import { PolicyLoading } from "./policy-loading";
+import { PolicyTestResult } from "./policy-test";
+import { SentenceTable } from "./sentence-table";
 import { SettingsTable } from "./settings-table";
+import { VersionList } from "./version-list";
+
+export type PolicyStep = "draft" | "test" | "approve";
 
 export function PolicyScreen() {
   const { data: page, setData: setPage, problem: loadProblem, reload } = useLoad<PolicyPage>("/api/policy");
-  const [text, setText] = useState("");
-  const [isMissing, setIsMissing] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<PolicyStep | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const result = useRef<HTMLDivElement>(null);
+  const [isWriting, setIsWriting] = useState(false);
 
-  /** Every step answers with the whole page, so there is only one thing to update. A message moves the reader up to it. */
-  async function send(step: "draft" | "test" | "approve", body: object, message?: (page: PolicyPage) => string) {
+  /** Every step answers with the whole page, so there is only one thing to update. */
+  async function send(step: PolicyStep, body: object, message?: (page: PolicyPage) => string) {
     setBusy(step);
     setProblem(null);
     setDone(null);
     try {
       const next = await postJson<PolicyPage>(`/api/policy/${step}`, body);
       setPage(next);
-      if (message) {
-        setDone(message(next));
-        result.current?.focus();
-      }
+      setDone(message?.(next) ?? null);
+      setIsWriting(false);
     } catch (error) {
       setProblem(messageOf(error));
     }
     setBusy(null);
   }
 
-  function readPolicy(event: FormEvent) {
-    event.preventDefault();
-    setIsMissing(text.trim() === "");
-    if (text.trim()) send("draft", { text }, (next) => `The policy was read. Version ${next.draft?.version} is a draft, and nothing has changed yet.`);
-  }
-
-  if (!page) return loadProblem ? <Problem message={loadProblem.message} onRetry={reload} /> : <Loading what="the policy" />;
-  const { live, draft, test, sample } = page;
+  if (!page) return loadProblem ? <Card><ErrorState message={loadProblem.message} onRetry={reload} /></Card> : <PolicyLoading />;
+  const { live, draft, versions, test, sample } = page;
+  const shown = draft ?? live;
+  const applied = shown.sentences.filter((sentence) => sentence.status === "applied").length;
+  // Version 1 is the built-in limits. It has no sentences, so the box to paste a policy takes their place.
+  const showsEditor = isWriting || shown.sentences.length === 0;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-x-10 xl:gap-x-14">
-      <div className="space-y-10">
-        <Panel title="What applies now" aside={`Version ${live.version}`}>
-          <SettingsTable live={live} />
-          {live.approver && <p className="mt-3 text-sm text-ink-soft">Written by {live.author?.name}, approved by {live.approver.name}, {live.approver.title}.</p>}
-          {live.sentences.length > 0 && <More summary="See each sentence of this policy"><SentenceList sentences={live.sentences} /></More>}
-        </Panel>
-        <form onSubmit={readPolicy} noValidate>
-          <Panel title="Use your own policy">
-            <TextArea label="Paste your policy in plain English" hint="Up to 40 sentences. Claude sorts them; code checks every number it finds." rows={9} maxLength={6000}
-              error={isMissing ? "Paste a policy first, or use the sample." : null} value={text} onChange={(event) => setText(event.target.value)} />
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-              <Button type="submit" tone={draft ? "plain" : "main"} busy={busy === "draft"} disabled={busy !== null}>Read this policy</Button>
-              <Button tone="quiet" disabled={busy !== null} onClick={() => setText(sample)}>Use the sample policy</Button>
-            </div>
-            {busy === "draft" && <p role="status" className="mt-3 text-sm text-ink-soft">Claude is sorting the sentences. This can take a few seconds.</p>}
-          </Panel>
-        </form>
-      </div>
-      <div ref={result} tabIndex={-1} className="min-w-0 space-y-10 outline-none">
-        {problem && <Problem message={problem} />}
-        {done && <Notice>{done}</Notice>}
-        {draft
-          ? <PolicyDraft live={live} draft={draft} test={test} busy={busy}
-              onTest={() => send("test", { id: draft.id })}
-              onApprove={() => send("approve", { id: draft.id }, (next) => `Version ${next.live.version} now applies to every new check.`)} />
-          : <WhatHappensNext />}
+    <div className="grid gap-4">
+      {/* The page moves to the message, because the button that caused it can be far below. */}
+      {problem && <div ref={focusOnMount} tabIndex={-1} className="outline-none"><Banner kind="problem" title="That didn't work">{problem}</Banner></div>}
+      {done && <div key={done} ref={focusOnMount} tabIndex={-1} className="outline-none"><Banner kind={draft ? "info" : "success"} title={done} /></div>}
+
+      {/* On phones the question comes first. On wide screens it sits at the top of the right column. */}
+      <div className={`grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] ${draft ? "xl:grid-rows-[auto_1fr]" : ""}`}>
+        {draft && (
+          <GoLiveCard live={live} draft={draft} test={test} applied={applied} busy={busy} className="xl:col-start-2"
+            onTest={() => send("test", { id: draft.id })}
+            onApprove={() => send("approve", { id: draft.id }, (next) => `Version ${next.live.version} now applies to every new check.`)} />
+        )}
+
+        <div className={`grid min-w-0 gap-4 xl:col-start-1 xl:row-start-1 ${draft ? "xl:row-span-2" : ""}`}>
+          <Card>
+            <CardHeader title={draft ? `What version ${draft.version} would change` : "Settings that apply now"} end={draft ? "Nothing has changed yet" : `Version ${live.version}`} />
+            <SettingsTable live={live} draft={draft} />
+          </Card>
+          {draft && test && <PolicyTestResult test={test} version={draft.version} />}
+          {showsEditor ? (
+            <PolicyEditor sample={sample} startText={isWriting ? shown.sourceText : ""} busy={busy}
+              onRead={(text) => send("draft", { text }, (next) => `Claude read the policy. Version ${next.draft?.version} is a draft, and nothing has changed yet.`)}
+              onCancel={isWriting ? () => setIsWriting(false) : undefined} />
+          ) : (
+            <Card>
+              <CardHeader title={`Version ${shown.version}, sentence by sentence`} note={`${applied} of ${count(shown.sentences.length, "sentence")} changed a setting`}
+                end={<Button size="small" icon="pencil" disabled={busy !== null} onClick={() => setIsWriting(true)}>Change the text</Button>} />
+              <SentenceTable sentences={shown.sentences} />
+            </Card>
+          )}
+        </div>
+
+        <div className="grid items-start gap-4 md:max-xl:grid-cols-2 xl:col-start-2">
+          <GoLiveSteps draft={draft} />
+          <VersionList versions={versions} />
+          <Card className="md:max-xl:col-start-2 md:max-xl:row-span-2 md:max-xl:row-start-1">
+            <CardHeader title="Always on" note="No policy can switch these off" />
+            <AlwaysOn className="border-t border-rule p-4" />
+          </Card>
+        </div>
       </div>
     </div>
-  );
-}
-
-function WhatHappensNext() {
-  return (
-    <Panel title="What happens to a new policy">
-      <ol className="max-w-[70ch] list-decimal space-y-2 pl-5 marker:text-ink-faint">
-        <li>Claude sorts each sentence. You see whether it was applied, is always on, can&apos;t be done yet, or is unclear.</li>
-        <li>Code checks that every number is really in your text and inside the allowed limits.</li>
-        <li>You test the draft on past invoices and see which ones would have ended differently.</li>
-        <li>A different person approves it. Only then does it apply.</li>
-      </ol>
-    </Panel>
   );
 }

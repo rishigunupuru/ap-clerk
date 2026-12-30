@@ -1,65 +1,139 @@
-/* The look of AP Clerk in one place: colours, type sizes and a few shared behaviours. */
+/* The look of AP Clerk in one place: colours, type sizes and a few shared behaviours. docs/UI.md explains how to use them. */
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* The second file only holds letters the first one lacks, such as the rupee sign, so it can come first. */
+  --font-sans: var(--font-inter-extra), var(--font-inter), system-ui, sans-serif;
 }
 
 @theme {
   /* Only the colours below exist, so a screen can't drift away from the palette. */
   --color-*: initial;
 
-  --color-paper: #fcfcfb;
+  /* Backgrounds, from the page up to a card, then quieter areas inside a card. */
+  --color-paper: #f5f7f8;
   --color-sheet: #ffffff;
-  --color-desk: #eff1f0;
-  --color-rule: #dde2e1;
-  --color-rule-strong: #7d8a8c;
-  --color-ink: #1a2224;
-  --color-ink-soft: #4e5a5d;
-  --color-ink-faint: #647073;
+  --color-sunken: #f8fafb;
+  --color-desk: #e8edf0;
 
-  /* The one accent: buttons, links and focus. */
-  --color-accent: #0b5563;
-  --color-accent-deep: #083f4a;
-  --color-accent-wash: #e9f2f3;
+  /* Lines: between things, around buttons, around things you type in. */
+  --color-rule: #e3e8eb;
+  --color-rule-strong: #cbd4d9;
+  --color-control: #7f919c;
 
-  /* Status colours. Never used for decoration. */
-  --color-approved: #2a7221;
-  --color-approved-wash: #eaf4e6;
-  --color-held: #8a5300;
-  --color-held-wash: #fbf1dc;
-  --color-review: #3a4db0;
-  --color-review-wash: #ebeefa;
-  --color-blocked: #7c2459;
-  --color-blocked-wash: #f8eaf2;
-  --color-rejected: #566164;
-  --color-rejected-wash: #eceff0;
-  /* Only for "the system failed". */
-  --color-problem: #a62b1f;
-  --color-problem-wash: #fbeae7;
+  /* Words, from most to least important. Ghost is for chevrons and empty circles, never for words. */
+  --color-ink: #15232b;
+  --color-ink-soft: #475862;
+  --color-ink-faint: #5b6b75;
+  --color-ink-ghost: #93a3ac;
 
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.45;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.5;
-  --text-base: 0.9375rem;
-  --text-base--line-height: 1.55;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.45;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.35;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1.25;
+  /* The dark sidebar. */
+  --color-side: #10212b;
+  --color-side-raised: #172b37;
+  --color-side-current: #1c3441;
+  --color-side-badge: #2a4655;
+  --color-side-ink: #b6c5cd;
+  --color-side-ink-soft: #8ca2ae;
+  --color-side-focus: #8cc6de;
+  --color-side-mark: #2a7fa3;
+
+  /* The one accent: main buttons, links, focus and work in progress. */
+  --color-accent: #0c6284;
+  --color-accent-deep: #094c67;
+  --color-accent-wash: #eaf3f7;
+  --color-accent-line: #bbd6e2;
+  --color-accent-fill: #bfd9e5;
+  --color-chart: #5a93ab;
+
+  /* Statuses. Each has words, a background, a border, a dot and a fill for wide bars. Never used for decoration. */
+  --color-approved: #17683f;
+  --color-approved-wash: #e8f5ee;
+  --color-approved-line: #bfe2cf;
+  --color-approved-dot: #2b9a62;
+  --color-approved-fill: #cdead9;
+
+  --color-held: #854707;
+  --color-held-wash: #fdf3e4;
+  --color-held-line: #f0d5ac;
+  --color-held-dot: #d0801a;
+  --color-held-fill: #f7dfb8;
+
+  --color-review: #4149a8;
+  --color-review-wash: #f0f1fc;
+  --color-review-line: #cdd1f2;
+  --color-review-dot: #5b6bd6;
+  --color-review-fill: #dadef7;
+
+  --color-blocked: #a3281f;
+  --color-blocked-wash: #fceeec;
+  --color-blocked-line: #f0c8c4;
+  --color-blocked-dot: #c9343f;
+  --color-blocked-fill: #f6d3d0;
+
+  /* Grey, because a rejected invoice is closed: nobody has to do anything. */
+  --color-rejected: #475862;
+  --color-rejected-wash: #eef2f4;
+  --color-rejected-line: #cbd4d9;
+  --color-rejected-dot: #7f919c;
+  --color-rejected-fill: #dde5e9;
+
+  /* The system failed, or something typed is wrong. The same red as blocked. */
+  --color-problem: var(--color-blocked);
+  --color-problem-wash: var(--color-blocked-wash);
+  --color-problem-line: var(--color-blocked-line);
+  --color-problem-dot: var(--color-blocked-dot);
+
+  /* The page behind an open drawer. */
+  --color-scrim: #10212b52;
+
+  /* Type. 13 px is the normal size on screen. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.5rem;
+  --text-xl--letter-spacing: -0.012em;
+  --text-2xl: 1.25rem;
+  --text-2xl--line-height: 1.625rem;
+  --text-2xl--letter-spacing: -0.015em;
+  --text-3xl: 1.375rem;
+  --text-3xl--line-height: 1.75rem;
+  --text-3xl--letter-spacing: -0.018em;
+  --text-4xl: 1.5rem;
+  --text-4xl--line-height: 2rem;
+  --text-4xl--letter-spacing: -0.012em;
+
+  /* Two weights besides normal: 550 for values and buttons, 600 for titles. */
+  --font-weight-medium: 550;
+  --font-weight-semibold: 600;
+
+  /* The width of the sidebar and the height of the top bar. */
+  --spacing-side: 14rem;
+  --spacing-bar: 3.25rem;
 }
 
 @layer base {
+  html {
+    /* Keeps a focused item clear of the top bar, which stays in place. */
+    scroll-padding-top: 4.25rem;
+  }
+
+  /* The page behind an open drawer or dialog doesn't scroll. */
+  html:has(dialog[open]) { overflow: hidden; }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
 
   h1, h2, h3 { text-wrap: balance; }

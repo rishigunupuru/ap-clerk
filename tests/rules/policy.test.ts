@@ -27,11 +27,24 @@ test("testing a 'no PO, no pay' policy on a past invoice ignores an earlier conf
   expect(ws.check(invoice).outcome).toBe("rejected");
 });
 
-test("missing PO number: several orders fit, so they are listed", () => {
+test("missing PO number: several orders fit, so the AP reviewer picks one", () => {
   const ws = workspace({});
   const decision = ws.receive(invoiceFor(ws.order("PO-2008"), { number: "NOS-361", qty: 12 }, { poNumber: field<string>(null) }));
-  expect(decision).toMatchObject({ outcome: "held", failed: ["R7"], question: { role: "procurement" } });
+  expect(decision).toMatchObject({ outcome: "needs_review", failed: ["R7s"], question: { role: "ap_reviewer" } });
   expect(decision.sentence).toBe("No PO number is printed, and 2 open orders could fit: PO-2008 and PO-2011.");
+  expect(decision.question!.choices.map((choice) => choice.label)).toEqual([
+    "PO-2008, Desks for the 5th floor", "PO-2011, Furniture for the meeting room", "Reject, ask the supplier for the PO number",
+  ]);
+  // The answer is checked like any other order: 12 desks fit PO-2008, but PO-2011 is for only 4.
+  expect(ws.act(decision.invoice, "asha", { type: "confirm_po", poNumber: "PO-2011" })).toMatchObject({ outcome: "held", poNumber: "PO-2011" });
+  expect(ws.act(decision.invoice, "asha", { type: "confirm_po", poNumber: "PO-2008" })).toMatchObject({ outcome: "approved", poNumber: "PO-2008" });
+});
+
+test("missing PO number: no order fits, so only the supplier can say", () => {
+  const ws = workspace({});
+  const decision = ws.receive({ ...invoiceFor(ws.order("PO-2008"), { number: "NOS-362", qty: 1 }), poNumber: field<string>(null), lines: [] });
+  expect(decision.failed).toContain("R7");
+  expect(decision.checks.find((check) => check.rule === "R7")!.sentence).toBe("No PO number is printed, and no open order with Nimbus Office Systems Pvt Ltd fits.");
 });
 
 test("an order that is closed, unknown or another supplier's", () => {
