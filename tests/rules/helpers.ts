@@ -6,7 +6,7 @@ import { COMPANY, DEFAULT_SETTINGS, PAST_INVOICES, PEOPLE, PURCHASE_ORDERS, RECE
 import { evaluate } from "@/lib/rules";
 import { twoPeople } from "@/lib/rules/decisions";
 import type {
-  Action, Decision, Facts, Field, HumanDecision, OtherInvoice, Outcome, PolicySettings, PurchaseOrder, Reading, ReadingQuality, ReadLine, Receipt,
+  Action, Decision, Facts, Field, HumanDecision, OtherInvoice, Outcome, Person, PolicySettings, PurchaseOrder, Reading, ReadingQuality, ReadLine, Receipt,
 } from "@/lib/types";
 
 export const TODAY = "2026-12-30";
@@ -137,10 +137,16 @@ export class Workspace {
     return { ...this.check(invoice), invoice };
   }
 
-  /** A person acts, the service applies what two people agreed, and the invoice is checked again. */
-  act(invoice: TestInvoice, personId: string, action: Action): Decision {
+  /** Records what a person decided, without checking the invoice again. */
+  note(invoice: TestInvoice, personId: string, action: Action): Person {
     const person = PEOPLE.find((p) => p.id === personId)!;
     invoice.decisions.push({ id: `d${invoice.decisions.length}`, action, personId, personName: person.name, role: person.role, at: TODAY });
+    return person;
+  }
+
+  /** A person acts, the service applies what two people agreed, and the invoice is checked again. */
+  act(invoice: TestInvoice, personId: string, action: Action): Decision {
+    const person = this.note(invoice, personId, action);
     const { second } = twoPeople(invoice.decisions, [action.type]);
     const isSecond = second === invoice.decisions.at(-1);
     if (action.type === "raise_po" && isSecond) this.order(invoice.result!.poNumber!).value += action.amount;

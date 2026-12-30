@@ -2,6 +2,7 @@
  * Sends an invoice to the server and follows its live progress.
  * The progress is kept here, outside React, so it survives moving from the first screen to the invoice's own page.
  */
+import type { FoolEdits } from "../demo/fool";
 import type { Stage, StageKey, StreamEvent } from "../types";
 import { ApiError, callApi, jsonPost } from "./api";
 import { WAITING_STAGES } from "./stages";
@@ -9,7 +10,7 @@ import { WAITING_STAGES } from "./stages";
 export type RunInput =
   | File
   | { example: string; again?: boolean }
-  | { fool: { unitPrice?: number; bankAccount?: string; hiddenText?: boolean } };
+  | { fool: FoolEdits };
 
 export interface LiveRun {
   stages: Stage[];

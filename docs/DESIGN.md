@@ -224,10 +224,10 @@ Plain Postgres. Every table is keyed by `workspace_id`. A visitor's workspace is
 
 | Pool | Limit | Who |
 |---|---|---|
-| `reviewer` | $15 | Zamp's private link |
-| `owner` | $4 | Rehearsals |
-| `testing` | $8 | Tests |
-| `public` | $3 | Everyone else, 15 readings per visitor |
+| `reviewer` | $11 | Zamp's private link |
+| `owner` | $2.50 | Rehearsals |
+| `testing` | $4.50 | Tests |
+| `public` | $2 | Everyone else, 15 readings per visitor |
 
 Before each AI call the app reserves the most it could cost. If the pool can't cover it, the call isn't made. Examples then use a saved reading, clearly labelled. Uploads say that live reading is paused.
 

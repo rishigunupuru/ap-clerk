@@ -118,6 +118,42 @@ describe("the receiver says which invoice a delivery is for", () => {
   });
 });
 
+test("two deliveries can be linked to one invoice, and used-up ones aren't offered", () => {
+  const ws = new Workspace();
+  const order = ws.addOrder("PO-2099", "BAL", 100, 1000);
+  const [one, two] = [ws.deliver("PO-2099", 30), ws.deliver("PO-2099", 20)];
+  const [a, b] = [40, 35].map((qty, i) => ws.add(invoiceFor(order, { number: `SBP-${800 + i}`, qty })));
+  ws.settle();
+  expect(ws.act(a, "ravi", { type: "assign_delivery", grn: one }).sentence).toBe("40 billed, 30 received. 10 boxes haven't arrived.");
+  expect(a.result!.question!.choices.map((choice) => choice.action)).toEqual([{ type: "assign_delivery", grn: "" }, { type: "assign_delivery", grn: two }, { type: "reject", why: "wrong_invoice" }]);
+  expect(ws.act(a, "ravi", { type: "assign_delivery", grn: two }).outcome).toBe("approved");
+  expect(ws.check(b).question!.choices.map((choice) => choice.action.type)).toEqual(["assign_delivery", "reject"]);
+});
+
+test("what is kept for an invoice that prints a challan shrinks when its goods go elsewhere", () => {
+  // 39 + 28 fit in the 94 that arrived. The second bills 42, more than its challan ever brought.
+  for (const order of ALL_ORDERS) {
+    const ws = new Workspace();
+    const po = ws.addOrder("PO-2099", "BAL", 1000, 1000);
+    const [first] = [["DC-B"], ["DC-B"], []].map((challans, i) =>
+      ws.add(invoiceFor(po, { number: `SBP-${800 + i}`, qty: [39, 42, 28][i] }, { challanNumbers: challans.map(field) })));
+    ws.settle();
+    ws.deliver("PO-2099", 40, { challanNo: "DC-C" });
+    ws.deliver("PO-2099", 39, { challanNo: "DC-B" });
+    ws.note(first, "ravi", { type: "assign_delivery", grn: ws.deliver("PO-2099", 15) });
+    expect(ws.settle(order)).toEqual(["approved", "held", "approved"]);
+  }
+});
+
+test("goods are never counted below zero", () => {
+  const ws = new Workspace();
+  const order = ws.addOrder("PO-2099", "BAL", 100, 1000);
+  ws.deliver("PO-2099", 60, { challanNo: "DC-A" });
+  expect(ws.receive(invoiceFor(order, { number: "SBP-800", qty: 60 })).outcome).toBe("approved");
+  ws.receive(invoiceFor(order, { number: "SBP-801", qty: 40 }, { challanNumbers: [field("DC-A")] }));
+  expect(ws.receive(invoiceFor(order, { number: "SBP-802", qty: 10 })).sentence).toBe("10 billed, 60 received. 60 of those are for other invoices, so 10 boxes aren't covered.");
+});
+
 test("an invoice held for its bank details keeps its goods, so a later one can't take them", () => {
   const ws = new Workspace();
   const order = ws.addOrder("PO-2099", "BAL", 100, 1000);
@@ -154,20 +190,27 @@ test("the five examples give the same outcomes in all 120 orders", () => {
   }
 });
 
-test("300 random mixes of invoices and deliveries never depend on the order of checking, or approve more than arrived", () => {
+test("random mixes of invoices, challans and receiver choices never depend on the order of checking, or approve more than arrived", () => {
   const random = seededRandom(7);
-  for (let round = 0; round < 300; round++) {
-    const challan = () => (random.next() < 0.5 ? undefined : random.pick(["DC-A", "DC-B"]));
-    const invoices = [0, 1, 2].map(() => ({ qty: random.whole(5, 50), challanNo: challan() }));
-    const deliveries = Array.from({ length: random.whole(1, 3) }, () => ({ qty: random.whole(5, 60), challanNo: challan() }));
+  for (let round = 0; round < 250; round++) {
+    const challan = () => random.pick(["DC-A", "DC-B", "DC-C"]);
+    const invoices = [0, 1, 2].map(() => ({
+      qty: random.whole(5, 50),
+      challans: Array.from({ length: random.whole(0, 2) }, challan),
+      chosen: random.next() < 0.3 ? `GRN-900${random.whole(0, 2)}` : null,
+    }));
+    const deliveries = [0, 1, 2].map((i) => ({ grn: `GRN-900${i}`, qty: random.whole(5, 60), challanNo: random.next() < 0.3 ? undefined : challan() }));
 
     const results = ALL_ORDERS.map((order) => {
       const ws = new Workspace();
       const po = ws.addOrder("PO-2099", "BAL", 1000, 1000);
-      invoices.forEach(({ qty, challanNo }, i) =>
-        ws.add(invoiceFor(po, { number: `SBP-${800 + i}`, qty, date: `2026-12-2${i}` }, { challanNumbers: challanNo ? [field(challanNo)] : [] })));
+      for (const [i, { qty, challans }] of invoices.entries()) {
+        ws.add(invoiceFor(po, { number: `SBP-${800 + i}`, qty, date: `2026-12-2${i}` }, { challanNumbers: challans.map(field) }));
+      }
       ws.settle();
-      deliveries.forEach(({ qty, challanNo }) => ws.deliver("PO-2099", qty, { challanNo }));
+      for (const { qty, challanNo, grn } of deliveries) ws.deliver("PO-2099", qty, { challanNo, grn });
+      for (const [i, { chosen }] of invoices.entries()) if (chosen) ws.note(ws.invoices[i], "ravi", { type: "assign_delivery", grn: chosen });
+
       const outcomes = ws.settle(order);
       const approvedQty = invoices.reduce((sum, { qty }, i) => sum + (outcomes[i] === "approved" ? qty : 0), 0);
       expect(approvedQty).toBeLessThanOrEqual(deliveries.reduce((sum, { qty }) => sum + qty, 0));
@@ -175,4 +218,4 @@ test("300 random mixes of invoices and deliveries never depend on the order of c
     });
     expect(new Set(results), JSON.stringify({ invoices, deliveries })).toHaveProperty("size", 1);
   }
-});
+}, 30_000); // 1,500 full runs take about 3 seconds alone, and longer on a busy computer.

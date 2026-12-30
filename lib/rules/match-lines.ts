@@ -21,20 +21,20 @@ export function matchLines(reading: Reading, order: PurchaseOrder, decisions: Hu
     const found = (how: LineMatch["how"], poLineNos: number[], note: string) => ({ invoiceLineNo: line.lineNo, poLineNos, how, note });
 
     const chosen = byPerson.findLast((d) => d.action.invoiceLineNo === line.lineNo && all.includes(d.action.poLineNo));
-    if (chosen) return found("person", [chosen.action.poLineNo], `Matched by ${chosen.personName}`);
+    if (chosen) return found("person", [chosen.action.poLineNo], `${chosen.personName} matched invoice line ${line.lineNo} to this order.`);
 
     const byCode = order.lines.find((poLine) => cleanNumber(line.itemCode) !== "" && cleanNumber(line.itemCode) === cleanNumber(poLine.itemCode));
     const alike = order.lines.filter((poLine) => sameItem(line.description, poLine.description));
     const sameUnit = alike.filter((poLine) => unitMatches(line.unit, poLine));
     if (line.qty !== null) {
-      if (byCode) return found("item_code", [byCode.lineNo], `Item code ${byCode.itemCode}`);
-      if (sameUnit.length === 1) return found("description", [sameUnit[0].lineNo], "Same description and unit");
+      if (byCode) return found("item_code", [byCode.lineNo], `Same item code, ${byCode.itemCode}.`);
+      if (sameUnit.length === 1) return found("description", [sameUnit[0].lineNo], "Same description and unit.");
     }
-    if (reading.lines.length === 1 && isWholeOrder(line, order)) return found("bundle", all, "One line for the whole order");
-    if (order.kind === "service") return found("bundle", all, "Services are checked by amount");
-    if (byCode) return found("item_code", [byCode.lineNo], `Item code ${byCode.itemCode}`);
-    if (alike.length === 1) return found("description", [alike[0].lineNo], "Same description");
-    return found("none", [], "Not on the order");
+    if (reading.lines.length === 1 && isWholeOrder(line, order)) return found("bundle", all, "The invoice bills the whole order as one line.");
+    if (order.kind === "service") return found("bundle", all, "Services are checked by amount, not line by line.");
+    if (byCode) return found("item_code", [byCode.lineNo], `Same item code, ${byCode.itemCode}.`);
+    if (alike.length === 1) return found("description", [alike[0].lineNo], "Same description.");
+    return found("none", [], `Invoice line ${line.lineNo} is not on this order.`);
   });
   return { order, matches };
 }

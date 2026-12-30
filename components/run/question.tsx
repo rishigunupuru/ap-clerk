@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/button";
 import { Problem } from "@/components/notice";
 import { PersonCard } from "@/components/person-card";
+import { Words } from "@/components/words";
 import { messageOf, postJson } from "@/lib/client/api";
 import { personFor } from "@/lib/people";
 import type { Action, Choice } from "@/lib/types";
@@ -19,13 +20,15 @@ export function Question({ run, onDone }: { run: RunDetail; onDone: (result: Act
   const question = run.decision?.question;
   if (!question) return null;
   const person = run.acting ?? personFor(question.role);
+  // Many questions start with the reason, which is already the heading of the page.
+  const text = question.text.replace(run.sentence, "").trim();
   const first = run.firstApproval;
 
   async function send(action: Action) {
     setIsSending(true);
     setProblem(null);
     try {
-      onDone(await postJson<ActionResult>(`/api/runs/${run.id}/actions`, { action }));
+      onDone(await postJson<ActionResult>(`/api/runs/${run.id}/actions`, { action, attempt: run.attempts.length }));
     } catch (error) {
       setProblem(messageOf(error));
       setIsSending(false);
@@ -51,7 +54,7 @@ export function Question({ run, onDone }: { run: RunDetail; onDone: (result: Act
   const blank = chosen && blankIn(chosen);
   return (
     <PersonCard person={person} first={first?.person}>
-      <p className="max-w-[60ch] text-lg font-medium">{question.text}</p>
+      <p className="max-w-[60ch] text-lg font-medium"><Words>{text}</Words></p>
       {blank ? (
         <TypedAnswer blank={blank} isSending={isSending} onSend={send} onBack={() => setChosen(null)} />
       ) : (

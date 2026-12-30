@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { Icon } from "@/components/icons";
 import { Money } from "@/components/money";
 import { Status, statusOf } from "@/components/status";
+import { Words } from "@/components/words";
 import type { RuleId } from "@/lib/types";
 import type { RunDetail } from "@/lib/views";
 
@@ -16,7 +17,7 @@ export function Outcome({ run, headingRef }: { run: RunDetail; headingRef: Ref<H
   return (
     <div>
       <Status kind={statusOf(run.state, run.outcome)} large />
-      <h1 ref={headingRef} tabIndex={-1} className="mt-3 text-xl font-semibold tracking-tight outline-none">{run.sentence}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="mt-3 text-xl font-semibold tracking-tight outline-none"><Words>{run.sentence}</Words></h1>
       <WhatChanged run={run} />
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
         {facts.map(({ label, value }) => (

@@ -8,6 +8,7 @@ import { StageList } from "@/components/stage-list";
 import { Status } from "@/components/status";
 import { callApi, messageOf, postJson } from "@/lib/client/api";
 import { startRun } from "@/lib/client/live-runs";
+import { EXAMPLES } from "@/lib/demo/examples";
 import type { Stage } from "@/lib/types";
 import type { ActionResult, RunDetail } from "@/lib/views";
 import { InvoiceFile } from "./invoice-file";
@@ -29,7 +30,9 @@ export function Failed({ run, onRecovered }: { run: RunDetail; onRecovered: (run
         // The reading is saved, so only the checks run again. This costs nothing.
         onRecovered((await postJson<ActionResult>(`/api/runs/${run.id}/recheck`)).run);
       } else {
-        router.push(`/runs/${await startRun(run.exampleKey ? { example: run.exampleKey } : await sameFile(run))}`);
+        // An example with one invoice starts over. Of the delivery example, or an upload, only this file is sent again.
+        const example = EXAMPLES.find((one) => one.key === run.exampleKey && one.opens === "run");
+        router.push(`/runs/${await startRun(example ? { example: example.key } : await sameFile(run))}`);
       }
     } catch (error) {
       setProblem(messageOf(error));
@@ -54,7 +57,7 @@ export function Failed({ run, onRecovered }: { run: RunDetail; onRecovered: (run
   );
 }
 
-/** Fetches the visitor's own file back from the server, to send it again from the beginning. */
+/** Fetches the file back from the server, to send it again from the beginning. */
 async function sameFile(run: RunDetail): Promise<File> {
   const response = await callApi(run.file.url);
   return new File([await response.blob()], run.file.name, { type: run.file.mime });

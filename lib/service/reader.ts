@@ -1,0 +1,45 @@
+/**
+ * Gets an invoice read: live by Claude when the budget allows it. Otherwise an earlier real reading of the identical
+ * file is used, and the screens say so.
+ */
+import savedReadings from "../demo/saved-readings.json";
+import type { Workspace } from "../db/workspace";
+import { maxCostMicroUsd, ReadError, readInvoice, type FileInfo, type Mime } from "../reading";
+import type { ReadResult } from "../types";
+import { ServiceError } from "./errors";
+import { withinBudget } from "./spending";
+
+export interface InvoiceFile {
+  bytes: Uint8Array;
+  mime: Mime;
+  /** Fingerprint of the bytes. */
+  sha256: string;
+  info: FileInfo;
+}
+
+/** Real answers from Claude, kept by the fingerprint of the file. Never written by hand. */
+const SAVED = savedReadings as unknown as Record<string, ReadResult>;
+
+export async function readFile(workspace: Workspace, file: InvoiceFile, onProgress: (text: string) => void): Promise<ReadResult> {
+  if (usesTestReader()) return (await import("../../tests/support/truth")).trueReading(file);
+  try {
+    return await withinBudget(workspace, maxCostMicroUsd(file.info), () => readInvoice(file, { onProgress }));
+  } catch (error) {
+    const saved = SAVED[file.sha256];
+    if (!saved || !(error instanceof ReadError || error instanceof ServiceError)) throw error;
+    return { ...saved, source: "saved", usage: saved.usage.map((one) => ({ ...one, costMicroUsd: 0 })) };
+  }
+}
+
+/**
+ * For tests on a developer's machine only: answers come from the sample invoices instead of Claude.
+ * It can't be switched on at Vercel, which sets VERCEL and has no database on the same machine as the app.
+ */
+export function usesTestReader(): boolean {
+  const databaseIsLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL ?? "");
+  return process.env.TEST_READER === "1" && !process.env.VERCEL && databaseIsLocal;
+}
+
+export function hasSavedExamples(): boolean {
+  return Object.keys(SAVED).length > 0;
+}

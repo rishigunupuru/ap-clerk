@@ -1,0 +1,183 @@
+/** The seven examples on the first screen, played through the API the way a visitor would, to the end. */
+import { expect, it } from "vitest";
+import type { DashboardView, DeliveryPreview, MonthEndView } from "@/lib/views";
+import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
+import { delivery, Visitor } from "../support/visitor";
+
+setUpServiceDatabase("examples");
+setUpTestReader();
+
+it("messy: finds the order, a person confirms it, and it is approved", async () => {
+  const visitor = new Visitor();
+  const events = await visitor.start({ example: "messy" });
+  const id = events[0].runId!;
+  expect(events[0]).toEqual({ type: "run", runId: id, fileName: "NOS-360-scan.pdf", index: 0, count: 1 });
+  const stages = events.flatMap((event) => (event.type === "stage" ? [`${event.stage.key} ${event.stage.status}`] : []));
+  expect(stages).toEqual([
+    "receive done", "read running", "read done", "check_reading running",
+    "check_reading done", "vendor done", "match attention", "payment done", "decide done",
+  ]);
+  expect(events.at(-1)).toMatchObject({ type: "done", runId: id, state: "finished", outcome: "needs_review" });
+
+  const asked = await visitor.run(id);
+  expect(asked).toMatchObject({
+    outcome: "needs_review", acting: { name: "Asha" }, order: null, exampleKey: "messy", policyVersion: 1,
+    file: { name: "NOS-360-scan.pdf", mime: "application/pdf", pages: 1, url: `/api/runs/${id}/file` },
+    vendor: { name: "Nimbus Office Systems Pvt Ltd", bankAccountEnding: "0033" },
+  });
+  expect(asked.stages.map((stage) => stage.summary)).toEqual([
+    "PDF, 1 page, 138 KB.",
+    "Read 1 page twice, because it is a scan. 1 line, ₹89,680 in total.",
+    "Two readings of this scan agree, and the sums add up to ₹89,680.",
+    "Nimbus Office Systems Pvt Ltd is an approved supplier.",
+    "No PO number is printed. PO-2011 (Furniture for the meeting room) is the only open order that fits.",
+    "The bank account matches our record (ending 0033).",
+    "Needs review. Asha, AP reviewer, is asked next.",
+  ]);
+
+  const { run, alsoChanged } = await visitor.act(id, { type: "confirm_po", poNumber: "PO-2011" });
+  expect(run).toMatchObject({ outcome: "approved", acting: null, order: { number: "PO-2011", usedBefore: 0 } });
+  expect(run.order!.lines.map((line) => [line.ordered, line.accepted, line.billedBefore, line.thisInvoice, line.invoicePrice]))
+    .toEqual([[4, 4, 0, 4, null], [4, 4, 0, 4, null], [4, 4, 0, 4, null]]);
+  expect(run.attempts.map((attempt) => [attempt.n, attempt.trigger, attempt.outcome]))
+    .toEqual([[1, "The invoice arrived", "needs_review"], [2, "Asha confirmed the order is PO-2011", "approved"]]);
+  expect(run.timeline.map((item) => [item.whoKind, item.who])).toEqual([
+    ["system", "AP Clerk"], ["ai", "Claude"], ["rule", "Missing PO number"], ["person", "Asha, AP reviewer"], ["rule", "All checks"],
+  ]);
+  expect(alsoChanged).toEqual([]);
+});
+
+it("delivery: one truck, three invoices, and the preview promises exactly what saving does", async () => {
+  const visitor = new Visitor();
+  const started = await visitor.example("delivery");
+  expect(started.map((run) => [run.reading!.invoiceNumber.value, run.outcome, run.decision!.headline])).toEqual([
+    ["SBP-801", "held", "R9"], ["SBP-802", "held", "R9"], ["SBP-803", "held", "R11"],
+  ]);
+
+  const truck = delivery("PO-2015", 10_000, { challanNo: "SBP/DC/2207", challanQty: 10_000 });
+  const preview = await visitor.post<DeliveryPreview>("/api/receipts/preview", truck);
+  expect(preview.warnings).toEqual([]);
+  expect(preview.invoices.map((one) => [one.invoiceNumber, one.before, one.after])).toEqual([
+    ["SBP-801", "held", "approved"], ["SBP-802", "held", "approved"], ["SBP-803", "held", "held"],
+  ]);
+  expect((await visitor.order("PO-2015")).receipts, "a preview saves nothing").toEqual([]);
+  expect((await visitor.run(started[0].id)).outcome).toBe("held");
+
+  const result = await visitor.post<Awaited<ReturnType<Visitor["deliver"]>>>("/api/receipts", { ...truck, token: preview.token });
+  expect(result.grn).toBe("GRN-3101");
+  expect(result.changed).toEqual(preview.invoices.slice(0, 2));
+  expect(result.order.lines[0]).toMatchObject({ accepted: 10_000, rejected: 0, billedApproved: 7_500 });
+  expect(result.order.invoices.map((one) => [one.invoiceNumber, one.outcome])).toEqual([["SBP-803", "held"], ["SBP-802", "approved"], ["SBP-801", "approved"]]);
+
+  // The third one: Asha calls the supplier, and Farhan agrees that it was a misprint.
+  const third = started[2].id;
+  const first = await visitor.act(third, { type: "bank_misprint", reason: "Called them, it is a typing mistake" });
+  expect(first.run).toMatchObject({
+    outcome: "held", acting: { name: "Farhan" },
+    firstApproval: { person: { name: "Asha" }, actionLabel: "Misprint: pay the account on file", reason: "Called them, it is a typing mistake" },
+  });
+  const second = await visitor.act(third, { type: "bank_misprint" });
+  expect(second.run).toMatchObject({ outcome: "approved", firstApproval: null, vendor: { bankAccountEnding: "0022" } });
+  expect((await visitor.order("PO-2015")).lines[0].billedApproved).toBe(10_000);
+});
+
+it("duplicate: blocked, and rejecting is the only way out", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("duplicate");
+  expect(run).toMatchObject({ outcome: "blocked", decision: { headline: "R6" }, acting: { name: "Asha" } });
+  expect(run.decision!.question!.choices.map((choice) => choice.action.type)).toEqual(["reject"]);
+  expect((await visitor.act(run.id, { type: "reject", why: "duplicate" })).run).toMatchObject({ outcome: "rejected", acting: null });
+  const { figures } = await visitor.get<DashboardView>("/api/dashboard");
+  expect(figures).toMatchObject({ processed: 1, approvedAlone: 0, heldForChecking: 0, duplicatesStopped: 73_160_000 });
+});
+
+it("split: over the order until procurement and the finance lead raise it", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("split");
+  expect(run).toMatchObject({ outcome: "held", decision: { headline: "R10" }, acting: { name: "Divya" }, order: { value: 100_000_000, usedBefore: 70_000_000 } });
+
+  const raise = run.decision!.question!.choices[0].action;
+  expect(raise).toEqual({ type: "raise_po", amount: 5_000_000 });
+  const first = await visitor.act(run.id, { ...raise, reason: "Extra cleaning after the fit-out" } as typeof raise);
+  expect(first.run).toMatchObject({ outcome: "held", acting: { name: "Farhan" }, firstApproval: { person: { name: "Divya" }, actionLabel: "Raise the order by ₹50,000" } });
+  expect(await visitor.order("PO-2003"), "nothing changes until two people agree").toMatchObject({ value: 100_000_000, approvedValue: 70_000_000 });
+
+  expect((await visitor.act(run.id, raise)).run.outcome).toBe("approved");
+  expect(await visitor.order("PO-2003")).toMatchObject({ value: 105_000_000, approvedValue: 105_000_000 });
+});
+
+it("short: approved once the last 20 chairs arrive", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("short");
+  expect(run).toMatchObject({ outcome: "held", decision: { headline: "R9" }, acting: { name: "Ravi" } });
+  expect(run.order!.lines[0]).toMatchObject({ ordered: 100, accepted: 80, billedBefore: 0, thisInvoice: 100, poPrice: 420_000, invoicePrice: 420_000 });
+  const { changed } = await visitor.deliver(delivery("PO-2004", 20));
+  expect(changed).toEqual([expect.objectContaining({ runId: run.id, before: "held", after: "approved" })]);
+});
+
+it("bank: once two people confirm the new account, our record changes and the old account is questioned", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("bank");
+  expect(run).toMatchObject({ outcome: "held", decision: { headline: "R11" }, vendor: { bankAccountEnding: "0022", phoneOnFile: "040-5550-0222" } });
+  const { run: half } = await visitor.act(run.id, { type: "bank_genuine", reason: "Confirmed by phone and by letter" });
+  expect(half).toMatchObject({ outcome: "held", vendor: { bankAccountEnding: "0022" }, firstApproval: { actionLabel: "They changed banks: update our record" } });
+
+  const { run: done } = await visitor.act(run.id, { type: "bank_genuine" });
+  expect(done).toMatchObject({ outcome: "approved", vendor: { bankAccountEnding: "0099" } });
+  expect(done.sentence).toContain("ending 0099");
+  // "Again" keeps what happened before. Starting it fresh would also undo the bank change.
+  const [first] = await visitor.example("delivery", true);
+  expect(first.decision!.failed, "SBP-801 prints the old account").toContain("R11");
+});
+
+it("clean: approved without anyone", async () => {
+  const visitor = new Visitor();
+  const [run] = await visitor.example("clean");
+  expect(run).toMatchObject({ outcome: "approved", acting: null });
+  const { figures, needsYou, whyStopped } = await visitor.get<DashboardView>("/api/dashboard");
+  expect(figures).toMatchObject({ processed: 1, approvedAlone: 1, heldForChecking: 0, aiCostMicroUsd: 0 });
+  expect([needsYou, whyStopped]).toEqual([[], []]);
+});
+
+it("sending an example again is caught, and starting it again starts fresh", async () => {
+  const visitor = new Visitor();
+  const [first] = await visitor.example("clean");
+  const [again] = await visitor.example("clean", true);
+  expect(again).toMatchObject({ outcome: "blocked", decision: { headline: "R6" } });
+
+  const [fresh] = await visitor.example("clean");
+  expect(fresh.outcome).toBe("approved");
+  expect((await visitor.send("GET", `/api/runs/${first.id}`)).status, "the earlier runs are gone").toBe(404);
+  expect((await visitor.order("PO-2001")).lines[0].billedApproved).toBe(120);
+});
+
+it("every example can run side by side in one workspace and still ends the same", async () => {
+  const visitor = new Visitor();
+  const keys = ["messy", "delivery", "duplicate", "split", "short", "bank", "clean"];
+  const results = await Promise.all(keys.map((key) => visitor.example(key)));
+  expect(results.map((runs) => runs.map((run) => run.outcome))).toEqual([
+    ["needs_review"], ["held", "held", "held"], ["blocked"], ["held"], ["held"], ["held"], ["approved"],
+  ]);
+  const { needsYou, figures, whyStopped } = await visitor.get<DashboardView>("/api/dashboard");
+  expect(needsYou).toHaveLength(8);
+  expect(figures.heldForChecking).toBe(needsYou.reduce((sum, run) => sum + run.total!, 0));
+  expect(whyStopped[0]).toMatchObject({ rule: "R9", count: 3 });
+});
+
+it("month-end lists what was received and not yet approved, with the reason", async () => {
+  const visitor = new Visitor();
+  await Promise.all(["messy", "split", "short", "clean"].map((key) => visitor.example(key)));
+  const view = await visitor.get<MonthEndView>("/api/month-end");
+  const row = (po: string) => view.rows.filter((one) => one.poNumber === po);
+
+  expect(row("PO-2004")).toEqual([{
+    poNumber: "PO-2004", vendorName: "Nimbus Office Systems Pvt Ltd", what: "Ergonomic mesh chair", quantity: "80 chairs", amount: 33_600_000,
+    why: "NOS-355: held. 100 billed, 80 received. 20 chairs haven't arrived.", runId: expect.any(String),
+  }]);
+  expect(row("PO-2003")).toMatchObject([{ what: "Deep cleaning, Unit 2, December 2026", quantity: "1 month", amount: 35_000_000, runId: expect.any(String) }]);
+  expect(row("PO-2011").map((one) => one.why)[0], "it waits for someone to confirm the order").toMatch(/^NOS-360: needs review/);
+  expect(row("PO-2009")).toMatchObject([{ quantity: "1,500 cartons", amount: 5_400_000, why: "No invoice has arrived yet.", runId: null }]);
+  expect([...row("PO-2001"), ...row("PO-2002"), ...row("PO-1990"), ...row("PO-2015")], "approved, closed or not received").toEqual([]);
+  expect(view.total).toBe(view.rows.reduce((sum, one) => sum + one.amount, 0));
+  expect(view.asOf).toBe("2026-12-30");
+});

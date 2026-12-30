@@ -1,4 +1,4 @@
-/** A delivery or a month of service can't be recorded twice. */
+/** A delivery can't be recorded twice. A month of service can be confirmed in parts. */
 import { expect, it } from "vitest";
 import { query, tx } from "../../lib/db/client";
 import { addReceipt, addServiceConfirmation, listReceipts, listServiceConfirmations, nextGrn } from "../../lib/db/receipts";
@@ -51,10 +51,11 @@ it("gives parallel deliveries different GRNs", async () => {
   expect(grns.sort()).toEqual(Array.from({ length: 10 }, (_, i) => `GRN-${3101 + i}`));
 });
 
-it("confirms a month of service once", async () => {
+it("adds up every confirmation of a month, because a buyer may confirm extra work later", async () => {
   const ws = await newWorkspace();
   const january = { poNumber: "PO-2003", month: "2027-01", amount: 5_000_000, confirmedBy: "Meera" };
-  expect(await addServiceConfirmation(query, ws, january)).toBe(true);
-  expect(await addServiceConfirmation(query, ws, { ...january, amount: 9_000_000 })).toBe(false);
-  expect(await listServiceConfirmations(query, ws)).toContainEqual(january);
+  await addServiceConfirmation(query, ws, january);
+  await addServiceConfirmation(query, ws, { ...january, amount: 900_000 });
+  const stored = (await listServiceConfirmations(query, ws)).filter((one) => one.month === "2027-01");
+  expect(stored.map((one) => one.amount).sort()).toEqual([5_000_000, 900_000]);
 });

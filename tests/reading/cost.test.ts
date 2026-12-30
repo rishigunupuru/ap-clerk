@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { MAX_OUTPUT_TOKENS } from "../../lib/reading/claude";
 import { maxCostMicroUsd, maxPolicyCostMicroUsd } from "../../lib/reading";
 import { costMicroUsd, readerModel } from "../../lib/reading/cost";
 
@@ -21,8 +22,8 @@ test("a model without a price is refused before it can spend anything", () => {
 test("the amount set aside covers two full tries, for each reading", () => {
   const page = "x".repeat(2_000);
   const digital = maxCostMicroUsd({ pages: 1, text: [page], isScan: false });
-  expect(digital).toBe(2 * ((5_000 + 4_784 + 2_000) * 2 + 12_000 * 10));
+  expect(digital).toBe(2 * ((5_000 + 4_784 + 2_000) * 2 + MAX_OUTPUT_TOKENS * 10));
   expect(maxCostMicroUsd({ pages: 1, text: [page], isScan: true })).toBe(2 * digital);
   expect(maxCostMicroUsd({ pages: 15, text: [page], isScan: false })).toBeGreaterThan(digital);
-  expect(maxPolicyCostMicroUsd("Pay on time.")).toBe(2 * ((5_000 + 12) * 2 + 12_000 * 10));
+  expect(maxPolicyCostMicroUsd("Pay on time.")).toBe(2 * ((5_000 + 12) * 2 + MAX_OUTPUT_TOKENS * 10));
 });

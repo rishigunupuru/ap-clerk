@@ -1,0 +1,120 @@
+/** A new policy: read, tested on past invoices, approved by someone else, and only then used. */
+import { expect, it } from "vitest";
+import { DEFAULT_SETTINGS } from "@/lib/demo/data";
+import { listPolicyVersions } from "@/lib/db/policies";
+import { query } from "@/lib/db/client";
+import type { PolicyPage } from "@/lib/views";
+import { fileFor } from "../support/replay";
+import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
+import { Visitor } from "../support/visitor";
+
+setUpServiceDatabase("policy");
+setUpTestReader();
+
+const GONE = { status: 409, message: "This draft was replaced or already approved. Reload the page to see the current one." };
+const draftOf = async (visitor: Visitor, text?: string) => {
+  const { sample } = await visitor.get<PolicyPage>("/api/policy");
+  return visitor.post<PolicyPage>("/api/policy/draft", { text: text ?? sample });
+};
+const approve = async (visitor: Visitor, id: string) => {
+  await visitor.post("/api/policy/test", { id });
+  return visitor.post<PolicyPage>("/api/policy/approve", { id });
+};
+
+it("the sample policy has one of everything", async () => {
+  const { draft, live, test } = await draftOf(new Visitor());
+  expect(draft).toMatchObject({
+    version: 2, status: "draft", author: { name: "Asha" }, approver: null,
+    settings: { smallPriceRisePct: 1, smallPriceRisePerPo: 200_000, missingPo: "reject", financeSignoffAbove: 10_000_000, maxInvoiceAgeDays: 180 },
+  });
+  expect(draft!.sentences.map((sentence) => sentence.status)).toEqual([
+    "applied", "applied", "applied", "applied", "applied", "always_on", "always_on", "always_on", "not_supported", "unclear",
+  ]);
+  expect(live.settings, "nothing has changed yet").toEqual(DEFAULT_SETTINGS);
+  expect(test).toBeNull();
+});
+
+it("testing shows what would have ended differently, and changes nothing", async () => {
+  const visitor = new Visitor();
+  const [messy] = await visitor.example("messy");
+  const [clean] = await visitor.example("clean");
+  await visitor.act(messy.id, { type: "confirm_po", poNumber: "PO-2011" });
+  const { draft } = await draftOf(visitor);
+  const before = [await visitor.run(messy.id), await visitor.run(clean.id)];
+
+  const { test } = await visitor.post<PolicyPage>("/api/policy/test", { id: draft!.id });
+  expect(test).toEqual({
+    tested: 2,
+    changes: [
+      { runId: messy.id, invoiceNumber: "NOS-360", vendorName: "Nimbus Office Systems Pvt Ltd", total: 8_968_000, before: "approved", after: "rejected",
+        sentence: "No PO number is printed, and the policy says to reject these. The supplier can send it again with the PO number." },
+      { runId: clean.id, invoiceNumber: "DF/2612", vendorName: "Deccan Fasteners Pvt Ltd", total: 12_036_000, before: "approved", after: "needs_review",
+        sentence: "₹1,20,360 is above ₹1,00,000, so the finance lead must sign it off." },
+    ],
+    untested: ["Small price rise", "Invoice age"],
+  });
+  expect([await visitor.run(messy.id), await visitor.run(clean.id)]).toEqual(before);
+});
+
+it("goes live only when a different person approves it, and old decisions keep their version", async () => {
+  const visitor = new Visitor();
+  const [clean] = await visitor.example("clean");
+  const { draft } = await draftOf(visitor);
+  const { live, draft: left } = await approve(visitor, draft!.id);
+  expect(live).toMatchObject({ id: draft!.id, version: 2, status: "live", author: { name: "Asha" }, approver: { name: "Farhan" } });
+  expect(left).toBeNull();
+  expect(await listPolicyVersions(query, visitor.id)).toMatchObject([{ version: 2, status: "live" }, { version: 1, status: "old" }]);
+
+  // Checked before the policy, so it stays approved, even when someone checks it again.
+  await visitor.post(`/api/runs/${clean.id}/recheck`);
+  expect(await visitor.run(clean.id)).toMatchObject({ outcome: "approved", policyVersion: 1 });
+
+  const next = await visitor.upload(await fileFor("december-housekeeping"));
+  expect(next).toMatchObject({ outcome: "approved", policyVersion: 2 });
+  const large = await visitor.upload(await fileFor("H5")); // ₹56,700: below the limit
+  expect(large.outcome).toBe("approved");
+  const [messy] = await visitor.example("messy");
+  expect(messy).toMatchObject({ outcome: "rejected", decision: { headline: "R7s", question: null }, policyVersion: 2 });
+});
+
+it("an invoice above the new limit waits for the finance lead, who can sign it off", async () => {
+  const visitor = new Visitor();
+  const { draft } = await draftOf(visitor);
+  await approve(visitor, draft!.id);
+  const [run] = await visitor.example("clean");
+  expect(run).toMatchObject({ outcome: "needs_review", decision: { headline: "R12" }, acting: { name: "Farhan" }, firstApproval: null });
+  expect((await visitor.act(run.id, { type: "finance_signoff" })).run.outcome).toBe("approved");
+});
+
+it("a draft can't be approved before it was tested, and a new draft must be tested again", async () => {
+  const visitor = new Visitor();
+  const UNTESTED = { status: 409, message: "Test this draft on past invoices first." };
+  const { draft: first } = await draftOf(visitor);
+  expect(await visitor.refused("/api/policy/approve", { id: first!.id })).toEqual(UNTESTED);
+  await visitor.post("/api/policy/test", { id: first!.id });
+  expect((await visitor.get<PolicyPage>("/api/policy")).draft!.tested, "still known after a reload").toBe(true);
+  const { draft: second } = await draftOf(visitor);
+  expect(await visitor.refused("/api/policy/approve", { id: second!.id })).toEqual(UNTESTED);
+});
+
+it("a draft that was replaced or already approved can't be tested or approved", async () => {
+  const visitor = new Visitor();
+  const { draft: first } = await draftOf(visitor);
+  await visitor.post("/api/policy/test", { id: first!.id });
+  const { draft: second } = await draftOf(visitor, "Buyers may accept a price up to 1% above the purchase order.");
+  expect(await visitor.refused("/api/policy/approve", { id: first!.id })).toEqual(GONE);
+  expect(await visitor.refused("/api/policy/test", { id: first!.id })).toEqual(GONE);
+
+  await visitor.post("/api/policy/test", { id: second!.id });
+  const press = () => visitor.send("POST", "/api/policy/approve", { id: second!.id });
+  expect((await Promise.all([press(), press()])).map((response) => response.status).sort()).toEqual([200, 409]);
+  expect((await visitor.get<PolicyPage>("/api/policy")).live.id).toBe(second!.id);
+});
+
+it("one visitor's policy never reaches another", async () => {
+  const [one, other] = [new Visitor(), new Visitor()];
+  const { draft } = await draftOf(one);
+  expect(await other.refused("/api/policy/approve", { id: draft!.id })).toEqual(GONE);
+  await approve(one, draft!.id);
+  expect((await other.get<PolicyPage>("/api/policy")).live.version).toBe(1);
+});

@@ -16,6 +16,7 @@ import { setUpTestDatabase } from "./test-database";
 setUpTestDatabase("runs");
 
 const ASHA = PEOPLE[0];
+const RAVI = PEOPLE[1];
 
 async function decide(ws: string, runId: string, change: (d: Decision) => Decision = (d) => d) {
   return tx(async (q) => {
@@ -161,6 +162,14 @@ describe("a run", () => {
     expect(await approvedAs(true)).toBe("DF2612");
     // Otherwise a person could rename a duplicate.
     expect(await approvedAs(false)).toBe("DF26I2");
+  });
+
+  it("lets other invoices see which delivery the receiver linked to it", async () => {
+    const ws = await newWorkspace();
+    const runId = await arrive(ws, { ...BOLTS, challan: "DF/DC/7" });
+    await addHumanDecision(query, ws, runId, { type: "assign_delivery", grn: "GRN-3001" }, RAVI);
+    await decide(ws, runId);
+    expect((await listInvoices(query, ws)).find((r) => r.runId === runId)!.challanNumbers).toEqual(["DF/DC/7", "GRN-3001"]);
   });
 
   it("stores text that Postgres would normally refuse", async () => {

@@ -17,7 +17,7 @@ export function RunScreen({ id }: { id: string }) {
     return (
       <div className="pt-16">
         <Empty title="This invoice isn't here any more">
-          <p className="mb-4">Starting an example again clears its earlier invoices, and files are deleted after 7 days.</p>
+          <p className="mb-4">Starting an example again clears its earlier invoices, and everything is deleted after 7 days without a new invoice.</p>
           <ButtonLink href="/" tone="main">Choose an example</ButtonLink>
         </Empty>
       </div>

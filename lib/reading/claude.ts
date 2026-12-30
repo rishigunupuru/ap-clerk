@@ -11,8 +11,8 @@ import { ReadError, type ReadErrorKind, type Spent } from "./errors";
 
 /** How hard Claude thinks before answering. Copying printed text needs little thought. */
 const EFFORT = "low";
-/** The most Claude may write, thinking included. A 30-line invoice needs about half of this. */
-export const MAX_OUTPUT_TOKENS = 12_000;
+/** The most Claude may write, thinking included. One line needs about 800, and a 30-line invoice about 6,000. */
+export const MAX_OUTPUT_TOKENS = 8_000;
 /** The first try, plus one more if the answer didn't match the shape. */
 export const MAX_TRIES = 2;
 /** The longest we wait for an answer in all, retries included. */

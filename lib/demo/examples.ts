@@ -42,7 +42,7 @@ export const EXAMPLES: Example[] = [
   {
     key: "duplicate",
     title: "A bill sent twice, in disguise",
-    blurb: "INV-1987 for ₹7,31,600 was approved on 12 December. Here it is again as a scan, numbered INV 1987.",
+    blurb: "INV-1987 for ₹7,31,600 was approved on 12 December. Here it is again as a scan, numbered INV\u00a01987.",
     files: [file("INV-1987-scan.pdf", "duplicate")],
     poNumbers: ["PO-2002"],
     opens: "run",

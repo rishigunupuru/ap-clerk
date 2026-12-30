@@ -7,6 +7,8 @@ import { UploadBox } from "@/components/home/upload-box";
 // A picture of public/samples/NOS-360-scan.pdf, the invoice the main button runs.
 import messyScan from "@/components/home/messy-scan.jpg";
 
+const LINK = "text-accent underline underline-offset-4";
+
 export default function Home() {
   return (
     <div className="grid gap-x-16 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[7fr_5fr] lg:gap-y-14">
@@ -23,7 +25,7 @@ export default function Home() {
         <UploadBox />
         <p className="mt-10 border-t border-rule pt-4 text-sm text-ink-soft">
           Claude only reads the invoice. Fixed rules decide. People make every judgement call.{" "}
-          <Link href="/how-it-works" className="text-accent underline underline-offset-4">See the rules</Link>
+          <Link href="/how-it-works" className={LINK}>See the rules</Link> or <Link href="/fool" className={LINK}>try to fool it</Link>.
         </p>
       </div>
       <ExampleList />

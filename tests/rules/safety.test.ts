@@ -131,10 +131,11 @@ test("a reading with nothing in it needs a person", () => {
 });
 
 test("missing amounts on a line are never approved", () => {
-  for (const name of ["qty", "unitPrice", "amount"] as const) {
+  for (const [name, word] of [["qty", "quantity"], ["unitPrice", "price"], ["amount", "amount"]]) {
     const ws = new Workspace();
     const reading = invoiceFor(ws.order("PO-2001"), { number: "DF/2612", qty: 120 });
-    expect(ws.receive({ ...reading, lines: [{ ...reading.lines[0], [name]: null }] }).outcome).toBe("needs_review");
+    const decision = ws.receive({ ...reading, lines: [{ ...reading.lines[0], [name]: null }] });
+    expect(decision).toMatchObject({ outcome: "needs_review", sentence: `Line 1 has no ${word}.` });
   }
   const ws = new Workspace();
   const lumpSum = invoiceFor(ws.order("PO-2001"), { number: "DF/2612", lines: [{ qty: null, price: null, amount: 50000 }] });

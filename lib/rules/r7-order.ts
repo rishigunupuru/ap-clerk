@@ -1,4 +1,5 @@
 /** R7: is there an open order for this supplier? R7s: when no PO number is printed, suggest the one order that fits. */
+import { formatRupees } from "../money";
 import { cleanNumber } from "../text";
 import type { PurchaseOrder, Vendor } from "../types";
 import { decisionsOf, type DecisionOf } from "./decisions";
@@ -51,16 +52,17 @@ export function checkOrder({ facts, reading }: Invoice, vendor: Vendor, search: 
       ];
     }
     if (candidates.length === 1) {
-      const [{ number, title }] = candidates;
+      const [{ number, title, value }] = candidates;
+      const billed = formatRupees(reading.taxable.value ?? 0);
       return [
         notRun("R7", "Not checked: waiting for a person to confirm the order."),
         fail("R7s", `No PO number is printed. ${number} (${title}) is the only open order that fits.`, {
-          role: "ap_reviewer", text: `Is this ${number}, ${title}?`,
+          role: "ap_reviewer", text: `${number} is for ${formatRupees(value)} before tax, and this invoice bills ${billed}. Is it for ${number}, ${title}?`,
           choices: [
             choice(`Yes, it's ${number}`, { type: "confirm_po", poNumber: number }, "plain"),
             { ...rejectChoice(askSupplier, "no_po"), tone: "plain" },
           ],
-        }, { expected: "A PO number", found: "None printed", atRisk }),
+        }, { expected: `A PO number. ${number} is for ${formatRupees(value)} before tax`, found: `None printed. ${billed} before tax`, atRisk }),
       ];
     }
     const sentence = candidates.length === 0

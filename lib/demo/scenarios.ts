@@ -303,7 +303,7 @@ const FRAUD_CASES: Scenario[] = [
     id: "F5", title: "4,000 packets counted against an order for 4,000 pieces",
     steps: [
       submit("F5", held("R9")),
-      deliver("PO-2015", 4000, { "F5": held("R9") }, { unit: "packet" }),
+      deliver("PO-2015", 4000, { "F5": held("R9") }, { unit: "packet", refused: true }),
     ],
   },
   {

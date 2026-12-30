@@ -9,7 +9,7 @@ export interface Invoice {
   reading: Reading;
   quality: ReadingQuality;
   vendor: Vendor | null;
-  /** Other invoices that still count: not rejected, and not replaced by this one. */
+  /** Other invoices that still count: not rejected, and not an open copy that this one replaces. */
   others: OtherInvoice[];
 }
 
@@ -19,7 +19,7 @@ export function prepareInvoice(facts: Facts): Invoice {
   const others = facts.others.filter((other) =>
     other.runId !== facts.runId
     && other.outcome !== "rejected"
-    && !(replaced.includes(other.runId) && other.outcome !== "approved"));
+    && !(replaced.includes(other.runId) && isOpen(other) && sameNumber(other, reading)));
   return { facts, reading, quality, vendor: findVendor(reading, facts.vendors), others };
 }
 

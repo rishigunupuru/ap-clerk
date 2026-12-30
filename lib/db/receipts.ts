@@ -62,12 +62,11 @@ export async function listServiceConfirmations(q: Query, ws: string): Promise<Se
   );
 }
 
-/** False when that month was already confirmed for the order. The first confirmation stays. */
-export async function addServiceConfirmation(q: Query, ws: string, confirmation: ServiceConfirmation): Promise<boolean> {
-  const added = await q(
+/** Adds to what was confirmed for that month before. */
+export async function addServiceConfirmation(q: Query, ws: string, confirmation: ServiceConfirmation): Promise<void> {
+  await q(
     `insert into service_confirmations (workspace_id, po_number, month, amount, confirmed_by)
-     values ($1, $2, $3, $4, $5) on conflict do nothing returning month`,
+     values ($1, $2, $3, $4, $5)`,
     [ws, confirmation.poNumber, confirmation.month, confirmation.amount, confirmation.confirmedBy],
   );
-  return added.length > 0;
 }

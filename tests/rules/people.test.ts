@@ -167,6 +167,19 @@ describe("corrections settle a doubtful reading", () => {
     expect(ws.act(invoice, "asha", { type: "not_duplicate" }).headline).toBe("R6");
   });
 
+  test("'replace the earlier copy' never sets aside an approved invoice or a different one", () => {
+    const ws = new Workspace();
+    const { invoice } = ws.receive(invoiceFor(ws.order("PO-2001"), { number: "DF/2612", qty: 60 }));
+    const again = ws.add(invoiceFor(ws.order("PO-2001"), { number: "DF-2612", qty: 60 }));
+    ws.note(again, "asha", { type: "replace_earlier", runId: invoice.runId });
+    expect(ws.check(again).outcome).toBe("blocked");
+
+    const held = ws.receive(invoiceFor(ws.order("PO-2005"), { number: "SBP-774", qty: 2000 }, { bankAccount: field(OTHER_ACCOUNT) })).invoice;
+    const other = ws.add(invoiceFor(ws.order("PO-2005"), { number: "SBP-775", qty: 1500 }));
+    ws.note(other, "asha", { type: "replace_earlier", runId: held.runId });
+    expect(ws.check(other).headline).toBe("R9q");
+  });
+
   test("only the AP reviewer's correction counts, and an empty one does nothing", () => {
     const ws = new Workspace();
     const { invoice } = ws.receive(invoiceFor(ws.order("PO-2001"), { number: null, qty: 120 }));
@@ -206,5 +219,5 @@ test("a rejected invoice stays rejected, says why, and asks nothing more", () =>
   const ws = new Workspace();
   const { invoice } = ws.receive(invoiceFor(ws.order("PO-2004"), { number: "NOS-355", qty: 100 }));
   const decision = ws.act(invoice, "ravi", { type: "reject", why: "other", reason: "wrong site" });
-  expect(decision).toMatchObject({ outcome: "rejected", question: null, sentence: 'Rejected by Ravi ("wrong site").' });
+  expect(decision).toMatchObject({ outcome: "rejected", headline: null, question: null, sentence: 'Rejected by Ravi ("wrong site").' });
 });

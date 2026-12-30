@@ -16,19 +16,18 @@ export interface GoodsLine {
   rejected: number;
   /** What is left of the accepted goods for this invoice. */
   free: number;
-  /** Other open invoices that want the same goods. */
-  rivals: number;
-  rivalQty: number;
+  /** Where other open invoices want the same goods: what is left there, how many invoices, and how much they bill. */
+  shared: { left: number; rivals: number; rivalQty: number };
   /** Set when a delivery was counted in another unit, so it can't be used: "packet". */
   otherUnit: string | null;
+  /** Deliveries that would help if our receiver said they came with this invoice. */
+  linkable: Receipt[];
 }
 
 export interface GoodsCount {
   lines: GoodsLine[];
   /** Challan numbers printed on the invoice. */
   challans: string[];
-  /** Deliveries the receiver could still say came with this invoice. */
-  linkable: Receipt[];
 }
 
 export function countGoods({ facts, reading }: Invoice, order: PurchaseOrder, bill: Bill, onOrder: OtherInvoice[]): GoodsCount {
@@ -38,48 +37,82 @@ export function countGoods({ facts, reading }: Invoice, order: PurchaseOrder, bi
   const open = onOrder.filter(isOpen);
 
   // A delivery is linked to an invoice by the supplier's challan number, or by our receiver through its GRN number.
+  // An invoice that names no delivery may take goods from any of them.
   const deliveriesFor = (names: string[]) => {
     const wanted = names.map(cleanNumber).filter((name) => name !== "");
     return receipts.filter((receipt) => wanted.includes(cleanNumber(receipt.grn)) || wanted.includes(cleanNumber(receipt.challanNo)));
   };
-  const namesOneOf = (other: OtherInvoice, deliveries: Receipt[]) =>
-    deliveriesFor(other.challanNumbers).some((delivery) => deliveries.includes(delivery));
-  const leftOn = (deliveries: Receipt[], poLine: PoLine) =>
-    Math.max(0, acceptedOn(deliveries, poLine) - billedBy(approved.filter((other) => namesOneOf(other, deliveries)), poLine));
+  const sourcesOf = (other: OtherInvoice) => (namesDelivery(other) ? deliveriesFor(other.challanNumbers) : receipts);
 
   const challans = reading.challanNumbers.map((field) => field.value ?? "").filter((name) => cleanNumber(name) !== "");
   const assigned = decisionsOf(facts.decisions, "assign_delivery").map((d) => d.action.grn).filter((grn) => grn !== "");
   const isLinked = challans.length + assigned.length > 0;
   const mine = isLinked ? deliveriesFor([...challans, ...assigned]) : receipts;
 
+  /** Accepted in a group of deliveries, less what approved invoices can only have taken from that group. */
+  const leftIn = (group: Receipt[], poLine: PoLine) =>
+    Math.max(0, acceptedOn(group, poLine) - billedBy(approved.filter((other) => isInside(sourcesOf(other), group)), poLine));
+  /** What an invoice with these deliveries can still take. It must fit in every group that includes them. */
+  const roomIn = (deliveries: Receipt[], poLine: PoLine) => Math.min(...groupsAround(deliveries, onOrder.map(sourcesOf)).map((group) => leftIn(group, poLine)));
+  const claimOf = (other: OtherInvoice, poLine: PoLine) => Math.min(billedBy([other], poLine), roomIn(sourcesOf(other), poLine));
+
   // Goods on a delivery that another open invoice names are kept for that invoice.
-  const linkedOthers = open.filter((other) => other.challanNumbers.length > 0);
-  const keptForOthers = (poLine: PoLine) => {
-    const claims = linkedOthers.map((other) => Math.min(billedBy([other], poLine), leftOn(deliveriesFor(other.challanNumbers), poLine)));
-    return Math.min(sum(claims), leftOn(deliveriesFor(linkedOthers.flatMap((other) => other.challanNumbers)), poLine));
-  };
+  const linkedOthers = open.filter(namesDelivery);
+  const keptForOthers = (poLine: PoLine) =>
+    Math.min(sum(linkedOthers.map((other) => claimOf(other, poLine))), roomIn(deliveriesFor(linkedOthers.flatMap((other) => other.challanNumbers)), poLine));
 
   // Who else wants the same goods? When our receiver chose the delivery, that beats an invoice that only prints its challan.
   const chosenByReceiver = (other: OtherInvoice) => receipts.some((receipt) => other.challanNumbers.includes(receipt.grn));
-  const rivals = !isLinked ? open.filter((other) => other.challanNumbers.length === 0)
-    : open.filter((other) => namesOneOf(other, mine) && (assigned.length === 0 || chosenByReceiver(other)));
+  const rivals = !isLinked ? open.filter((other) => !namesDelivery(other))
+    : linkedOthers.filter((other) => assigned.length === 0 || chosenByReceiver(other));
 
+  const groups = groupsAround(mine, onOrder.map(sourcesOf));
   const lines = billedQuantities(bill).map(({ lineNo, qty }): GoodsLine => {
     const poLine = order.lines.find((line) => line.lineNo === lineNo)!;
-    const freeOnOrder = acceptedOn(receipts, poLine) - billedBy(approved, poLine);
+    const kept = isLinked ? 0 : keptForOthers(poLine);
+    const room = groups.map((group) => {
+      const here = rivals.filter((other) => isInside(sourcesOf(other), group) && billedBy([other], poLine) > 0);
+      const rivalQty = isLinked ? sum(here.map((other) => claimOf(other, poLine))) : billedBy(here, poLine);
+      return { left: Math.max(0, leftIn(group, poLine) - kept), rivals: here.length, rivalQty };
+    });
+    const free = Math.min(...room.map((group) => group.left));
     const inOtherUnit = mine.flatMap((receipt) => receipt.lines).find((line) => line.lineNo === lineNo && !sameUnit(line, poLine));
-    const free = isLinked ? Math.min(freeOnOrder, leftOn(mine, poLine)) : freeOnOrder - keptForOthers(poLine);
+    // When goods are short, only a further delivery helps. When it's unclear whose they are, confirming one of ours does too.
+    const alreadyCounted = moreThan(qty, free) ? mine : deliveriesFor(assigned);
     return {
-      poLine, billed: qty,
+      poLine, billed: qty, free,
       accepted: acceptedOn(mine, poLine),
       rejected: sum(linesFor(mine, poLine).map((line) => line.rejectedQty)),
-      free: Math.max(0, free),
-      rivals: rivals.filter((other) => billedBy([other], poLine) > 0).length,
-      rivalQty: billedBy(rivals, poLine),
+      shared: room.reduce((a, b) => (b.left - b.rivalQty < a.left - a.rivalQty ? b : a)),
       otherUnit: inOtherUnit ? normalizeUnit(inOtherUnit.unit) : null,
+      linkable: receipts.filter((receipt) => leftIn(receipts, poLine) > 0 && leftIn([receipt], poLine) > 0 && !alreadyCounted.includes(receipt)),
     };
   });
-  return { lines, challans, linkable: receipts.filter((receipt) => !assigned.includes(receipt.grn)) };
+  return { lines, challans };
+}
+
+/**
+ * Deliveries can be shared: one invoice names two challans, another only one of them. So we start with our own
+ * deliveries and widen the group each time another invoice reaches outside it. Our goods must fit in every group.
+ */
+function groupsAround(mine: Receipt[], sources: Receipt[][]): Receipt[][] {
+  const groups = [mine];
+  for (const group of groups) { // also visits the groups added below
+    for (const source of sources) {
+      const wider = [...new Set([...group, ...source])];
+      const overlaps = wider.length < group.length + source.length;
+      if (overlaps && !groups.some((known) => known.length === wider.length && isInside(wider, known))) groups.push(wider);
+    }
+  }
+  return groups;
+}
+
+function isInside(deliveries: Receipt[], group: Receipt[]): boolean {
+  return deliveries.every((delivery) => group.includes(delivery));
+}
+
+function namesDelivery(other: OtherInvoice): boolean {
+  return other.challanNumbers.some((name) => cleanNumber(name) !== "");
 }
 
 /** Only goods counted in the order's own unit are used: 120 packets never cover 120 boxes. */

@@ -13,15 +13,17 @@ export function number(value: number): string {
   return INDIAN_NUMBERS.format(value);
 }
 
+type Counted = Pick<PoLine, "unit" | "description">;
+
 /** For things counted in pieces, the thing itself: "Ergonomic mesh chair" -> "chair". Otherwise the unit: "box". */
-export function thing(line: PoLine): string {
+export function thing(line: Counted): string {
   if (line.unit !== "piece") return line.unit;
   const name = line.description.split(/[\d,(]/)[0].trim();
   return name.split(" ").pop()?.toLowerCase() || "piece";
 }
 
 /** "20 chairs" */
-export function countOf(qty: number, line: PoLine): string {
+export function countOf(qty: number, line: Counted): string {
   return `${number(qty)} ${plural(thing(line), qty)}`;
 }
 

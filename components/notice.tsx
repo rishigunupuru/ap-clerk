@@ -25,6 +25,16 @@ export function Problem({ message, onRetry }: { message: string; onRetry?: () =>
   );
 }
 
+/** Something the person should look at again. The system works; what was typed is the question. */
+export function Caution({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex gap-2 rounded bg-held-wash px-3 py-2 text-sm">
+      <Icon name="note" className="mt-0.5 text-held" />
+      <span className="min-w-0">{children}</span>
+    </p>
+  );
+}
+
 export function Empty({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="border-y border-rule py-10">

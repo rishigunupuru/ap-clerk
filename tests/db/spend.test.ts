@@ -17,12 +17,16 @@ const usage = (costMicroUsd: number): AiUsage =>
 it("30 reservations at once never pass the pool's limit", async () => {
   for (let round = 0; round < 5; round++) {
     await query("delete from spend");
-    // $0.20 each, from 30 different visitors. Only 15 fit in $3.
+    // $0.20 each, from 30 different visitors. Only 10 fit in $2.
     const results = await Promise.all(Array.from({ length: 30 }, () => reserve("public", randomUUID(), 200_000)));
-    expect(results.filter((r) => r.ok)).toHaveLength(15);
-    expect(results.filter((r) => !r.ok)).toEqual(Array(15).fill({ ok: false, reason: "pool_limit" }));
+    expect(results.filter((r) => r.ok)).toHaveLength(10);
+    expect(results.filter((r) => !r.ok)).toEqual(Array(20).fill({ ok: false, reason: "pool_limit" }));
     expect((await spentByPool()).public).toBe(POOL_LIMITS.public);
   }
+});
+
+it("all four budgets together are exactly the $20 that was paid in", () => {
+  expect(Object.values(POOL_LIMITS).reduce((sum, limit) => sum + limit, 0)).toBe(20_000_000);
 });
 
 it("a public visitor gets 15 readings, however fast they click", async () => {

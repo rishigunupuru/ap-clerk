@@ -22,11 +22,6 @@ export function formatCost(microUsd: number): string {
   return `$${(microUsd / 1_000_000).toFixed(3)}`;
 }
 
-/** "1 piece", "20 pieces", "4,000 boxes", "5 kg". */
-export function quantity(n: number, unit: string): string {
-  return count(n, unit, unit === "kg" ? unit : unit === "box" ? "boxes" : `${unit}s`);
-}
-
 /** "1 check", "3 checks". */
 export function count(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;

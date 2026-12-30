@@ -1,6 +1,6 @@
 /** The browser code that has no screen: the live stream and how numbers are written. */
 import { afterEach, expect, test, vi } from "vitest";
-import { count, formatCost, formatDate, formatSeconds, formatTime, quantity } from "../../lib/client/format";
+import { count, formatCost, formatDate, formatSeconds, formatTime } from "../../lib/client/format";
 import { followRuns, getLiveRun, startRun } from "../../lib/client/live-runs";
 import type { StreamEvent } from "../../lib/types";
 
@@ -56,5 +56,4 @@ test("numbers, dates and times are written plainly", () => {
   expect(formatTime("2026-12-30T12:11:02Z")).toBe("30 Dec, 5:41 pm");
   expect(formatCost(12400)).toBe("$0.012");
   expect([count(1, "check"), count(3, "check")]).toEqual(["1 check", "3 checks"]);
-  expect([quantity(4000, "box"), quantity(1, "piece"), quantity(5, "kg")]).toEqual(["4,000 boxes", "1 piece", "5 kg"]);
 });

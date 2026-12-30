@@ -6,6 +6,9 @@ import type { Paise } from "../types";
 import type { InvoiceSpec } from "./invoice-spec";
 import { invoiceFor } from "./specs";
 
+/** Marks runs from this page, so a second try starts fresh. */
+export const FOOL_KEY = "fool";
+
 export interface FoolEdits {
   /** In paise. */
   unitPrice?: Paise;

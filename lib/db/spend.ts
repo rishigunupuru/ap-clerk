@@ -11,10 +11,10 @@ export type SpendingPool = SessionView["pool"];
 
 /** Limits in millionths of a US dollar. */
 export const POOL_LIMITS: Record<SpendingPool, number> = {
-  reviewer: 15_000_000,
-  owner: 4_000_000,
-  testing: 8_000_000,
-  public: 3_000_000,
+  reviewer: 11_000_000,
+  owner: 2_500_000,
+  testing: 4_500_000,
+  public: 2_000_000,
 };
 
 /** Each visitor in the public pool gets this many readings. */

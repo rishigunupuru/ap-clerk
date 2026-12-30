@@ -38,7 +38,7 @@ export function evaluate(facts: Facts): Decision {
   const outcome = rejection ? "rejected" : headline ? outcomeOf(headline, facts) : "approved";
   return {
     outcome,
-    headline,
+    headline: rejection ? null : headline,
     sentence: rejection ? describeRejection(rejection) : top ? top.check.sentence : describeApproval(invoice, match, bill),
     checks: all.map(({ check }) => check),
     failed,

@@ -90,6 +90,7 @@ create table receipt_lines (
   foreign key (workspace_id, grn) references receipts on delete cascade
 );
 
+-- A month can have several rows: the buyer may confirm extra work later, and the amounts add up.
 create table service_confirmations (
   workspace_id text not null references workspaces on delete cascade,
   po_number    text not null,
@@ -97,9 +98,9 @@ create table service_confirmations (
   amount       bigint not null check (amount > 0),
   confirmed_by text not null,
   is_seed      boolean not null default false,
-  primary key (workspace_id, po_number, month),
   foreign key (workspace_id, po_number) references purchase_orders on delete cascade
 );
+create index on service_confirmations (workspace_id, po_number);
 
 -- The invoice file: either the uploaded bytes or the path of a public sample.
 create table documents (
@@ -127,6 +128,8 @@ create table policy_versions (
   source_text  text not null,
   author_id    text,
   approver_id  text check (approver_id <> author_id),
+  -- Set when the draft was tested on past invoices. Only then can it go live.
+  tested       boolean not null default false,
   created_at   timestamptz not null default now(),
   primary key (workspace_id, id),
   unique (workspace_id, version)

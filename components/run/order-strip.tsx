@@ -1,21 +1,14 @@
 /** Ordered, received, already billed, this invoice: four figures drawn to the same scale, so a gap is easy to see. */
 import Link from "next/link";
+import { Figures } from "@/components/figures";
 import { Panel } from "@/components/panel";
 import { Table, Td, Th } from "@/components/table";
-import { quantity } from "@/lib/client/format";
 import { formatRupees } from "@/lib/money";
+import { countOf } from "@/lib/rules/words";
 import type { Decision, Paise } from "@/lib/types";
 import type { OrderStripLine, RunDetail } from "@/lib/views";
 
 type Order = NonNullable<RunDetail["order"]>;
-
-interface Figure {
-  label: string;
-  value: number;
-  text: string;
-  /** The part of the value that goes past what is allowed. */
-  over?: number;
-}
 
 export function OrderStrip({ order, decision }: { order: Order; decision: Decision }) {
   const matchNotes = decision.lineMatches.filter((match) => match.how === "bundle" || match.how === "person" || match.how === "none");
@@ -47,10 +40,10 @@ function GoodsLine({ line }: { line: OrderStripLine }) {
         figure("Ordered", line.ordered),
         figure("Received", line.accepted),
         figure("Already billed", line.billedBefore),
-        { ...figure("This invoice", line.thisInvoice), over },
+        { ...figure("This invoice", line.thisInvoice), over, isMain: true },
       ]} />
-      {over > 0 && <p className="mt-3 text-sm">{quantity(over, line.unit)} {line.billedBefore > 0 ? "more than was received and not yet billed." : "billed but not received."}</p>}
-      {line.rejected > 0 && <p className="mt-1 text-sm text-ink-soft">{quantity(line.rejected, line.unit)} arrived but not accepted.</p>}
+      {over > 0 && <p className="mt-3 text-sm">{countOf(over, line)} {line.billedBefore > 0 ? "more than was received and not yet billed." : "billed but not received."}</p>}
+      {line.rejected > 0 && <p className="mt-1 text-sm text-ink-soft">{countOf(line.rejected, line)} arrived but not accepted.</p>}
     </>
   );
 }
@@ -66,7 +59,7 @@ function GoodsTable({ lines }: { lines: OrderStripLine[] }) {
         {lines.map((line) => (
           <tr key={line.lineNo}>
             <Td>{line.description}</Td>
-            {[line.ordered, line.accepted, line.billedBefore, line.thisInvoice].map((quantity, i) => <Td key={i} number>{quantity.toLocaleString("en-IN")}</Td>)}
+            {[line.ordered, line.accepted, line.billedBefore, line.thisInvoice].map((figure, i) => <Td key={i} number>{figure.toLocaleString("en-IN")}</Td>)}
           </tr>
         ))}
       </tbody>
@@ -83,30 +76,9 @@ function ServiceFigures({ order, thisInvoice }: { order: Order; thisInvoice: Pai
       <Figures figures={[
         figure("Order value", order.value),
         figure("Already billed", order.usedBefore),
-        { ...figure("This invoice", thisInvoice), over },
+        { ...figure("This invoice", thisInvoice), over, isMain: true },
       ]} />
       {over > 0 && <p className="mt-3 text-sm">{formatRupees(over)} more than the order has left.</p>}
     </>
-  );
-}
-
-function Figures({ figures }: { figures: Figure[] }) {
-  const most = Math.max(...figures.map((figure) => figure.value), 1);
-  const width = (value: number) => ({ width: `${(value / most) * 100}%` });
-  return (
-    <dl className="grid grid-cols-2 gap-x-5 gap-y-4 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
-      {figures.map(({ label, value, text, over = 0 }) => (
-        <div key={label}>
-          <dt className="text-xs text-ink-soft">{label}</dt>
-          <dd>
-            <span className="text-lg font-medium tabular-nums">{text}</span>
-            <span aria-hidden="true" className="mt-1 flex h-2 gap-0.5 border-l border-rule-strong">
-              {value > over && <span className={`${label === "This invoice" ? "bg-accent" : "bg-rule-strong"} ${over ? "" : "rounded-r-sm"}`} style={width(value - over)} />}
-              {over > 0 && <span className="rounded-r-sm bg-held" style={width(over)} />}
-            </span>
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }

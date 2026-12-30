@@ -2,6 +2,7 @@
 import { Icon, type IconName } from "@/components/icons";
 import { Money } from "@/components/money";
 import { More, Panel } from "@/components/panel";
+import { Words } from "@/components/words";
 import { count } from "@/lib/client/format";
 import type { Check, CheckStatus, Decision } from "@/lib/types";
 
@@ -47,13 +48,13 @@ function CheckRow({ check }: { check: Check }) {
       <div className="min-w-0">
         <p className="font-medium"><span className="sr-only">{mark.word}: </span>{check.name}</p>
         <p className="text-ink-soft">
-          {check.sentence}
+          <Words>{check.sentence}</Words>
           {check.status === "fail" && check.atRisk !== null && <> <Money paise={check.atRisk} className="font-medium text-ink" /> at risk.</>}
         </p>
         {(check.found || check.expected) && (
           <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
             {check.found && <Side label="Invoice says" value={check.found} />}
-            {check.expected && <Side label="Our record says" value={check.expected} />}
+            {check.expected && <Side label="We expected" value={check.expected} />}
           </dl>
         )}
       </div>

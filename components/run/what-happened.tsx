@@ -1,6 +1,7 @@
 /** The timeline: who did what and when. The seven stages with their times are one click further. */
 import { More, Panel } from "@/components/panel";
 import { StageList } from "@/components/stage-list";
+import { Words } from "@/components/words";
 import { formatSeconds, formatTime } from "@/lib/client/format";
 import type { RunDetail, TimelineItem } from "@/lib/views";
 
@@ -16,7 +17,7 @@ export function WhatHappened({ run }: { run: RunDetail }) {
           <li key={item.id} className="grid gap-x-4 border-b border-rule py-2.5 sm:grid-cols-[8rem_1fr]">
             <time dateTime={item.at} className="text-xs leading-5 tabular-nums text-ink-soft">{formatTime(item.at)}</time>
             <div>
-              <p>{item.text}</p>
+              <p><Words>{item.text}</Words></p>
               <p className="text-xs text-ink-soft">{item.who}{KINDS[item.whoKind]}</p>
             </div>
           </li>

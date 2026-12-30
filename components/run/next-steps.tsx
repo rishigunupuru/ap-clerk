@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/button";
 import { Problem } from "@/components/notice";
 import { useStartRun } from "@/lib/client/use-start-run";
 import { EXAMPLES } from "@/lib/demo/examples";
+import { FOOL_KEY } from "@/lib/demo/fool";
 
 interface NextStepsProps {
   exampleKey: string | null;
@@ -15,6 +16,7 @@ interface NextStepsProps {
 export function NextSteps({ exampleKey, isMain }: NextStepsProps) {
   const router = useRouter();
   const { start, starting, problem } = useStartRun();
+  if (exampleKey === FOOL_KEY) return <ButtonLink href="/fool" tone={isMain ? "main" : "quiet"}>Try another trick</ButtonLink>;
   if (!exampleKey) return <ButtonLink href="/" tone={isMain ? "main" : "quiet"}>Check another invoice</ButtonLink>;
 
   const next = EXAMPLES[(EXAMPLES.findIndex((example) => example.key === exampleKey) + 1) % EXAMPLES.length];

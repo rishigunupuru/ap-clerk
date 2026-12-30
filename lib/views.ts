@@ -78,6 +78,7 @@ export interface RunDetail {
   attempts: AttemptView[];
   ai: { source: "live" | "saved"; readings: number; costMicroUsd: number; ms: number; model: string } | null;
   policyVersion: number;
+  /** An example, or "fool" for an invoice from "Try to fool it". */
   exampleKey: string | null;
   createdAt: string;
   errorMessage: string | null;
@@ -120,6 +121,8 @@ export interface OrderView {
   status: "open" | "closed";
   lines: (PoLine & { accepted: number; rejected: number; billedApproved: number })[];
   receipts: { grn: string; challanNo: string | null; receivedOn: string; recordedBy: string; lines: { lineNo: number; acceptedQty: number; rejectedQty: number; unit: string }[] }[];
+  /** Approved for payment so far, before tax and without accepted price rises. */
+  approvedValue: Paise;
   invoices: RunListItem[];
   receiver: PersonView;
 }
@@ -160,6 +163,8 @@ export interface PolicyVersionView {
   sourceText: string;
   author: PersonView | null;
   approver: PersonView | null;
+  /** A draft can be approved only after it was tested on past invoices. */
+  tested: boolean;
   createdAt: string;
 }
 

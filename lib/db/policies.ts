@@ -11,7 +11,7 @@ type PolicyRow = Omit<PolicyVersionView, "author" | "approver"> & { authorId: st
 export async function listPolicyVersions(q: Query, ws: string): Promise<PolicyVersionView[]> {
   const rows = await q<PolicyRow>(
     `select id, version, status, settings, set_by as "from", sentences, source_text as "sourceText",
-            author_id as "authorId", approver_id as "approverId", created_at as "createdAt"
+            author_id as "authorId", approver_id as "approverId", tested, created_at as "createdAt"
      from policy_versions where workspace_id = $1 order by version desc`,
     [ws],
   );
@@ -43,6 +43,10 @@ export async function saveDraft(ws: string, policy: NewPolicy): Promise<string> 
     );
   });
   return id;
+}
+
+export async function markTested(q: Query, ws: string, draftId: string): Promise<void> {
+  await q("update policy_versions set tested = true where workspace_id = $1 and id = $2 and status = 'draft'", [ws, draftId]);
 }
 
 /** Makes the draft live. False if it is no longer the draft. The table refuses an author approving their own draft. */

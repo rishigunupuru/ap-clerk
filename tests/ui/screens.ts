@@ -5,22 +5,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { BANK, BANK_SECOND, CLEAN, FAILED, MESSY, MESSY_APPROVED_RESULT, RUNS, SESSION, SESSION_PAUSED, SHORT, TRICKY, running, stagesAt } from "./fixtures";
-import { mockApi, openBrowser, SITE, type Answers } from "./mock-api";
+import { mockApi, openBrowser, openPage, PHONE, SITE, type Answers, type Browser } from "./mock-api";
 
-const PHONE = { width: 390, height: 844 };
-const LAPTOP = { width: 1440, height: 900 };
-
-let browser: Awaited<ReturnType<typeof openBrowser>>;
+let browser: Browser;
 before(async () => { browser = await openBrowser(); });
 after(() => browser.close());
-
-async function open(path: string, answers: Answers, viewport = LAPTOP) {
-  const page = await browser.newPage({ viewport });
-  page.setDefaultTimeout(8000);
-  const sent = await mockApi(page, answers);
-  await page.goto(SITE + path);
-  return { page, sent };
-}
+const open = (path: string, answers: Answers, viewport?: typeof PHONE) => openPage(browser, path, answers, viewport);
 
 test("the first screen works even when the API doesn't", async () => {
   const { page } = await open("/", {});
@@ -139,6 +129,13 @@ test("a run that could not finish can be tried again: only the checks if the rea
 test("an uploaded invoice that was never read is sent again as a file", async () => {
   const upload = { ...FAILED, exampleKey: null };
   const { page, sent } = await open("/runs/failed", { runs: { failed: upload }, startError: { status: 500, message: "Stopped here for the test." } });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByText("Stopped here for the test.").waitFor();
+  assert.match(sent[0].body!, /filename="DF-2612.pdf"/);
+});
+
+test("if one of three invoices failed, only that file is sent again", async () => {
+  const { page, sent } = await open("/runs/failed", { runs: { failed: { ...FAILED, exampleKey: "delivery" } }, startError: { status: 500, message: "Stopped here for the test." } });
   await page.getByRole("button", { name: "Try again" }).click();
   await page.getByText("Stopped here for the test.").waitFor();
   assert.match(sent[0].body!, /filename="DF-2612.pdf"/);

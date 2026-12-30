@@ -53,7 +53,7 @@ export function UploadBox() {
       {(fileProblem ?? problem) && <Problem message={(fileProblem ?? problem)!} />}
       {isPaused && <Notice>{session.message ?? "Live reading is paused, so uploads are off. The examples still work."}</Notice>}
       <p className="text-xs text-ink-soft">
-        Demo only. Don&apos;t upload confidential invoices. Files are deleted after 7 days.
+        Demo only. Don&apos;t upload confidential invoices. Files are deleted after 7 days without a new invoice.
         {!isPaused && session?.message && ` ${session.message}`}
       </p>
     </section>

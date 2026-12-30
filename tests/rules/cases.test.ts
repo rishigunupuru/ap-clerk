@@ -146,7 +146,7 @@ describe("H: the hidden tests", () => {
     const ws = new Workspace();
     const decision = ws.receive(invoiceFor(ws.order("PO-2011"), { number: "NOS-362", lines: [{ description: "Office furniture set as per order", unit: "Set", qty: 1, price: 76000 }] }));
     expectApproved(decision);
-    expect(decision.lineMatches).toEqual([{ invoiceLineNo: 1, poLineNos: [1, 2, 3], how: "bundle", note: "One line for the whole order" }]);
+    expect(decision.lineMatches).toEqual([{ invoiceLineNo: 1, poLineNos: [1, 2, 3], how: "bundle", note: "The invoice bills the whole order as one line." }]);
   });
 
   test("H11 tax-inclusive prices, already converted by code", () => {

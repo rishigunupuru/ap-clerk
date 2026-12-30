@@ -15,7 +15,7 @@ const MORE = [
   { href: "/policy", label: "Policy" },
   { href: "/month-end", label: "Month-end" },
   { href: "/scores", label: "Scores" },
-  { href: "/try-to-fool-it", label: "Try to fool it" },
+  { href: "/fool", label: "Try to fool it" },
 ];
 
 const ITEM = "flex min-h-12 items-center border-b-2 text-sm";
@@ -24,8 +24,8 @@ const OTHER = "border-transparent text-ink-soft hover:text-ink";
 
 export function SiteNav() {
   const path = usePathname();
-  // An invoice's own page belongs to "Invoices".
-  const isCurrent = (href: string) => path === href || (href === "/invoices" && path.startsWith("/runs/"));
+  // The pages of one invoice and of one order belong to "Invoices".
+  const isCurrent = (href: string) => path === href || (href === "/invoices" && /^\/(runs|orders)\//.test(path));
 
   return (
     <nav aria-label="Main" className="flex gap-x-5 sm:gap-x-6">

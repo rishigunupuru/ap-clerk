@@ -1,9 +1,9 @@
 /** R9 for goods: was everything billed also accepted? R9q: is it clear which invoice a delivery belongs to? */
 import { personFor } from "../people";
 import { normalizeUnit } from "../text";
-import type { Choice, OtherInvoice, PoLine, PurchaseOrder, Receipt } from "../types";
+import type { Choice, OtherInvoice, PoLine, PurchaseOrder } from "../types";
 import type { Bill } from "./bill";
-import { acceptedOn, countGoods, moreThan, type GoodsCount, type GoodsLine } from "./deliveries";
+import { acceptedOn, countGoods, moreThan, type GoodsLine } from "./deliveries";
 import type { Invoice } from "./invoice";
 import { unitMatches } from "./match-lines";
 import { choice, fail, notRun, pass, rejectChoice, type RuleResult } from "./results";
@@ -23,13 +23,13 @@ export function checkGoods(invoice: Invoice, order: PurchaseOrder, bill: Bill, o
   const goods = countGoods(invoice, order, bill, onOrder);
   const short = goods.lines.filter((line) => moreThan(line.billed, line.free));
   if (short.length > 0) {
-    return [notEnough(short, goods, bill), notRun("R9q", "Not checked: the deliveries don't cover this invoice yet.")];
+    return [notEnough(short, goods.challans, bill), notRun("R9q", "Not checked: the deliveries don't cover this invoice yet.")];
   }
 
   const billed = goods.lines.map((line) => countOf(line.billed, line.poLine));
   const covered = pass("R9", billed.length === 0 ? "Nothing on this invoice needs a delivery." : `${list(billed)} billed, and accepted by our receiver.`);
-  const unclear = goods.lines.find((line) => moreThan(line.billed + line.rivalQty, line.free));
-  return [covered, unclear ? whichInvoice(unclear, goods, bill, invoice) : pass("R9q", "No other open invoice needs these goods.")];
+  const unclear = goods.lines.find((line) => moreThan(line.billed + line.shared.rivalQty, line.shared.left));
+  return [covered, unclear ? whichInvoice(unclear, bill, invoice) : pass("R9q", "No other open invoice needs these goods.")];
 }
 
 /** A line whose quantity can't be compared with a delivery at all: another unit, or no quantity. */
@@ -41,20 +41,20 @@ function findUncountable(order: PurchaseOrder, bill: Bill): string | null {
   return null;
 }
 
-function notEnough(short: GoodsLine[], goods: GoodsCount, bill: Bill): RuleResult {
+function notEnough(short: GoodsLine[], challans: string[], bill: Bill): RuleResult {
   const [line] = short;
   const { poLine, billed, accepted, rejected, free } = line;
   const more = short.length > 1 ? ` ${short.length - 1} more ${plural("item", short.length - 1)} on this invoice ${short.length === 2 ? "is" : "are"} short too.` : "";
   const verb = rejected > 0 ? "accepted" : "received";
   const received = accepted === 0 ? `none ${verb}${rejected > 0 ? "" : " yet"}` : `${number(accepted)} ${verb}`;
-  const challan = goods.challans.length > 0 ? ` on challan ${list(goods.challans)}` : "";
+  const challan = challans.length > 0 ? ` on challan ${list(challans)}` : "";
   const sentence = `${accepted === 0 ? countOf(billed, poLine) : number(billed)} billed, ${received}${challan}.${whyShort(line)}${more}`;
 
   const credit = Math.min(billed - free, rejected);
   const choices: Choice[] = [
     // The delivery form opens instead, so this empty receipt number is never sent.
     { ...choice("Record a delivery", { type: "assign_delivery", grn: "" }), opens: "delivery" },
-    ...(goods.challans.length > 0 ? linkChoices(goods.linkable, poLine) : []),
+    ...linkChoices(line),
     ...(credit > 0 ? [choice(`Record a credit note for ${countOf(credit, poLine)} (${personFor("ap_reviewer").name})`, { type: "credit_note", number: "", lineNo: poLine.lineNo, qty: credit }, "plain")] : []),
     REJECT,
   ];
@@ -72,22 +72,23 @@ function whyShort({ poLine, billed, accepted, rejected, free, otherUnit }: Goods
   return otherUnit ? ` The delivery was counted in ${plural(otherUnit, 2)}, not ${plural(poLine.unit, 2)}.` : "";
 }
 
-function whichInvoice({ poLine, billed, free, rivals, rivalQty }: GoodsLine, goods: GoodsCount, bill: Bill, { reading }: Invoice): RuleResult {
+function whichInvoice(line: GoodsLine, bill: Bill, { reading }: Invoice): RuleResult {
+  const { poLine, billed, shared: { left, rivals, rivalQty } } = line;
   const wanted = billed + rivalQty;
-  const sentence = `${countOf(free, poLine)} can still be billed, but ${rivals + 1} open invoices bill ${number(wanted)}.`;
+  const sentence = `${countOf(left, poLine)} can still be billed, but ${rivals + 1} open invoices bill ${number(wanted)}.`;
   return fail("R9q", sentence, {
     role: "receiver", text: `${sentence} Which delivery came with ${reading.invoiceNumber.value ?? "this invoice"}?`,
     choices: [
-      ...linkChoices(goods.linkable, poLine),
+      ...linkChoices(line),
       { ...choice("Record another delivery", { type: "assign_delivery", grn: "" }, "plain"), opens: "delivery" },
       REJECT,
     ],
-  }, { expected: `${number(free)} left to bill`, found: `${number(wanted)} billed on ${rivals + 1} invoices`, atRisk: Math.round((wanted - free) * priceOf(poLine, bill)) });
+  }, { expected: `${number(left)} left to bill`, found: `${number(wanted)} billed on ${rivals + 1} invoices`, atRisk: Math.round((wanted - left) * priceOf(poLine, bill)) });
 }
 
-/** One button for each delivery that has some of these goods. */
-function linkChoices(deliveries: Receipt[], poLine: PoLine): Choice[] {
-  return deliveries.filter((delivery) => acceptedOn([delivery], poLine) > 0).map((delivery) =>
+/** One button for each delivery that would help. */
+function linkChoices({ linkable, poLine }: GoodsLine): Choice[] {
+  return linkable.map((delivery) =>
     choice(`It came with ${delivery.grn} (${countOf(acceptedOn([delivery], poLine), poLine)})`, { type: "assign_delivery", grn: delivery.grn }, "plain"));
 }
 
