@@ -125,6 +125,14 @@ function findSumProblem({ reading }: Invoice): Problem | null {
     return { sentence: `The round-off is ${formatRupees(roundOff)}. A real one is never more than ₹1.`, fixes: [], atRisk: Math.abs(roundOff) };
   }
   const expected = expectedTotal(reading);
+  const hasNoTax = [reading.cgst, reading.sgst, reading.igst].every((tax) => tax.value === null);
+  if (hasNoTax && total - expected > 100) {
+    return {
+      // Some invoices print only "GST". An Indian tax invoice has to say which kind it is.
+      sentence: `The invoice adds ${formatRupees(total - expected)} to the amount before tax, but doesn't say if that is CGST, SGST or IGST.`,
+      fixes: [typeIt("igst")], atRisk: total - expected,
+    };
+  }
   if (!within1Rupee(expected, total)) {
     return {
       sentence: `The amounts add up to ${formatRupees(expected)}, but the total says ${formatRupees(total)}.`,

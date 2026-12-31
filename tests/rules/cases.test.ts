@@ -221,6 +221,14 @@ describe("H: the hidden tests", () => {
     expectApproved(ws.receive(invoiceFor(ws.order("PO-2013"), { number: "INV-2040", qty: 25 })));
   });
 
+  test("the tax is only called GST, so the app says what is missing instead of that the sums are wrong", () => {
+    const ws = new Workspace();
+    const { checks, question, outcome } = ws.receive(nuts(ws, "DF/2655", { cgst: field<number>(null), sgst: field<number>(null) }));
+    expect(outcome).toBe("needs_review");
+    expect(checks.find((check) => check.rule === "R2")?.sentence).toBe("The invoice adds ₹11,160 to the amount before tax, but doesn't say if that is CGST, SGST or IGST.");
+    expect(question?.choices.map((choice) => choice.label)).toEqual(["Type the IGST", "Reject, ask for a corrected invoice"]);
+  });
+
   test.each(["proforma", "credit_note", "delivery_challan", "other"] as const)("H18 a %s isn't a tax invoice", (docType) => {
     const ws = new Workspace();
     const decision = ws.receive(nuts(ws, "PF-1", { docType }));
