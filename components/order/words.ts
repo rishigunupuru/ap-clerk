@@ -22,7 +22,7 @@ export function capitalised(text: string): string {
   return text[0].toUpperCase() + text.slice(1);
 }
 
-/** "Ravi, stores receiver", but "Asha, Accountant". */
+/** "Ravi, stores receiver" */
 export function personInWords({ name, title }: Pick<PersonView, "name" | "title">): string {
   return `${name}, ${midSentence(title)}`;
 }

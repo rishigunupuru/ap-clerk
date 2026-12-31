@@ -58,7 +58,7 @@ A status colour always comes with a word and a dot or icon. Rejected is grey bec
 | `StepBar` | `<StepBar run={run} />` in a table row |
 | `StepTracker` | `<StepTracker stages={stages} steps={run.steps} outcome={run.outcome} stoppedAt={5} waitingFor="Asha" />`. While it runs, leave out `steps` and pass `startedAt` |
 | `Card`, `CardHeader` | `<Card><CardHeader title="Invoices by outcome" end="9 invoices" />…</Card>` |
-| `DecisionCard` | `<DecisionCard tone="review" icon="question" strip="One question for Asha, Accountant" title="Is this PO-2011?">…</DecisionCard>`. `titleRef` lets the keyboard follow to the new headline after an answer |
+| `DecisionCard` | `<DecisionCard tone="review" icon="question" strip="One question for Asha, accountant" title="Is this PO-2011?">…</DecisionCard>`. `titleRef` lets the keyboard follow to the new headline after an answer |
 | `Tabs`, `TabPanel` | `<Tabs label="Filter invoices" panelId="queue" tabs={[{ key: "all", label: "All", count: 9 }]} value={tab} onChange={setTab} />` and `<TabPanel id="queue" tab={tab}>…</TabPanel>` |
 | `Table`, `Th`, `Row`, `Td` | `<Table label="Invoices" head={<><Th>Supplier</Th><Th number>Amount</Th></>}><Row>…</Row></Table>`. On phones a row becomes a block: use `wide` and `label` on `Td`. `foot` adds a row with totals. To hide a cell on phones, write `max-md:hidden!` |
 | `RowLink` | `<Td><RowLink href={…}>Nimbus Office Systems</RowLink></Td>` makes the whole row clickable |

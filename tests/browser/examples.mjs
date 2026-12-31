@@ -307,7 +307,7 @@ test("the buttons lead through all seven examples", async () => {
   await visitor.press("Record 20 received");
   await visitor.press("Next example: changed bank details");
   await visitor.page.waitForURL("**/runs/*");
-  for (const [title, next] of [[DUPLICATE, "Next example: an overspent order"], [CLEAN, "Next example: messy scan with no PO number"]]) {
+  for (const [title, next] of [[DUPLICATE, "Next example: an overspent order"], [CLEAN, "Next example: messy scan, no order number"]]) {
     await visitor.example(title);
     const address = visitor.page.url();
     await visitor.press(next);
