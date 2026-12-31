@@ -80,6 +80,8 @@ export const SPECS: Record<string, InvoiceSpec> = {
   "short": invoiceFor("PO-2004", { number: "NOS-355", date: "2026-12-22", qty: 100 }),
   "bank": invoiceFor("PO-2005", { number: "SBP-774", date: "2026-12-22", qty: 2000 }, OTHER_BANK),
   "clean": invoiceFor("PO-2001", { number: "DF/2612", qty: 120 }),
+  // Offered in the upload window
+  "to-upload": invoiceFor("PO-2013", { number: "INV-2040", qty: 25 }),
 
   // H: the hidden tests
   "H1": nuts("DF/2620", { taxType: "igst" }),

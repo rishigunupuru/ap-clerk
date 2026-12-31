@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/03809",
+   "source": "Invoice No.: 202526/03809",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-10-31",
+   "source": "Invoice Date: 31 Oct 2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 51,512.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KRISHNA INDUSTRIES",
+   "source": "KRISHNA INDUSTRIES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29VZOPE5289E9Z4",
+   "source": "GSTIN: 29VZOPE5289E9Z4",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Bharat Traders",
+   "source": "Bharat Traders",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "29NOQCA9196V3ZS",
+   "source": "GSTIN: 29NOQCA9196V3ZS",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 1,
+    "unitPrice": 4365400,
+    "amount": 4365400,
+    "gstRate": 18,
+    "source": "1 Housekeeping Services 998533 1 MONTH 43,654.00 43,654.00 18 3,928.86 3,928.86",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 4365400,
+   "source": "Taxable Value Rs. 43,654.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 392886,
+   "source": "CGST Rs. 3,928.86",
+   "page": 1
+  },
+  "sgst": {
+   "value": 392886,
+   "source": "SGST Rs. 3,928.86",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 28,
+   "source": "Round Off Rs. 0.28",
+   "page": 1
+  },
+  "total": {
+   "value": 5151200,
+   "source": "Grand Total Rs. 51,512.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 753,
+   "costMicroUsd": 946,
+   "ms": 2600
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 733,
+   "costMicroUsd": 20320,
+   "ms": 4196
+  }
+ ],
+ "source": "live"
+}

@@ -1,6 +1,8 @@
 /** The seven examples on the first screen, played through the API the way a visitor would, to the end. */
 import { expect, it } from "vitest";
+import { SAMPLE_TO_UPLOAD } from "@/lib/demo/examples";
 import type { DashboardView, DeliveryPreview, MonthEndView } from "@/lib/views";
+import { sampleFile } from "@/lib/reading/test-reader";
 import { setUpServiceDatabase, setUpTestReader } from "../support/setup";
 import { delivery, Visitor } from "../support/visitor";
 
@@ -45,6 +47,19 @@ it("messy: finds the order, a person confirms it, and it is approved", async () 
     ["system", "AP Clerk"], ["ai", "Claude"], ["rule", "Missing PO number"], ["person", "Asha, AP reviewer"], ["rule", "All checks"],
   ]);
   expect(alsoChanged).toEqual([]);
+});
+
+it("duplicate: no text says that someone is asked, because nobody is", async () => {
+  const [run] = await new Visitor().example("duplicate");
+  expect(run.outcome).toBe("blocked");
+  expect(run.stages.at(-1)!.summary).toBe("Blocked. No one is asked, because a duplicate can't be approved.");
+});
+
+it("the sample to upload is approved for a new visitor, and blocked the second time", async () => {
+  const visitor = new Visitor();
+  const send = async () => visitor.upload(await sampleFile(SAMPLE_TO_UPLOAD.path), SAMPLE_TO_UPLOAD.name);
+  expect(await send()).toMatchObject({ outcome: "approved", order: { number: "PO-2013" }, exampleKey: null });
+  expect(await send()).toMatchObject({ outcome: "blocked", decision: { headline: "R6" } });
 });
 
 it("delivery: one truck, three invoices, and the preview promises exactly what saving does", async () => {

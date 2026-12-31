@@ -1,5 +1,7 @@
 "use client";
 /** The overview. The headline, the buttons and the examples need no server, so they are there at once. The figures follow. */
+import { useState } from "react";
+import { useShell } from "@/components/shell/shell-state";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -19,15 +21,24 @@ export function OverviewScreen() {
   const { data: view, problem, reload } = useLoad<DashboardView>("/api/dashboard");
   useReloadWhileRunning(view?.invoices, reload);
   const failed = problem !== null && view === null;
+  const { refreshWaiting } = useShell();
+  const [wasReset, setWasReset] = useState(false);
+
+  function showReset() {
+    setWasReset(true);
+    reload();
+    refreshWaiting();
+  }
 
   return (
     <>
       <OverviewHeader />
+      {wasReset && <Banner kind="success" title="The demo is back at its starting point" className="mb-4">The example invoices, orders and deliveries are as they were when you arrived.</Banner>}
       {problem && view && <Banner kind="problem" className="mb-4" end={<Button size="small" onClick={reload}>Try again</Button>}>These figures may be out of date. {problem.message}</Banner>}
       {!failed && <Figures view={view} />}
       {/* Phones and laptops show these three parts in this order, so the keyboard follows it. From 1400 px on, the first and the last move to a column on the right. */}
       <div className="grid grid-cols-1 gap-4 min-[87.5rem]:grid-cols-[minmax(0,1fr)_19rem] min-[87.5rem]:grid-rows-[auto_1fr]">
-        <GuidedExamples className="min-[87.5rem]:col-start-2" />
+        <GuidedExamples onReset={showReset} className="min-[87.5rem]:col-start-2" />
         <div className="grid grid-cols-1 content-start gap-4 min-[87.5rem]:col-start-1 min-[87.5rem]:row-span-2 min-[87.5rem]:row-start-1">
           {failed ? <Card><ErrorState title="The invoices couldn't be loaded" message={problem.message} onRetry={reload} /></Card> : (
             <>

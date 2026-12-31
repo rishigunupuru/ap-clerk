@@ -48,7 +48,9 @@ export function checkStages(decision: Decision, ms: number): Stage[] {
     return ran ? stage(key, "done", ran.sentence, 0) : stage(key, "skipped", checks[0].sentence, 0);
   });
   const person = PEOPLE.find((one) => one.id === decision.question?.personId);
-  const next = person ? ` ${person.name}, ${person.title}, is asked next.` : "";
+  // A person may reject a duplicate to close it, but nobody has to do anything.
+  const next = decision.outcome === "blocked" ? " No one is asked, because a duplicate can't be approved."
+    : person ? ` ${person.name}, ${person.title}, is asked next.` : "";
   return [...groups, stage("decide", "done", `${OUTCOME_WORDS[decision.outcome]}.${next}`, ms)];
 }
 

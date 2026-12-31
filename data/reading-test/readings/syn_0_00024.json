@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "GST-3004",
+   "source": "Invoice No.: GST-3004",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-08-18",
+   "source": "Invoice Date: 18/08/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 74,356.70",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "Sahyadri Agencies",
+   "source": "SAHYADRI AGENCIES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27PXMFW3368K3ZO",
+   "source": "GSTIN: 27PXMFW3368K3ZO",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sahyadri Agencies",
+   "source": "Bill To: Sahyadri Agencies",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27VBHCK1536B4Z6",
+   "source": "GSTIN: 27VBHCK1536B4Z6",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 3,
+    "unitPrice": 1447800,
+    "amount": 4343400,
+    "gstRate": 5,
+    "source": "1 Freight Charges (GTA) 996511 3 TRIP 14,478.00 43,434.00 5 1,085.85 1,085.85",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 77727,
+    "amount": 777270,
+    "gstRate": 5,
+    "source": "2 Cotton Shirt 6205 10 PCS 777.27 7,772.70 5 194.32 194.32",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 50,
+    "unitPrice": 46300,
+    "amount": 2315000,
+    "gstRate": 5,
+    "source": "3 Masala Tea 1kg 0902 50 PKT 463.00 23,150.00 5 578.75 578.75",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7435670,
+   "source": "Taxable Value Rs. 74,356.70",
+   "page": 1
+  },
+  "cgst": {
+   "value": 185892,
+   "source": "CGST Rs. 1,858.92",
+   "page": 1
+  },
+  "sgst": {
+   "value": 185892,
+   "source": "SGST Rs. 1,858.92",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 46,
+   "source": "Round Off Rs. 0.46",
+   "page": 1
+  },
+  "total": {
+   "value": 7807500,
+   "source": "Grand Total Rs. 78,075.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1887,
+   "costMicroUsd": 1513,
+   "ms": 6786
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 984,
+   "costMicroUsd": 22830,
+   "ms": 5216
+  }
+ ],
+ "source": "live"
+}

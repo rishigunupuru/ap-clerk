@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/2986",
+   "source": "Invoice No.: INV/25-26/2986",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-20",
+   "source": "Invoice Date: 20-01-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Grand Total Rs. 14,212.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "BHARAT DISTRIBUTORS",
+   "source": "BHARAT DISTRIBUTORS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "08RBBPH8108M4ZZ",
+   "source": "GSTIN: 08RBBPH8108M4ZZ",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sahyadri Distributors Private Limited",
+   "source": "Sahyadri Distributors Private Limited",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09XAHCX7876R9Z2",
+   "source": "GSTIN: 09XAHCX7876R9Z2",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Corrugated Carton Box",
+    "itemCode": null,
+    "hsn": "4819",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 4600,
+    "amount": 92000,
+    "gstRate": 5,
+    "source": "1 Corrugated Carton Box 4819 20 PCS 46.00 920.00 5 46.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "PVC Pipe 4 inch 6m",
+    "itemCode": null,
+    "hsn": "3917",
+    "unit": "PCS",
+    "qty": 12,
+    "unitPrice": 93545,
+    "amount": 1122540,
+    "gstRate": 18,
+    "source": "2 PVC Pipe 4 inch 6m 3917 12 PCS 935.45 11,225.40 18 2,020.57",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 1214540,
+   "source": "Taxable Value Rs. 12,145.40",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 206657,
+   "source": "IGST Rs. 2,066.57",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 3,
+   "source": "Round Off Rs. 0.03",
+   "page": 1
+  },
+  "total": {
+   "value": 1421200,
+   "source": "Grand Total Rs. 14,212.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1769,
+   "costMicroUsd": 1454,
+   "ms": 6176
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 844,
+   "costMicroUsd": 21430,
+   "ms": 4399
+  }
+ ],
+ "source": "live"
+}

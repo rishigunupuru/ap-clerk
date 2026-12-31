@@ -19,7 +19,7 @@ export function Figures({ view }: { view: DashboardView | null }) {
     <KeyFigures figures={[
       { label: "Time saved, up to", value: inHours(saved), note: <Link href="/time-saved" className="underline underline-offset-2 hover:text-ink">Of {inHours(byHand)} by hand, an estimate</Link> },
       { label: "Needs a person", value: needsPerson.count, note: needsPerson.people.map((one) => `${one.person.name} ${one.count}`).join(", ") || "Nothing is waiting" },
-      { label: "Amount held", value: formatRupees(held.amount), note: held.count > 0 ? `${count(held.count, "invoice")} on hold` : "Nothing is on hold" },
+      { label: "Amount held", value: formatRupees(held.amount), note: held.count > 0 ? `${count(held.count, "invoice")} on hold, with tax` : "Nothing is on hold" },
       // Without this note, 1 of 9 looks like a weak result. The amount is in the chart "Invoices by outcome".
       { label: "Approved without help", value: approvedWithoutHelp.count, unit: `of ${approvedWithoutHelp.of}`, note: "Mostly problem cases, on purpose" },
       { label: "Duplicates stopped", value: duplicates.count, note: duplicates.count > 0 ? `${formatRupees(duplicates.amount)} billed a second time` : "None so far" },

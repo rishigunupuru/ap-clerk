@@ -1,0 +1,187 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "4883",
+   "source": "Bill: 4883",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-05-28",
+   "source": "28/05/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 2,17,346.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SHREE SUPPLIERS PRIVATE LIMITED",
+   "source": "SHREE SUPPLIERS PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "19FOPCE8544S3ZE",
+   "source": "GSTIN: 19FOPCE8544S3ZE",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Lakshmi & Sons",
+   "source": "To: Lakshmi & Sons",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "08JRRCL6219L1ZM",
+   "source": "GSTIN: 08JRRCL6219L1ZM",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "PVC Pipe 4 inch 6m",
+    "itemCode": null,
+    "hsn": "3917",
+    "unit": "PCS",
+    "qty": 6,
+    "unitPrice": 93938,
+    "amount": 563628,
+    "gstRate": 18,
+    "source": "PVC Pipe 4 inch 6m 6 PCS x 939.38 HSN 3917 GST 18% 5,636.28",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 20,
+    "unitPrice": 13200,
+    "amount": 264000,
+    "gstRate": 0,
+    "source": "Toor Dal 20 KG x 132.00 HSN 0713 GST 0% 2,640.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 3675000,
+    "amount": 3675000,
+    "gstRate": 18,
+    "source": "Annual Maintenance Contract 1 NOS x 36,750.00 HSN 998713 GST 18% 36,750.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 6,
+    "unitPrice": 17800,
+    "amount": 106800,
+    "gstRate": 18,
+    "source": "Hand Sanitizer 500ml 6 BTL x 178.00 HSN 3808 GST 18% 1,068.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 692500,
+    "amount": 13850000,
+    "gstRate": 18,
+    "source": "Office Table 20 PCS x 6,925.00 HSN 9403 GST 18% 1,38,500.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 18459428,
+   "source": "Taxable Value 1,84,594.28",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 3275177,
+   "source": "IGST 32,751.77",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -5,
+   "source": "Round Off -0.05",
+   "page": 1
+  },
+  "total": {
+   "value": 21734600,
+   "source": "TOTAL Rs 2,17,346.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3628,
+   "outputTokens": 2242,
+   "costMicroUsd": 1484,
+   "ms": 7419
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4430,
+   "outputTokens": 1045,
+   "costMicroUsd": 19310,
+   "ms": 5493
+  }
+ ],
+ "source": "live"
+}

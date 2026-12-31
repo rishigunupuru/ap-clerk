@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "2339",
+   "source": "Invoice No.: 2339",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-06-22",
+   "source": "Invoice Date: 22/06/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 63,615.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "LAKSHMI & SONS",
+   "source": "LAKSHMI & SONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27KVTCQ2152C9ZP",
+   "source": "GSTIN: 27KVTCQ2152C9ZP",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Kaveri Distributors",
+   "source": "Kaveri Distributors",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "29YICPG2129G9ZO",
+   "source": "GSTIN: 29YICPG2129G9ZO",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 6,
+    "unitPrice": 40084,
+    "amount": 240504,
+    "gstRate": 5,
+    "source": "1 Masala Tea 1kg 0902 6 PKT 400.84 2,405.04 5 120.25",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 20,
+    "unitPrice": 14877,
+    "amount": 297540,
+    "gstRate": 18,
+    "source": "2 Hand Sanitizer 500ml 3808 20 BTL 148.77 2,975.40 18 535.57",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Laptop 14 inch i5",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 4879582,
+    "amount": 4879582,
+    "gstRate": 18,
+    "source": "3 Laptop 14 inch i5 8471 1 PCS 48,795.82 48,795.82 18 8,783.25",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 5417626,
+   "source": "Taxable Value Rs. 54,176.26",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 943907,
+   "source": "IGST Rs. 9,439.07",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -33,
+   "source": "Round Off Rs. -0.33",
+   "page": 1
+  },
+  "total": {
+   "value": 6361500,
+   "source": "Grand Total Rs. 63,615.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 955,
+   "costMicroUsd": 1047,
+   "ms": 3310
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 937,
+   "costMicroUsd": 22360,
+   "ms": 5070
+  }
+ ],
+ "source": "live"
+}

@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/04965",
+   "source": "Bill: 202526/04965",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-09-30",
+   "source": "30-09-25",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 49,277.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "BALAJI STORES",
+   "source": "BALAJI STORES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "36GNRCP0306Z1ZI",
+   "source": "GSTIN: 36GNRCP0306Z1ZI",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Lakshmi Stores",
+   "source": "To: Lakshmi Stores",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27DRMPC7304K4ZI",
+   "source": "GSTIN: 27DRMPC7304K4ZI",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Paracetamol 500mg Strip",
+    "itemCode": null,
+    "hsn": "3004",
+    "unit": "STRIP",
+    "qty": 10,
+    "unitPrice": 2600,
+    "amount": 26000,
+    "gstRate": 5,
+    "source": "Paracetamol 500mg Strip 10 STRIP x 26.00 260.00 HSN 3004 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 1,
+    "unitPrice": 4066900,
+    "amount": 4066900,
+    "gstRate": 18,
+    "source": "Housekeeping Services 1 MONTH x 40,669.00 40,669.00 HSN 998533 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 2,
+    "unitPrice": 43000,
+    "amount": 86000,
+    "gstRate": 18,
+    "source": "Ball Pen (Box of 50) 2 BOX x 430.00 860.00 HSN 9608 GST 18%",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 4178900,
+   "source": "Taxable Value 41,789.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 748822,
+   "source": "IGST 7,488.22",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -22,
+   "source": "Round Off -0.22",
+   "page": 1
+  },
+  "total": {
+   "value": 4927700,
+   "source": "TOTAL Rs 49,277.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3518,
+   "outputTokens": 1898,
+   "costMicroUsd": 1301,
+   "ms": 6537
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4320,
+   "outputTokens": 843,
+   "costMicroUsd": 17070,
+   "ms": 4680
+  }
+ ],
+ "source": "live"
+}

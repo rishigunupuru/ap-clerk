@@ -1,0 +1,174 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/02791",
+   "source": "Invoice No.: 202526/02791",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-11-09",
+   "source": "Invoice Date: 09-11-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 74,685.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "VINAYAKA SOLUTIONS LLP",
+   "source": "VINAYAKA SOLUTIONS LLP",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "08VLLCK1617G1ZC",
+   "source": "GSTIN: 08VLLCK1617G1ZC",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Annapurna Enterprises",
+   "source": "Annapurna Enterprises",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "08AANCI8767W9ZQ",
+   "source": "GSTIN: 08AANCI8767W9ZQ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 189300,
+    "amount": 378600,
+    "gstRate": 18,
+    "source": "1 Ceiling Fan 1200mm 8414 2 PCS 1,893.00 3,786.00 18 340.74 340.74",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Wireless Mouse",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 50,
+    "unitPrice": 35600,
+    "amount": 1780000,
+    "gstRate": 18,
+    "source": "2 Wireless Mouse 8471 50 PCS 356.00 17,800.00 18 1,602.00 1,602.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 5,
+    "unitPrice": 200391,
+    "amount": 1001955,
+    "gstRate": 5,
+    "source": "3 Basmati Rice 25kg Bag 1006 5 BAG 2,003.91 10,019.55 5 250.49 250.49",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 3279100,
+    "amount": 3279100,
+    "gstRate": 18,
+    "source": "4 Split AC 1.5 Ton 8415 1 PCS 32,791.00 32,791.00 18 2,951.19 2,951.19",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 6439655,
+   "source": "Taxable Value Rs. 64,396.55",
+   "page": 1
+  },
+  "cgst": {
+   "value": 514442,
+   "source": "CGST Rs. 5,144.42",
+   "page": 1
+  },
+  "sgst": {
+   "value": 514442,
+   "source": "SGST Rs. 5,144.42",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -39,
+   "source": "Round Off Rs. -0.39",
+   "page": 1
+  },
+  "total": {
+   "value": 7468500,
+   "source": "Grand Total Rs. 74,685.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2099,
+   "costMicroUsd": 1619,
+   "ms": 6932
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1147,
+   "costMicroUsd": 24460,
+   "ms": 5920
+  }
+ ],
+ "source": "live"
+}

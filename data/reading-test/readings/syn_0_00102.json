@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/1680",
+   "source": "Invoice No.: INV/25-26/1680",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-03-12",
+   "source": "Invoice Date: 12 Mar 2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 34,398.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KRISHNA INDUSTRIES LLP",
+   "source": "KRISHNA INDUSTRIES LLP",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27SOWCZ7572W1Z4",
+   "source": "GSTIN: 27SOWCZ7572W1Z4",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Annapurna Marketing",
+   "source": "Annapurna Marketing",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27QBZFI7346V1ZB",
+   "source": "GSTIN: 27QBZFI7346V1ZB",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 3,
+    "unitPrice": 910600,
+    "amount": 2731800,
+    "gstRate": 18,
+    "source": "1 Annual Maintenance Contract 998713 3 NOS 9,106.00 27,318.00 18 2,458.62 2,458.62",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 61100,
+    "amount": 183300,
+    "gstRate": 18,
+    "source": "2 Plastic Chair 9401 3 PCS 611.00 1,833.00 18 164.97 164.97",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 2915100,
+   "source": "Taxable Value Rs. 29,151.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 262359,
+   "source": "CGST Rs. 2,623.59",
+   "page": 1
+  },
+  "sgst": {
+   "value": 262359,
+   "source": "SGST Rs. 2,623.59",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -18,
+   "source": "Round Off Rs. -0.18",
+   "page": 1
+  },
+  "total": {
+   "value": 3439800,
+   "source": "Grand Total Rs. 34,398.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 895,
+   "costMicroUsd": 1017,
+   "ms": 3036
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 836,
+   "costMicroUsd": 21350,
+   "ms": 4476
+  }
+ ],
+ "source": "live"
+}

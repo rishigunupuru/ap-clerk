@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/0335",
+   "source": "Invoice No.: INV/25-26/0335",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-08-03",
+   "source": "Invoice Date: 03-08-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 14,089.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "NAVKAR MARKETING PRIVATE LIMITED",
+   "source": "NAVKAR MARKETING PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32ZLHCH1966G3ZA",
+   "source": "GSTIN: 32ZLHCH1966G3ZA",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Balaji Agencies",
+   "source": "Bill To: Balaji Agencies",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "UNREGISTERED",
+   "source": "GSTIN: Unregistered",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 58600,
+    "amount": 1172000,
+    "gstRate": 18,
+    "source": "1 Plastic Chair 9401 20 PCS 586.00 11,720.00 18 1,054.80 1,054.80",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 1,
+    "unitPrice": 22000,
+    "amount": 22000,
+    "gstRate": 18,
+    "source": "2 Ball Pen (Box of 50) 9608 1 BOX 220.00 220.00 18 19.80 19.80",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 1194000,
+   "source": "Taxable Value Rs. 11,940.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 107460,
+   "source": "CGST Rs. 1,074.60",
+   "page": 1
+  },
+  "sgst": {
+   "value": 107460,
+   "source": "SGST Rs. 1,074.60",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -20,
+   "source": "Round Off Rs. -0.20",
+   "page": 1
+  },
+  "total": {
+   "value": 1408900,
+   "source": "Grand Total Rs. 14,089.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1710,
+   "costMicroUsd": 1425,
+   "ms": 6183
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 892,
+   "costMicroUsd": 21910,
+   "ms": 4943
+  }
+ ],
+ "source": "live"
+}

@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/26-27/4305",
+   "source": "Invoice No.: INV/26-27/4305",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-08-23",
+   "source": "Invoice Date: 23-08-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 13,564.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANESH CORPORATION",
+   "source": "GANESH CORPORATION",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "36AEIFR5103K9ZP",
+   "source": "GSTIN: 36AEIFR5103K9ZP",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Shree Stores",
+   "source": "Shree Stores",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "36BXFFK1066K1ZX",
+   "source": "GSTIN: 36BXFFK1066K1ZX",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 20,
+    "unitPrice": 6181,
+    "amount": 123620,
+    "gstRate": 18,
+    "source": "1 TMT Steel Bar 12mm 7214 20 KG 61.81 1,236.20 18 111.26 111.26",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Paracetamol 500mg Strip",
+    "itemCode": null,
+    "hsn": "3004",
+    "unit": "STRIP",
+    "qty": 50,
+    "unitPrice": 1881,
+    "amount": 94050,
+    "gstRate": 5,
+    "source": "2 Paracetamol 500mg Strip 3004 50 STRIP 18.81 940.50 5 23.51 23.51",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 5,
+    "unitPrice": 211763,
+    "amount": 1058815,
+    "gstRate": 5,
+    "source": "3 Refined Sunflower Oil 15L 1512 5 TIN 2,117.63 10,588.15 5 264.70 264.70",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 1276485,
+   "source": "Taxable Value Rs. 12,764.85",
+   "page": 1
+  },
+  "cgst": {
+   "value": 39947,
+   "source": "CGST Rs. 399.47",
+   "page": 1
+  },
+  "sgst": {
+   "value": 39947,
+   "source": "SGST Rs. 399.47",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 21,
+   "source": "Round Off Rs. 0.21",
+   "page": 1
+  },
+  "total": {
+   "value": 1356400,
+   "source": "Grand Total Rs. 13,564.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 982,
+   "costMicroUsd": 1061,
+   "ms": 3355
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 982,
+   "costMicroUsd": 22810,
+   "ms": 5239
+  }
+ ],
+ "source": "live"
+}

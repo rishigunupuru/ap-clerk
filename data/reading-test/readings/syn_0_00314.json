@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "2882",
+   "source": "Invoice No.: 2882",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-02-19",
+   "source": "Invoice Date: 19 Feb 2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 79,350.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "BALAJI ENTERPRISES",
+   "source": "BALAJI ENTERPRISES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "33BEWCM6419C2Z2",
+   "source": "GSTIN: 33BEWCM6419C2Z2",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Annapurna Industries",
+   "source": "Annapurna Industries",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "24ROOFA1995N4ZI",
+   "source": "GSTIN: 24ROOFA1995N4ZI",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 100,
+    "unitPrice": 22517,
+    "amount": 2251700,
+    "gstRate": 18,
+    "source": "1 Hand Sanitizer 500ml 3808 100 BTL 225.17 22,517.00 18 4,053.06",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 2,
+    "unitPrice": 1740710,
+    "amount": 3481420,
+    "gstRate": 5,
+    "source": "2 Freight Charges (GTA) 996511 2 TRIP 17,407.10 34,814.20 5 1,740.71",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 50,
+    "unitPrice": 27500,
+    "amount": 1375000,
+    "gstRate": 18,
+    "source": "3 A4 Copier Paper 75 GSM 4802 50 REAM 275.00 13,750.00 18 2,475.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7108120,
+   "source": "Taxable Value Rs. 71,081.20",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 826877,
+   "source": "IGST Rs. 8,268.77",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 3,
+   "source": "Round Off Rs. 0.03",
+   "page": 1
+  },
+  "total": {
+   "value": 7935000,
+   "source": "Grand Total Rs. 79,350.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 976,
+   "costMicroUsd": 1058,
+   "ms": 3394
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 958,
+   "costMicroUsd": 22570,
+   "ms": 5118
+  }
+ ],
+ "source": "live"
+}

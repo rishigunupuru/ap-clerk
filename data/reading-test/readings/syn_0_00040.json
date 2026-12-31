@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/0014",
+   "source": "Bill: INV/25-26/0014",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-10-02",
+   "source": "02/10/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 86638.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANESH SOLUTIONS PRIVATE LIMITED",
+   "source": "GANESH SOLUTIONS PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29MHUCQ6090E3Z0",
+   "source": "GSTIN: 29MHUCQ6090E3Z0",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganesh Corporation",
+   "source": "To: Ganesh Corporation",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "29HBQPI4799P2Z4",
+   "source": "GSTIN: 29HBQPI4799P2Z4",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 4,
+    "unitPrice": 23400,
+    "amount": 93600,
+    "gstRate": 18,
+    "source": "A4 Copier Paper 75 GSM 4 REAM x 234.00 936.00 HSN 4802 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 1,
+    "unitPrice": 4293200,
+    "amount": 4293200,
+    "gstRate": 18,
+    "source": "Housekeeping Services 1 MONTH x 42932.00 42932.00 HSN 998533 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 2955400,
+    "amount": 2955400,
+    "gstRate": 18,
+    "source": "Annual Maintenance Contract 1 NOS x 29554.00 29554.00 HSN 998713 GST 18%",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7342200,
+   "source": "Taxable Value 73422.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 660798,
+   "source": "CGST 6607.98",
+   "page": 1
+  },
+  "sgst": {
+   "value": 660798,
+   "source": "SGST 6607.98",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 4,
+   "source": "Round Off 0.04",
+   "page": 1
+  },
+  "total": {
+   "value": 8663800,
+   "source": "TOTAL Rs 86638.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3540,
+   "outputTokens": 993,
+   "costMicroUsd": 851,
+   "ms": 3239
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4342,
+   "outputTokens": 886,
+   "costMicroUsd": 17544,
+   "ms": 4862
+  }
+ ],
+ "source": "live"
+}

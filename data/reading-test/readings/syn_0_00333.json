@@ -1,0 +1,187 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/03870",
+   "source": "Bill: 202526/03870",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-05-22",
+   "source": "22/05/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 74634.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SHREE SOLUTIONS",
+   "source": "SHREE SOLUTIONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "08YTYFP5588R1ZW",
+   "source": "GSTIN: 08YTYFP5588R1ZW",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sri Industries",
+   "source": "To: Sri Industries",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "08HVSFB5885Z9Z5",
+   "source": "GSTIN: 08HVSFB5885Z9Z5",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Copper Wire 1.5 sq mm 90m",
+    "itemCode": null,
+    "hsn": "8544",
+    "unit": "COIL",
+    "qty": 6,
+    "unitPrice": 155600,
+    "amount": 933600,
+    "gstRate": 18,
+    "source": "Copper Wire 1.5 sq mm 90m 6 COIL x 1556.00 HSN 8544 GST 18% 9336.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 10,
+    "unitPrice": 234200,
+    "amount": 2342000,
+    "gstRate": 5,
+    "source": "Basmati Rice 25kg Bag 10 BAG x 2342.00 HSN 1006 GST 5% 23420.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 50,
+    "unitPrice": 6000,
+    "amount": 300000,
+    "gstRate": 18,
+    "source": "TMT Steel Bar 12mm 50 KG x 60.00 HSN 7214 GST 18% 3000.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 1,
+    "unitPrice": 2920888,
+    "amount": 2920888,
+    "gstRate": 18,
+    "source": "Housekeeping Services 1 MONTH x 29208.88 HSN 998533 GST 18% 29208.88",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 3,
+    "unitPrice": 30368,
+    "amount": 91104,
+    "gstRate": 12,
+    "source": "A4 Copier Paper 75 GSM 3 REAM x 303.68 HSN 4802 GST 12% 911.04",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 6587592,
+   "source": "Taxable Value 65875.92",
+   "page": 1
+  },
+  "cgst": {
+   "value": 437920,
+   "source": "CGST 4379.20",
+   "page": 1
+  },
+  "sgst": {
+   "value": 437920,
+   "source": "SGST 4379.20",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -32,
+   "source": "Round Off -0.32",
+   "page": 1
+  },
+  "total": {
+   "value": 7463400,
+   "source": "TOTAL Rs 74634.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3551,
+   "outputTokens": 2620,
+   "costMicroUsd": 1666,
+   "ms": 9788
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4353,
+   "outputTokens": 1061,
+   "costMicroUsd": 19316,
+   "ms": 5759
+  }
+ ],
+ "source": "live"
+}

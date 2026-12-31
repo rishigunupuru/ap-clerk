@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/03686",
+   "source": "Invoice No.: 202526/03686",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-03-29",
+   "source": "Invoice Date: 29-03-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Taxable Value Rs. 1,80,776.51",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "NAVKAR STORES",
+   "source": "NAVKAR STORES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "19GNDFN3422W1ZN",
+   "source": "GSTIN: 19GNDFN3422W1ZN",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganga Marketing Pvt Ltd",
+   "source": "Ganga Marketing Pvt Ltd",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "33CKFCE3287T4Z8",
+   "source": "GSTIN: 33CKFCE3287T4Z8",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 54217,
+    "amount": 162651,
+    "gstRate": 5,
+    "source": "1 Cotton Shirt 6205 3 PCS 542.17 1,626.51 5 81.33",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 1,
+    "unitPrice": 29100,
+    "amount": 29100,
+    "gstRate": 18,
+    "source": "2 A4 Copier Paper 75 GSM 4802 1 REAM 291.00 291.00 18 52.38",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Laptop 14 inch i5",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 6461200,
+    "amount": 12922400,
+    "gstRate": 18,
+    "source": "3 Laptop 14 inch i5 8471 2 PCS 64,612.00 1,29,224.00 18 23,260.32",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Corrugated Carton Box",
+    "itemCode": null,
+    "hsn": "4819",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 5200,
+    "amount": 104000,
+    "gstRate": 5,
+    "source": "4 Corrugated Carton Box 4819 20 PCS 52.00 1,040.00 5 52.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Leather Shoes",
+    "itemCode": null,
+    "hsn": "6403",
+    "unit": "PAIR",
+    "qty": 50,
+    "unitPrice": 96900,
+    "amount": 4845000,
+    "gstRate": 5,
+    "source": "5 Leather Shoes 6403 50 PAIR 969.00 48,450.00 5 2,422.50",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Paracetamol 500mg Strip",
+    "itemCode": null,
+    "hsn": "3004",
+    "unit": "STRIP",
+    "qty": 5,
+    "unitPrice": 2900,
+    "amount": 14500,
+    "gstRate": 5,
+    "source": "6 Paracetamol 500mg Strip 3004 5 STRIP 29.00 145.00 5 7.25",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 18077651,
+   "source": "Taxable Value Rs. 1,80,776.51",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 2587578,
+   "source": "IGST Rs. 25,875.78",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -29,
+   "source": "Round Off Rs. -0.29",
+   "page": 1
+  },
+  "total": {
+   "value": 20665200,
+   "source": "Grand Total Rs. 2,06,652.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2721,
+   "costMicroUsd": 1930,
+   "ms": 9134
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1328,
+   "costMicroUsd": 26270,
+   "ms": 6863
+  }
+ ],
+ "source": "live"
+}

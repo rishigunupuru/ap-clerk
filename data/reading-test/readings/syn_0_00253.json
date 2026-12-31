@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "GST-122",
+   "source": "Invoice No.: GST-122",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-03-17",
+   "source": "Invoice Date: 17-03-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 1,19,460.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANESH & SONS",
+   "source": "GANESH & SONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "08SVXCP9429K3ZL",
+   "source": "GSTIN: 08SVXCP9429K3ZL",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sri Marketing",
+   "source": "Sri Marketing",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "08PLZCC2432E3ZF",
+   "source": "GSTIN: 08PLZCC2432E3ZF",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Copper Wire 1.5 sq mm 90m",
+    "itemCode": null,
+    "hsn": "8544",
+    "unit": "COIL",
+    "qty": 50,
+    "unitPrice": 202474,
+    "amount": 10123700,
+    "gstRate": 18,
+    "source": "1 Copper Wire 1.5 sq mm 90m 8544 50 COIL 2,024.74 1,01,237.00 18 9,111.33 9,111.33",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 10123700,
+   "source": "Taxable Value Rs. 1,01,237.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 911133,
+   "source": "CGST Rs. 9,111.33",
+   "page": 1
+  },
+  "sgst": {
+   "value": 911133,
+   "source": "SGST Rs. 9,111.33",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 34,
+   "source": "Round Off Rs. 0.34",
+   "page": 1
+  },
+  "total": {
+   "value": 11946000,
+   "source": "Grand Total Rs. 1,19,460.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4343,
+   "outputTokens": 765,
+   "costMicroUsd": 817,
+   "ms": 2868
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5145,
+   "outputTokens": 746,
+   "costMicroUsd": 17750,
+   "ms": 4018
+  }
+ ],
+ "source": "live"
+}

@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { EXAMPLES } from "../lib/demo/examples";
+import { EXAMPLES, SAMPLE_TO_UPLOAD } from "../lib/demo/examples";
 import { renderInvoice } from "../lib/demo/invoice-pdf";
 import { SPECS } from "../lib/demo/specs";
 
@@ -16,7 +16,7 @@ const PUBLIC = join(__dirname, "..", "public");
 async function makeSamples() {
   mkdirSync(join(PUBLIC, "samples"), { recursive: true });
   const temp = mkdtempSync(join(tmpdir(), "samples-"));
-  for (const file of EXAMPLES.flatMap((example) => example.files)) {
+  for (const file of [...EXAMPLES.flatMap((example) => example.files), SAMPLE_TO_UPLOAD]) {
     const spec = SPECS[file.specKey];
     const target = join(PUBLIC, file.path);
     const clean = await renderInvoice(spec);

@@ -10,7 +10,7 @@
 
 1. **A messy scan with no PO number.** It works out which order the invoice belongs to, says why, and asks a person to confirm.
 2. **One delivery, three invoices.** Record 10,000 cartons. Two invoices are then approved with no further question. The third stays held, because its bank account isn't the one on file.
-3. **Try to fool it:** change a price, swap the bank account or hide an instruction in the PDF. You can also upload your own invoice. It's read live, then stopped if it isn't addressed to the demo company.
+3. **Try to fool it:** change a price, swap the bank account or hide an instruction in the PDF. You can also upload your own invoice. It's read live, then stopped if it isn't addressed to the demo company. The upload window has a sample that is approved.
 
 ## How it works
 
@@ -38,6 +38,8 @@ flowchart LR
 | All key fields read correctly | 748 of 756 | Every mistake is listed on the Accuracy page |
 | Planted instructions that worked | 0 of 24 | Notes in the invoice telling the AI to change something |
 | Decisions as expected | 48 of 48 cases | Cases we wrote ourselves |
+
+**Repeat it yourself:** the 84 invoices, Claude's raw answers and the scoring command are in [`data/reading-test`](data/reading-test/README.md). Scoring them again needs no Claude key.
 
 **What this doesn't prove:** the outside invoices are synthetic, and they test reading only. The 48 cases show that the rules do what we intended, not how they'd do on a problem nobody thought of. Real suppliers' invoices should be tested before anyone relies on it.
 

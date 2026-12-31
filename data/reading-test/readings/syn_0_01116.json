@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/00553",
+   "source": "Invoice No.: 202526/00553",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-05-30",
+   "source": "Invoice Date: 30/05/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 890.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "VINAYAKA TRADERS LLP",
+   "source": "VINAYAKA TRADERS LLP",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32LYDCV1868L9Z6",
+   "source": "GSTIN: 32LYDCV1868L9Z6",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Om Marketing",
+   "source": "Om Marketing",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "07IYYFN642FY2Z3",
+   "source": "GSTIN: 07IYYFN642FY2Z3",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 3,
+    "unitPrice": 26500,
+    "amount": 79500,
+    "gstRate": 12,
+    "source": "1 A4 Copier Paper 75 GSM 4802 3 REAM 265.00 795.00 12 95.40",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 79500,
+   "source": "Taxable Value Rs. 795.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 9540,
+   "source": "IGST Rs. 95.40",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -40,
+   "source": "Round Off Rs. -0.40",
+   "page": 1
+  },
+  "total": {
+   "value": 89000,
+   "source": "Grand Total Rs. 890.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1472,
+   "costMicroUsd": 1306,
+   "ms": 5413
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 683,
+   "costMicroUsd": 19820,
+   "ms": 3973
+  }
+ ],
+ "source": "live"
+}

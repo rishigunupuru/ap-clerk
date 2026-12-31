@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/4951",
+   "source": "Bill: INV/25-26/4951",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-08-10",
+   "source": "10-08-25",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 57,851.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KAVERI MARKETING PRIVATE LIMITED",
+   "source": "KAVERI MARKETING PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "24NRACB5118X1ZV",
+   "source": "GSTIN: 24NRACB5118X1ZV",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganga Stores Pvt Ltd",
+   "source": "To: Ganga Stores Pvt Ltd",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "24RLECP5525S3ZQ",
+   "source": "GSTIN: 24RLECP5525S3ZQ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 4,
+    "unitPrice": 48500,
+    "amount": 194000,
+    "gstRate": 5,
+    "source": "Masala Tea 1kg 4 PKT x 485.00 1,940.00 HSN 0902 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Copper Wire 1.5 sq mm 90m",
+    "itemCode": null,
+    "hsn": "8544",
+    "unit": "COIL",
+    "qty": 25,
+    "unitPrice": 189200,
+    "amount": 4730000,
+    "gstRate": 18,
+    "source": "Copper Wire 1.5 sq mm 90m 25 COIL x 1,892.00 47,300.00 HSN 8544 GST 18%",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 4924000,
+   "source": "Taxable Value 49,240.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 430550,
+   "source": "CGST 4,305.50",
+   "page": 1
+  },
+  "sgst": {
+   "value": 430550,
+   "source": "SGST 4,305.50",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 0,
+   "source": "Round Off 0.00",
+   "page": 1
+  },
+  "total": {
+   "value": 5785100,
+   "source": "TOTAL Rs 57,851.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3474,
+   "outputTokens": 1743,
+   "costMicroUsd": 1219,
+   "ms": 6503
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4276,
+   "outputTokens": 805,
+   "costMicroUsd": 16602,
+   "ms": 4375
+  }
+ ],
+ "source": "live"
+}

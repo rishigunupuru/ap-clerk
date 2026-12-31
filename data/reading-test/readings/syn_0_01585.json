@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "ST-178",
+   "source": "Invoice No.: ST-178",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-05-14",
+   "source": "Invoice Date: 14/05/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 1,35,634.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SHREE SUPPLIERS",
+   "source": "SHREE SUPPLIERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29HFZFC9494E9ZS",
+   "source": "GSTIN: 29HFZFC9494E9ZS",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Shree Industries",
+   "source": "Shree Industries",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09BKGFP4534R1ZX",
+   "source": "GSTIN: 09BKGFP4534R1ZX",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Laptop 14 inch i5",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 6374300,
+    "amount": 12748600,
+    "gstRate": 18,
+    "source": "1 Laptop 14 inch i5 8471 2 PCS 63,743.00 1,27,486.00 18 22,947.48",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 4,
+    "unitPrice": 203700,
+    "amount": 814800,
+    "gstRate": 18,
+    "source": "2 Ceiling Fan 1200mm 8414 4 PCS 2,037.00 8,148.00 18 1,466.64",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 13563400,
+   "source": "Taxable Value Rs. 1,35,634.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 2441412,
+   "source": "IGST Rs. 24,414.12",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -12,
+   "source": "Round Off Rs. -0.12",
+   "page": 1
+  },
+  "total": {
+   "value": 16004800,
+   "source": "Grand Total Rs. 1,60,048.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1736,
+   "costMicroUsd": 1438,
+   "ms": 6399
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 820,
+   "costMicroUsd": 21190,
+   "ms": 4624
+  }
+ ],
+ "source": "live"
+}

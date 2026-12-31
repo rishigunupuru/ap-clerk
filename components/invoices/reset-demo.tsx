@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/modal";
 import { callApi, messageOf } from "@/lib/client/api";
 
-export function ResetDemo({ onDone }: { onDone: () => void }) {
+export function ResetDemo({ onDone, size }: { onDone: () => void; size?: "small" }) {
   const [isAsking, setIsAsking] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function ResetDemo({ onDone }: { onDone: () => void }) {
 
   return (
     <>
-      <Button icon="undo" onClick={() => setIsAsking(true)}>Reset demo</Button>
+      <Button size={size} icon="undo" onClick={() => setIsAsking(true)}>Reset demo</Button>
       <Dialog open={isAsking} onClose={() => setIsAsking(false)} title="Reset the demo?" footer={
         <>
           <Button tone="danger" loading={isResetting} onClick={reset}>Reset demo</Button>

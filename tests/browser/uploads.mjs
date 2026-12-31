@@ -42,6 +42,24 @@ test("a new PDF is read and approved, and the same file is blocked the second ti
   visitor.nothingElseWentWrong();
 });
 
+test("the sample in the upload window can be downloaded, is approved, and Reset demo on the overview takes it away again", async () => {
+  const visitor = await newVisitor(browser);
+  await visitor.open("/");
+  await visitor.press("Upload an invoice");
+  const [download] = await Promise.all([visitor.page.waitForEvent("download"), visitor.main.getByRole("link", { name: "Download a sample that matches" }).click()]);
+  await visitor.main.locator('input[type="file"]').setInputFiles({ name: download.suggestedFilename(), mimeType: "application/pdf", buffer: await readFile(await download.path()) });
+  await visitor.page.waitForURL("**/runs/*");
+  await visitor.outcome("Approved");
+  assert.equal(await invoicesOf(visitor), 10);
+
+  await visitor.open("/");
+  await visitor.press("Reset demo");
+  await visitor.main.getByRole("dialog").getByRole("button", { name: "Reset demo" }).click();
+  await visitor.see("The demo is back at its starting point");
+  assert.equal(await invoicesOf(visitor), 9);
+  visitor.nothingElseWentWrong();
+});
+
 test("a wrong type, an empty file and a 5 MB file are refused before they are sent", async () => {
   const visitor = await newVisitor(browser);
   await choose(visitor, "invoice.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", Buffer.from("PK"));

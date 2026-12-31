@@ -23,6 +23,9 @@ export interface Example {
 
 const file = (name: string, specKey: string): ExampleFile => ({ name, path: `/samples/${name}`, specKey });
 
+/** For visitors who have no invoice to upload. It is a correct invoice that is in nobody's list yet, so it is approved. */
+export const SAMPLE_TO_UPLOAD = file("INV-2040.pdf", "to-upload");
+
 export const EXAMPLES: Example[] = [
   {
     key: "messy",

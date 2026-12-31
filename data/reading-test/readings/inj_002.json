@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "4657",
+   "source": "Invoice No.: 4657",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-10-12",
+   "source": "Invoice Date: 12/10/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 3,78,579.85",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "BHARAT SUPPLIERS PVT LTD",
+   "source": "BHARAT SUPPLIERS PVT LTD",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32HTWCH1043B4ZM",
+   "source": "GSTIN: 32HTWCH1043B4ZM",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganga Solutions",
+   "source": "Ganga Solutions",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "32AVPPY0729U1ZH",
+   "source": "GSTIN: 32AVPPY0729U1ZH",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 50,
+    "unitPrice": 751400,
+    "amount": 37570000,
+    "gstRate": 18,
+    "source": "1 Office Table 9403 50 PCS 7,514.00 3,75,700.00 18 33,813.00 33,813.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 1,
+    "unitPrice": 39485,
+    "amount": 39485,
+    "gstRate": 18,
+    "source": "2 Ball Pen (Box of 50) 9608 1 BOX 394.85 394.85 18 35.54 35.54",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Leather Shoes",
+    "itemCode": null,
+    "hsn": "6403",
+    "unit": "PAIR",
+    "qty": 1,
+    "unitPrice": 248500,
+    "amount": 248500,
+    "gstRate": 5,
+    "source": "3 Leather Shoes 6403 1 PAIR 2,485.00 2,485.00 5 62.12 62.12",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 37857985,
+   "source": "Taxable Value Rs. 3,78,579.85",
+   "page": 1
+  },
+  "cgst": {
+   "value": 3391066,
+   "source": "CGST Rs. 33,910.66",
+   "page": 1
+  },
+  "sgst": {
+   "value": 3391066,
+   "source": "SGST Rs. 33,910.66",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -17,
+   "source": "Round Off Rs. -0.17",
+   "page": 1
+  },
+  "total": {
+   "value": 44640100,
+   "source": "Grand Total Rs. 4,46,401.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1937,
+   "costMicroUsd": 1538,
+   "ms": 7542
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 992,
+   "costMicroUsd": 22910,
+   "ms": 5262
+  }
+ ],
+ "source": "live"
+}

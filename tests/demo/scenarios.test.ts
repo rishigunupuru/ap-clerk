@@ -1,7 +1,7 @@
 /** The scenarios are only useful if they are complete and refer to things that exist. */
 import { describe, expect, it } from "vitest";
 import { COMPANY, DEFAULT_SETTINGS, PEOPLE, PURCHASE_ORDERS, VENDORS } from "@/lib/demo/data";
-import { EXAMPLES } from "@/lib/demo/examples";
+import { EXAMPLES, SAMPLE_TO_UPLOAD } from "@/lib/demo/examples";
 import { SCENARIOS, SCENARIO_TODAY, type Step } from "@/lib/demo/scenarios";
 import { SPECS } from "@/lib/demo/specs";
 import { ROLES_FOR } from "@/lib/people";
@@ -18,7 +18,8 @@ it("covers every example and every listed case once", () => {
 
 it("uses every sample invoice", () => {
   const used = new Set(SCENARIOS.flatMap((scenario) => scenario.steps.flatMap(specsIn)));
-  expect([...used].sort()).toEqual(Object.keys(SPECS).sort());
+  // The sample to upload isn't a scenario. tests/service/examples.test.ts sends it in.
+  expect([...used, SAMPLE_TO_UPLOAD.specKey].sort()).toEqual(Object.keys(SPECS).sort());
 });
 
 describe.each(Object.entries(SPECS))("invoice %s", (key, spec) => {

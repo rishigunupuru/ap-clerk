@@ -1,0 +1,174 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "TI-1681",
+   "source": "Invoice No.: TI-1681",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-31",
+   "source": "Invoice Date: 31 Jan 2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 15,526.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "Balaji Suppliers",
+   "source": "BALAJI SUPPLIERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29WSWFZ1708O2ZF",
+   "source": "GSTIN: 29WSWFZ1708O2ZF",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Om Solutions",
+   "source": "Om Solutions",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "29NOAFH3663K1ZZ",
+   "source": "GSTIN: 29NOAFH3663K1ZZ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 3,
+    "unitPrice": 225300,
+    "amount": 675900,
+    "gstRate": 5,
+    "source": "1 Refined Sunflower Oil 15L 1512 3 TIN 2,253.00 6,759.00 5",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 6,
+    "unitPrice": 26600,
+    "amount": 159600,
+    "gstRate": 18,
+    "source": "2 A4 Copier Paper 75 GSM 4802 6 REAM 266.00 1,596.00 18",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 3,
+    "unitPrice": 174085,
+    "amount": 522255,
+    "gstRate": 5,
+    "source": "3 Basmati Rice 25kg Bag 1006 3 BAG 1,740.85 5,222.55 5",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 12,
+    "unitPrice": 7500,
+    "amount": 90000,
+    "gstRate": 18,
+    "source": "4 TMT Steel Bar 12mm 7214 12 KG 75.00 900.00 18",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 1447755,
+   "source": "Taxable Value Rs. 14,477.55",
+   "page": 1
+  },
+  "cgst": {
+   "value": 52417,
+   "source": "CGST Rs. 524.17",
+   "page": 1
+  },
+  "sgst": {
+   "value": 52417,
+   "source": "SGST Rs. 524.17",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 11,
+   "source": "Round Off Rs. 0.11",
+   "page": 1
+  },
+  "total": {
+   "value": 1552600,
+   "source": "Grand Total Rs. 15,526.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4503,
+   "outputTokens": 2633,
+   "costMicroUsd": 1767,
+   "ms": 9510
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5305,
+   "outputTokens": 1127,
+   "costMicroUsd": 21880,
+   "ms": 5672
+  }
+ ],
+ "source": "live"
+}

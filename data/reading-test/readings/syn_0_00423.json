@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "4303",
+   "source": "Invoice No.: 4303",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-02",
+   "source": "Invoice Date: 02-01-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 2,55,569.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KRISHNA TRADERS LLP",
+   "source": "KRISHNA TRADERS LLP",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29LAKCK6149E3ZV",
+   "source": "GSTIN: 29LAKCK6149E3ZV",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganga Industries Private Limited",
+   "source": "Ganga Industries Private Limited",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "29NMWCQ8465Y1ZC",
+   "source": "GSTIN: 29NMWCQ8465Y1ZC",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 10,
+    "unitPrice": 13300,
+    "amount": 133000,
+    "gstRate": 0,
+    "source": "1 Toor Dal 0713 10 KG 133.00 1,330.00 0 0.00 0.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 2,
+    "unitPrice": 41215,
+    "amount": 82430,
+    "gstRate": 5,
+    "source": "2 Masala Tea 1kg 0902 2 PKT 412.15 824.30 5 20.61 20.61",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 100,
+    "unitPrice": 209127,
+    "amount": 20912700,
+    "gstRate": 5,
+    "source": "3 Basmati Rice 25kg Bag 1006 100 BAG 2,091.27 2,09,127.00 5 5,228.18 5,228.18",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 12,
+    "unitPrice": 7100,
+    "amount": 85200,
+    "gstRate": 18,
+    "source": "4 TMT Steel Bar 12mm 7214 12 KG 71.00 852.00 18 76.68 76.68",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 2,
+    "unitPrice": 26300,
+    "amount": 52600,
+    "gstRate": 18,
+    "source": "5 Ball Pen (Box of 50) 9608 2 BOX 263.00 526.00 18 47.34 47.34",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 2725800,
+    "amount": 2725800,
+    "gstRate": 18,
+    "source": "6 Annual Maintenance Contract 998713 1 NOS 27,258.00 27,258.00 18 2,453.22 2,453.22",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 23991730,
+   "source": "Taxable Value Rs. 2,39,917.30",
+   "page": 1
+  },
+  "cgst": {
+   "value": 782603,
+   "source": "CGST Rs. 7,826.03",
+   "page": 1
+  },
+  "sgst": {
+   "value": 782603,
+   "source": "SGST Rs. 7,826.03",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -36,
+   "source": "Round Off Rs. -0.36",
+   "page": 1
+  },
+  "total": {
+   "value": 25556900,
+   "source": "Grand Total Rs. 2,55,569.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4925,
+   "outputTokens": 2297,
+   "costMicroUsd": 1641,
+   "ms": 7509
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5727,
+   "outputTokens": 1385,
+   "costMicroUsd": 25304,
+   "ms": 7293
+  }
+ ],
+ "source": "live"
+}

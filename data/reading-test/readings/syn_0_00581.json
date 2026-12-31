@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/26-27/3398",
+   "source": "Invoice No.: INV/26-27/3398",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-04-03",
+   "source": "Invoice Date: 03 Apr 2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 43,113.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "VINAYAKA CORPORATION",
+   "source": "VINAYAKA CORPORATION",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32MFCFW4234Z1ZS",
+   "source": "GSTIN: 32MFCFW4234Z1ZS",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Balaji Traders LLP",
+   "source": "Balaji Traders LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "08CUECV4221X4Z9",
+   "source": "GSTIN: 08CUECV4221X4Z9",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 20,
+    "unitPrice": 205300,
+    "amount": 4106000,
+    "gstRate": 5,
+    "source": "1 Refined Sunflower Oil 15L 1512 20 TIN 2,053.00 41,060.00 5 2,053.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 4106000,
+   "source": "Taxable Value Rs. 41,060.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 205300,
+   "source": "IGST Rs. 2,053.00",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 0,
+   "source": "Round Off Rs. 0.00",
+   "page": 1
+  },
+  "total": {
+   "value": 4311300,
+   "source": "Grand Total Rs. 43,113.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 737,
+   "costMicroUsd": 938,
+   "ms": 2635
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 717,
+   "costMicroUsd": 20160,
+   "ms": 3911
+  }
+ ],
+ "source": "live"
+}

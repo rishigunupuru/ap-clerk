@@ -1,0 +1,226 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "ST-3431",
+   "source": "Bill: ST-3431",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-06-27",
+   "source": "27/06/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 91206.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "NAVKAR SUPPLIERS",
+   "source": "NAVKAR SUPPLIERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "33RCQCK5003V3Z8",
+   "source": "GSTIN: 33RCQCK5003V3Z8",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Lakshmi Distributors LLP",
+   "source": "To: Lakshmi Distributors LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Corrugated Carton Box",
+    "itemCode": null,
+    "hsn": "4819",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 3700,
+    "amount": 37000,
+    "gstRate": 5,
+    "source": "Corrugated Carton Box 10 PCS x 37.00 370.00 HSN 4819 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 3176300,
+    "amount": 3176300,
+    "gstRate": 18,
+    "source": "Annual Maintenance Contract 1 NOS x 31763.00 31763.00 HSN 998713 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 5,
+    "unitPrice": 17784,
+    "amount": 88920,
+    "gstRate": 0,
+    "source": "Toor Dal 5 KG x 177.84 889.20 HSN 0713 GST 0%",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 70800,
+    "amount": 708000,
+    "gstRate": 18,
+    "source": "Plastic Chair 10 PCS x 708.00 7080.00 HSN 9401 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Leather Shoes",
+    "itemCode": null,
+    "hsn": "6403",
+    "unit": "PAIR",
+    "qty": 4,
+    "unitPrice": 279600,
+    "amount": 1118400,
+    "gstRate": 18,
+    "source": "Leather Shoes 4 PAIR x 2796.00 11184.00 HSN 6403 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 10,
+    "unitPrice": 39665,
+    "amount": 396650,
+    "gstRate": 18,
+    "source": "Ball Pen (Box of 50) 10 BOX x 396.65 3966.50 HSN 9608 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 7,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 6,
+    "unitPrice": 271600,
+    "amount": 1629600,
+    "gstRate": 18,
+    "source": "Ceiling Fan 1200mm 6 PCS x 2716.00 16296.00 HSN 8414 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 8,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 3,
+    "unitPrice": 221800,
+    "amount": 665400,
+    "gstRate": 5,
+    "source": "Refined Sunflower Oil 15L 3 TIN x 2218.00 6654.00 HSN 1512 GST 5%",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7820270,
+   "source": "Taxable Value 78202.70",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 1300331,
+   "source": "IGST 13003.31",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -1,
+   "source": "Round Off -0.01",
+   "page": 1
+  },
+  "total": {
+   "value": 9120600,
+   "source": "TOTAL Rs 91206.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3804,
+   "outputTokens": 2407,
+   "costMicroUsd": 1584,
+   "ms": 8414
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4606,
+   "outputTokens": 1259,
+   "costMicroUsd": 21802,
+   "ms": 6524
+  }
+ ],
+ "source": "live"
+}

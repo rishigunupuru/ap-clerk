@@ -1,0 +1,187 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "TI-4439",
+   "source": "Bill: TI-4439",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-02-03",
+   "source": "03/02/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 1,14,598.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAHYADRI INDUSTRIES",
+   "source": "SAHYADRI INDUSTRIES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "08BQLFH8481B1Z9",
+   "source": "GSTIN: 08BQLFH8481B1Z9",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Balaji Traders",
+   "source": "To: Balaji Traders",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 53181,
+    "amount": 1063620,
+    "gstRate": 18,
+    "source": "Plastic Chair 20 PCS x 531.81 10,636.20 HSN 9401 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 1,
+    "unitPrice": 494200,
+    "amount": 494200,
+    "gstRate": 5,
+    "source": "Freight Charges (GTA) 1 TRIP x 4,942.00 4,942.00 HSN 996511 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 95496,
+    "amount": 95496,
+    "gstRate": 5,
+    "source": "Cotton Shirt 1 PCS x 954.96 954.96 HSN 6205 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 811200,
+    "amount": 8112000,
+    "gstRate": 18,
+    "source": "Office Table 10 PCS x 8,112.00 81,120.00 HSN 9403 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Paracetamol 500mg Strip",
+    "itemCode": null,
+    "hsn": "3004",
+    "unit": "STRIP",
+    "qty": 4,
+    "unitPrice": 3190,
+    "amount": 12760,
+    "gstRate": 5,
+    "source": "Paracetamol 500mg Strip 4 STRIP x 31.90 127.60 HSN 3004 GST 5%",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 9778076,
+   "source": "Taxable Value 97,780.76",
+   "page": 1
+  },
+  "cgst": {
+   "value": 840867,
+   "source": "CGST 8,408.67",
+   "page": 1
+  },
+  "sgst": {
+   "value": 840867,
+   "source": "SGST 8,408.67",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -10,
+   "source": "Round Off -0.10",
+   "page": 1
+  },
+  "total": {
+   "value": 11459800,
+   "source": "TOTAL Rs 1,14,598.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3628,
+   "outputTokens": 1147,
+   "costMicroUsd": 937,
+   "ms": 4089
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4430,
+   "outputTokens": 1011,
+   "costMicroUsd": 18970,
+   "ms": 5436
+  }
+ ],
+ "source": "live"
+}

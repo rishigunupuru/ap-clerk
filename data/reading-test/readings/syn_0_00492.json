@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "2933",
+   "source": "Bill: 2933",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-04-16",
+   "source": "16/04/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 35857.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "OM & SONS PRIVATE LIMITED",
+   "source": "OM & SONS PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32ATBCC0005V1ZP",
+   "source": "GSTIN: 32ATBCC0005V1ZP",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sai Traders",
+   "source": "To: Sai Traders",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "32LCTFM6891G9Z4",
+   "source": "GSTIN: 32LCTFM6891G9Z4",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Wireless Mouse",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 25,
+    "unitPrice": 54712,
+    "amount": 1367800,
+    "gstRate": 18,
+    "source": "Wireless Mouse 25 PCS x 547.12 HSN 8471 GST 18% 13678.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 890400,
+    "amount": 890400,
+    "gstRate": 18,
+    "source": "Annual Maintenance Contract 1 NOS x 8904.00 HSN 998713 GST 18% 8904.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Copper Wire 1.5 sq mm 90m",
+    "itemCode": null,
+    "hsn": "8544",
+    "unit": "COIL",
+    "qty": 5,
+    "unitPrice": 156100,
+    "amount": 780500,
+    "gstRate": 18,
+    "source": "Copper Wire 1.5 sq mm 90m 5 COIL x 1561.00 HSN 8544 GST 18% 7805.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 3038700,
+   "source": "Taxable Value 30387.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 273483,
+   "source": "CGST 2734.83",
+   "page": 1
+  },
+  "sgst": {
+   "value": 273483,
+   "source": "SGST 2734.83",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 34,
+   "source": "Round Off 0.34",
+   "page": 1
+  },
+  "total": {
+   "value": 3585700,
+   "source": "Rs 35857.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3540,
+   "outputTokens": 1960,
+   "costMicroUsd": 1334,
+   "ms": 6645
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4342,
+   "outputTokens": 852,
+   "costMicroUsd": 17204,
+   "ms": 4592
+  }
+ ],
+ "source": "live"
+}

@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "TI-2408",
+   "source": "Invoice No.: TI-2408",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-05-17",
+   "source": "Invoice Date: 17 May 2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Taxable Value Rs. 90,250.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "VINAYAKA DISTRIBUTORS PRIVATE LIMITED",
+   "source": "VINAYAKA DISTRIBUTORS PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27NPXCH3601W1ZA",
+   "source": "GSTIN: 27NPXCH3601W1ZA",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sri Enterprises",
+   "source": "Sri Enterprises",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "19TWRFL4504T4ZI",
+   "source": "GSTIN: 19TWRFL4504T4ZI",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Copper Wire 1.5 sq mm 90m",
+    "itemCode": null,
+    "hsn": "8544",
+    "unit": "COIL",
+    "qty": 50,
+    "unitPrice": 180500,
+    "amount": 9025000,
+    "gstRate": 18,
+    "source": "1 Copper Wire 1.5 sq mm 90m 8544 50 COIL 1,805.00 90,250.00 18 16,245.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 9025000,
+   "source": "Taxable Value Rs. 90,250.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 1624500,
+   "source": "IGST Rs. 16,245.00",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 0,
+   "source": "Round Off Rs. 0.00",
+   "page": 1
+  },
+  "total": {
+   "value": 10649500,
+   "source": "Grand Total Rs. 1,06,495.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5018,
+   "outputTokens": 768,
+   "costMicroUsd": 886,
+   "ms": 2606
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5820,
+   "outputTokens": 745,
+   "costMicroUsd": 19090,
+   "ms": 4274
+  }
+ ],
+ "source": "live"
+}

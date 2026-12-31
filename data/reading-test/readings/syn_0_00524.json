@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/0541",
+   "source": "Invoice No.: INV/25-26/0541",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-06-19",
+   "source": "Invoice Date: 19/06/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Grand Total Rs. 1,70,747.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAI & SONS",
+   "source": "SAI & SONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32IRLFD3352R1ZW",
+   "source": "GSTIN: 32IRLFD3352R1ZW",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sai Stores",
+   "source": "Sai Stores",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27CSSFH6975O1Z3",
+   "source": "GSTIN: 27CSSFH6975O1Z3",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Cement OPC 53 Grade 50kg",
+    "itemCode": null,
+    "hsn": "2523",
+    "unit": "BAG",
+    "qty": 25,
+    "unitPrice": 39600,
+    "amount": 990000,
+    "gstRate": 28,
+    "source": "1 Cement OPC 53 Grade 50kg 2523 25 BAG 396.00 9,900.00 28 2,772.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 3,
+    "unitPrice": 11896,
+    "amount": 35688,
+    "gstRate": 0,
+    "source": "2 Toor Dal 0713 3 KG 118.96 356.88 0 0.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "PVC Pipe 4 inch 6m",
+    "itemCode": null,
+    "hsn": "3917",
+    "unit": "PCS",
+    "qty": 100,
+    "unitPrice": 48900,
+    "amount": 4890000,
+    "gstRate": 18,
+    "source": "3 PVC Pipe 4 inch 6m 3917 100 PCS 489.00 48,900.00 18 8,802.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 10,
+    "unitPrice": 230090,
+    "amount": 2300900,
+    "gstRate": 5,
+    "source": "4 Refined Sunflower Oil 15L 1512 10 TIN 2,300.90 23,009.00 5 1,150.45",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 5,
+    "unitPrice": 1101700,
+    "amount": 5508500,
+    "gstRate": 18,
+    "source": "5 Office Table 9403 5 PCS 11,017.00 55,085.00 18 9,915.30",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 50,
+    "unitPrice": 18400,
+    "amount": 920000,
+    "gstRate": 18,
+    "source": "6 Ball Pen (Box of 50) 9608 50 BOX 184.00 9,200.00 18 1,656.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 14645088,
+   "source": "Taxable Value Rs. 1,46,450.88",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 2429575,
+   "source": "IGST Rs. 24,295.75",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 37,
+   "source": "Round Off Rs. 0.37",
+   "page": 1
+  },
+  "total": {
+   "value": 17074700,
+   "source": "Grand Total Rs. 1,70,747.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2314,
+   "costMicroUsd": 1727,
+   "ms": 7542
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1315,
+   "costMicroUsd": 26140,
+   "ms": 6750
+  }
+ ],
+ "source": "live"
+}

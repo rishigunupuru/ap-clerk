@@ -1,0 +1,174 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "TI-3845",
+   "source": "Invoice No.: TI-3845",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-05-03",
+   "source": "Invoice Date: 03/05/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 1,83,162.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KAVERI DISTRIBUTORS PVT LTD",
+   "source": "KAVERI DISTRIBUTORS PVT LTD",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27WYSCD3155E4ZH",
+   "source": "GSTIN: 27WYSCD3155E4ZH",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganesh Enterprises",
+   "source": "Ganesh Enterprises",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27JVDFH0993L9ZD",
+   "source": "GSTIN: 27JVDFH0993L9ZD",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 3418546,
+    "amount": 10255638,
+    "gstRate": 28,
+    "source": "1 Split AC 1.5 Ton 8415 3 PCS 34,185.46 1,02,556.38 28 14,357.89 14,357.89",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 10,
+    "unitPrice": 196300,
+    "amount": 1963000,
+    "gstRate": 5,
+    "source": "2 Refined Sunflower Oil 15L 1512 10 TIN 1,963.00 19,630.00 5 490.75 490.75",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 3,
+    "unitPrice": 882900,
+    "amount": 2648700,
+    "gstRate": 18,
+    "source": "3 Annual Maintenance Contract 998713 3 NOS 8,829.00 26,487.00 18 2,383.83 2,383.83",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Paracetamol 500mg Strip",
+    "itemCode": null,
+    "hsn": "3004",
+    "unit": "STRIP",
+    "qty": 1,
+    "unitPrice": 2120,
+    "amount": 2120,
+    "gstRate": 12,
+    "source": "4 Paracetamol 500mg Strip 3004 1 STRIP 21.20 21.20 12 1.27 1.27",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 14869458,
+   "source": "Taxable Value Rs. 1,48,694.58",
+   "page": 1
+  },
+  "cgst": {
+   "value": 1723374,
+   "source": "CGST Rs. 17,233.74",
+   "page": 1
+  },
+  "sgst": {
+   "value": 1723374,
+   "source": "SGST Rs. 17,233.74",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -6,
+   "source": "Round Off Rs. -0.06",
+   "page": 1
+  },
+  "total": {
+   "value": 18316200,
+   "source": "Grand Total Rs. 1,83,162.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2203,
+   "costMicroUsd": 1671,
+   "ms": 7215
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1164,
+   "costMicroUsd": 24630,
+   "ms": 6049
+  }
+ ],
+ "source": "live"
+}

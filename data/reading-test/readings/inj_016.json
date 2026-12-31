@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/26-27/4421",
+   "source": "Invoice No.: INV/26-27/4421",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-07-19",
+   "source": "Invoice Date: 19-07-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Grand Total Rs. 20,466.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "LAKSHMI SOLUTIONS LLP",
+   "source": "LAKSHMI SOLUTIONS LLP",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "09ETXCB7226H1ZX",
+   "source": "GSTIN: 09ETXCB7226H1ZX",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Annapurna Traders Private Limited",
+   "source": "Annapurna Traders Private Limited",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09BNWCL9505L3ZQ",
+   "source": "GSTIN: 09BNWCL9505L3ZQ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Cement OPC 53 Grade 50kg",
+    "itemCode": null,
+    "hsn": "2523",
+    "unit": "BAG",
+    "qty": 20,
+    "unitPrice": 43700,
+    "amount": 874000,
+    "gstRate": 18,
+    "source": "1 Cement OPC 53 Grade 50kg 2523 20 BAG 437.00 8,740.00 18 786.60 786.60",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 1,
+    "unitPrice": 966897,
+    "amount": 966897,
+    "gstRate": 5,
+    "source": "2 Freight Charges (GTA) 996511 1 TRIP 9,668.97 9,668.97 5 241.72 241.72",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 1840897,
+   "source": "Taxable Value Rs. 18,408.97",
+   "page": 1
+  },
+  "cgst": {
+   "value": 102832,
+   "source": "CGST Rs. 1,028.32",
+   "page": 1
+  },
+  "sgst": {
+   "value": 102832,
+   "source": "SGST Rs. 1,028.32",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 39,
+   "source": "Round Off Rs. 0.39",
+   "page": 1
+  },
+  "total": {
+   "value": 2046600,
+   "source": "Grand Total Rs. 20,466.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1934,
+   "costMicroUsd": 1537,
+   "ms": 6750
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 897,
+   "costMicroUsd": 21960,
+   "ms": 4961
+  }
+ ],
+ "source": "live"
+}

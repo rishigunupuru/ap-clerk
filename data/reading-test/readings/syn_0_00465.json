@@ -1,0 +1,226 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/02911",
+   "source": "Bill: 202526/02911",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-09-25",
+   "source": "25/09/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 53771.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANESH TRADERS PRIVATE LIMITED",
+   "source": "GANESH TRADERS PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "09IIUCG3462U4ZL",
+   "source": "GSTIN: 09IIUCG3462U4ZL",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Annapurna Industries",
+   "source": "To: Annapurna Industries",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09WOGFA7238G1ZZ",
+   "source": "GSTIN: 09WOGFA7238G1ZZ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 25,
+    "unitPrice": 39809,
+    "amount": 995225,
+    "gstRate": 5,
+    "source": "Masala Tea 1kg 25 PKT x 398.09 9952.25 HSN 0902 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Cement OPC 53 Grade 50kg",
+    "itemCode": null,
+    "hsn": "2523",
+    "unit": "BAG",
+    "qty": 6,
+    "unitPrice": 44300,
+    "amount": 265800,
+    "gstRate": 18,
+    "source": "Cement OPC 53 Grade 50kg 6 BAG x 443.00 2658.00 HSN 2523 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 5,
+    "unitPrice": 204000,
+    "amount": 1020000,
+    "gstRate": 5,
+    "source": "Basmati Rice 25kg Bag 5 BAG x 2040.00 10200.00 HSN 1006 GST 5%",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 4,
+    "unitPrice": 33254,
+    "amount": 133016,
+    "gstRate": 18,
+    "source": "Ball Pen (Box of 50) 4 BOX x 332.54 1330.16 HSN 9608 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 10,
+    "unitPrice": 6400,
+    "amount": 64000,
+    "gstRate": 18,
+    "source": "TMT Steel Bar 12mm 10 KG x 64.00 640.00 HSN 7214 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 50,
+    "unitPrice": 13466,
+    "amount": 673300,
+    "gstRate": 0,
+    "source": "Toor Dal 50 KG x 134.66 6733.00 HSN 0713 GST 0%",
+    "page": 1
+   },
+   {
+    "lineNo": 7,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 1,
+    "unitPrice": 1254311,
+    "amount": 1254311,
+    "gstRate": 18,
+    "source": "Housekeeping Services 1 MONTH x 12543.11 12543.11 HSN 998533 GST 18%",
+    "page": 1
+   },
+   {
+    "lineNo": 8,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 20,
+    "unitPrice": 23796,
+    "amount": 475920,
+    "gstRate": 18,
+    "source": "Hand Sanitizer 500ml 20 BTL x 237.96 4759.20 HSN 3808 GST 18%",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 4881572,
+   "source": "Taxable Value 48815.72",
+   "page": 1
+  },
+  "cgst": {
+   "value": 247755,
+   "source": "CGST 2477.55",
+   "page": 1
+  },
+  "sgst": {
+   "value": 247755,
+   "source": "SGST 2477.55",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 18,
+   "source": "Round Off 0.18",
+   "page": 1
+  },
+  "total": {
+   "value": 5377100,
+   "source": "TOTAL Rs 53771.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3826,
+   "outputTokens": 2715,
+   "costMicroUsd": 1741,
+   "ms": 8908
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4628,
+   "outputTokens": 1345,
+   "costMicroUsd": 22706,
+   "ms": 7061
+  }
+ ],
+ "source": "live"
+}

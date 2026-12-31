@@ -1,0 +1,226 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/1825",
+   "source": "Invoice No.: INV/25-26/1825",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-09-15",
+   "source": "Invoice Date: 15-09-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Grand Total Rs. 2,01,621.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SHREE ENTERPRISES",
+   "source": "SHREE ENTERPRISES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "24MACCC2227C2Z2",
+   "source": "GSTIN: 24MACCC2227C2Z2",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Balaji Solutions",
+   "source": "Balaji Solutions",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "19SWWPF2481M2Z7",
+   "source": "GSTIN: 19SWWPF2481M2Z7",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 5,
+    "unitPrice": 19400,
+    "amount": 97000,
+    "gstRate": 18,
+    "source": "1 Ball Pen (Box of 50) 9608 5 BOX 194.00 970.00 18 174.60",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 10,
+    "unitPrice": 178551,
+    "amount": 1785510,
+    "gstRate": 5,
+    "source": "2 Refined Sunflower Oil 15L 1512 10 TIN 1,785.51 17,855.10 5 892.75",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "PVC Pipe 4 inch 6m",
+    "itemCode": null,
+    "hsn": "3917",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 57600,
+    "amount": 172800,
+    "gstRate": 18,
+    "source": "3 PVC Pipe 4 inch 6m 3917 3 PCS 576.00 1,728.00 18 311.04",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Cement OPC 53 Grade 50kg",
+    "itemCode": null,
+    "hsn": "2523",
+    "unit": "BAG",
+    "qty": 1,
+    "unitPrice": 41200,
+    "amount": 41200,
+    "gstRate": 28,
+    "source": "4 Cement OPC 53 Grade 50kg 2523 1 BAG 412.00 412.00 28 115.36",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Paracetamol 500mg Strip",
+    "itemCode": null,
+    "hsn": "3004",
+    "unit": "STRIP",
+    "qty": 50,
+    "unitPrice": 3063,
+    "amount": 153150,
+    "gstRate": 12,
+    "source": "5 Paracetamol 500mg Strip 3004 50 STRIP 30.63 1,531.50 12 183.78",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 50,
+    "unitPrice": 257526,
+    "amount": 12876300,
+    "gstRate": 5,
+    "source": "6 Basmati Rice 25kg Bag 1006 50 BAG 2,575.26 1,28,763.00 5 6,438.15",
+    "page": 1
+   },
+   {
+    "lineNo": 7,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 1,
+    "unitPrice": 28400,
+    "amount": 28400,
+    "gstRate": 12,
+    "source": "7 A4 Copier Paper 75 GSM 4802 1 REAM 284.00 284.00 12 34.08",
+    "page": 1
+   },
+   {
+    "lineNo": 8,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 3275600,
+    "amount": 3275600,
+    "gstRate": 28,
+    "source": "8 Split AC 1.5 Ton 8415 1 PCS 32,756.00 32,756.00 28 9,171.68",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 18429960,
+   "source": "Taxable Value Rs. 1,84,299.60",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 1732144,
+   "source": "IGST Rs. 17,321.44",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -4,
+   "source": "Round Off Rs. -0.04",
+   "page": 1
+  },
+  "total": {
+   "value": 20162100,
+   "source": "Grand Total Rs. 2,01,621.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2566,
+   "costMicroUsd": 1853,
+   "ms": 8460
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1623,
+   "costMicroUsd": 29220,
+   "ms": 8215
+  }
+ ],
+ "source": "live"
+}

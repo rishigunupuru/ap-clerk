@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "ST-283",
+   "source": "Invoice No.: ST-283",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-10-09",
+   "source": "Invoice Date: 09/10/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 90,299.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "VINAYAKA & SONS PVT LTD",
+   "source": "VINAYAKA & SONS PVT LTD",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27FNCCS4700K1ZI",
+   "source": "GSTIN: 27FNCCS4700K1ZI",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Om Enterprises LLP",
+   "source": "Om Enterprises LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27EQICA2412E1Z4",
+   "source": "GSTIN: 27EQICA2412E1Z4",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "PVC Pipe 4 inch 6m",
+    "itemCode": null,
+    "hsn": "3917",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 78000,
+    "amount": 780000,
+    "gstRate": 18,
+    "source": "1 PVC Pipe 4 inch 6m 3917 10 PCS 780.00 7,800.00 18 702.00 702.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 12,
+    "unitPrice": 53132,
+    "amount": 637584,
+    "gstRate": 18,
+    "source": "2 Plastic Chair 9401 12 PCS 531.32 6,375.84 18 573.83 573.83",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 1,
+    "unitPrice": 1437279,
+    "amount": 1437279,
+    "gstRate": 0,
+    "source": "3 Housekeeping Services 998533 1 MONTH 14,372.79 14,372.79 0 0.00 0.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 20,
+    "unitPrice": 15861,
+    "amount": 317220,
+    "gstRate": 0,
+    "source": "4 Toor Dal 0713 20 KG 158.61 3,172.20 0 0.00 0.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 3,
+    "unitPrice": 21600,
+    "amount": 64800,
+    "gstRate": 18,
+    "source": "5 Hand Sanitizer 500ml 3808 3 BTL 216.00 648.00 18 58.32 58.32",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 5,
+    "unitPrice": 892800,
+    "amount": 4464000,
+    "gstRate": 18,
+    "source": "6 Office Table 9403 5 PCS 8,928.00 44,640.00 18 4,017.60 4,017.60",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7700883,
+   "source": "Taxable Value Rs. 77,008.83",
+   "page": 1
+  },
+  "cgst": {
+   "value": 664530,
+   "source": "CGST Rs. 6,645.30",
+   "page": 1
+  },
+  "sgst": {
+   "value": 664530,
+   "source": "SGST Rs. 6,645.30",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -43,
+   "source": "Round Off Rs. -0.43",
+   "page": 1
+  },
+  "total": {
+   "value": 9029900,
+   "source": "Grand Total Rs. 90,299.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4886,
+   "outputTokens": 1369,
+   "costMicroUsd": 1174,
+   "ms": 4328
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5688,
+   "outputTokens": 1356,
+   "costMicroUsd": 24936,
+   "ms": 7130
+  }
+ ],
+ "source": "live"
+}

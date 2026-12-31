@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/3191",
+   "source": "Invoice No.: INV/25-26/3191",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-09-01",
+   "source": "Invoice Date: 01 Sep 2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 9,721.01",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAHYADRI AGENCIES",
+   "source": "SAHYADRI AGENCIES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29TXQCP3101L1ZA",
+   "source": "GSTIN: 29TXQCP3101L1ZA",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Shree Traders LLP",
+   "source": "Shree Traders LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 972101,
+    "amount": 972101,
+    "gstRate": 18,
+    "source": "1 Annual Maintenance Contract 998713 1 NOS 9,721.01 9,721.01 18 874.89 874.89",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 972101,
+   "source": "Taxable Value Rs. 9,721.01",
+   "page": 1
+  },
+  "cgst": {
+   "value": 87489,
+   "source": "CGST Rs. 874.89",
+   "page": 1
+  },
+  "sgst": {
+   "value": 87489,
+   "source": "SGST Rs. 874.89",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 21,
+   "source": "Round Off Rs. 0.21",
+   "page": 1
+  },
+  "total": {
+   "value": 1147100,
+   "source": "Grand Total Rs. 11,471.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 706,
+   "costMicroUsd": 923,
+   "ms": 2881
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 688,
+   "costMicroUsd": 19870,
+   "ms": 4143
+  }
+ ],
+ "source": "live"
+}

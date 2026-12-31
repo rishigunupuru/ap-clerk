@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/02834",
+   "source": "Invoice No.: 202526/02834",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-05-05",
+   "source": "Invoice Date: 05-05-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 29,533.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KRISHNA AGENCIES PRIVATE LIMITED",
+   "source": "KRISHNA AGENCIES PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "07CWNCU2276O1Z9",
+   "source": "GSTIN: 07CWNCU2276O1Z9",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Vinayaka Enterprises LLP",
+   "source": "Vinayaka Enterprises LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Leather Shoes",
+    "itemCode": null,
+    "hsn": "6403",
+    "unit": "PAIR",
+    "qty": 1,
+    "unitPrice": 336700,
+    "amount": 336700,
+    "gstRate": 18,
+    "source": "1 Leather Shoes 6403 1 PAIR 3,367.00 3,367.00 18 303.03 303.03",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 216612,
+    "amount": 2166120,
+    "gstRate": 18,
+    "source": "2 Ceiling Fan 1200mm 8414 10 PCS 2,166.12 21,661.20 18 1,949.51 1,949.51",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 2502820,
+   "source": "Taxable Value Rs. 25,028.20",
+   "page": 1
+  },
+  "cgst": {
+   "value": 225254,
+   "source": "CGST Rs. 2,252.54",
+   "page": 1
+  },
+  "sgst": {
+   "value": 225254,
+   "source": "SGST Rs. 2,252.54",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -28,
+   "source": "Round Off Rs. -0.28",
+   "page": 1
+  },
+  "total": {
+   "value": 2953300,
+   "source": "Grand Total Rs. 29,533.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4622,
+   "outputTokens": 868,
+   "costMicroUsd": 897,
+   "ms": 3096
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5424,
+   "outputTokens": 849,
+   "costMicroUsd": 19338,
+   "ms": 4691
+  }
+ ],
+ "source": "live"
+}

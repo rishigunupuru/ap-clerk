@@ -1,0 +1,187 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202627/01273",
+   "source": "Bill: 202627/01273",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-05-29",
+   "source": "29-05-26",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 56,780.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAI CORPORATION",
+   "source": "SAI CORPORATION",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "33OTQFJ3983I4ZB",
+   "source": "GSTIN: 33OTQFJ3983I4ZB",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Krishna Agencies",
+   "source": "To: Krishna Agencies",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09GEDFX5199B1ZI",
+   "source": "GSTIN: 09GEDFX5199B1ZI",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 1,
+    "unitPrice": 1243031,
+    "amount": 1243031,
+    "gstRate": 5,
+    "source": "Freight Charges (GTA) 1 TRIP x 12,430.31 HSN 996511 GST 5% 12,430.31",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 88900,
+    "amount": 889000,
+    "gstRate": 5,
+    "source": "Cotton Shirt 10 PCS x 889.00 HSN 6205 GST 5% 8,890.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Leather Shoes",
+    "itemCode": null,
+    "hsn": "6403",
+    "unit": "PAIR",
+    "qty": 3,
+    "unitPrice": 328800,
+    "amount": 986400,
+    "gstRate": 18,
+    "source": "Leather Shoes 3 PAIR x 3,288.00 HSN 6403 GST 18% 9,864.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 3,
+    "unitPrice": 316000,
+    "amount": 948000,
+    "gstRate": 18,
+    "source": "Consulting Services 3 HRS x 3,160.00 HSN 998311 GST 18% 9,480.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 980300,
+    "amount": 980300,
+    "gstRate": 18,
+    "source": "Office Table 1 PCS x 9,803.00 HSN 9403 GST 18% 9,803.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 5046731,
+   "source": "Taxable Value 50,467.31",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 631248,
+   "source": "IGST 6,312.48",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 21,
+   "source": "Round Off 0.21",
+   "page": 1
+  },
+  "total": {
+   "value": 5678000,
+   "source": "Rs 56,780.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3628,
+   "outputTokens": 2353,
+   "costMicroUsd": 1540,
+   "ms": 8302
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4430,
+   "outputTokens": 987,
+   "costMicroUsd": 18730,
+   "ms": 5121
+  }
+ ],
+ "source": "live"
+}

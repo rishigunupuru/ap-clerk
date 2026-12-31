@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/01649",
+   "source": "Invoice No.: 202526/01649",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-06-30",
+   "source": "Invoice Date: 30-06-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 38,860.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SRI SUPPLIERS",
+   "source": "SRI SUPPLIERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27OZYFG9429U2Z0",
+   "source": "GSTIN: 27OZYFG9429U2Z0",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sai Solutions",
+   "source": "Sai Solutions",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "24RZUFQ9058V2ZU",
+   "source": "GSTIN: 24RZUFQ9058V2ZU",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 5,
+    "unitPrice": 777200,
+    "amount": 3886000,
+    "gstRate": 18,
+    "source": "1 Office Table 9403 5 PCS 7,772.00 38,860.00 18 6,994.80",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 3886000,
+   "source": "Taxable Value Rs. 38,860.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 699480,
+   "source": "IGST Rs. 6,994.80",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 20,
+   "source": "Round Off Rs. 0.20",
+   "page": 1
+  },
+  "total": {
+   "value": 4585500,
+   "source": "Grand Total Rs. 45,855.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1524,
+   "costMicroUsd": 1332,
+   "ms": 5421
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 678,
+   "costMicroUsd": 19770,
+   "ms": 3738
+  }
+ ],
+ "source": "live"
+}

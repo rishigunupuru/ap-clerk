@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "1186",
+   "source": "Invoice No.: 1186",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-19",
+   "source": "Invoice Date: 19 Jan 2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 2,10,241.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "Balaji Industries",
+   "source": "BALAJI INDUSTRIES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "07IRBCP7051T9ZD",
+   "source": "GSTIN: 07IRBCP7051T9ZD",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sri Agencies",
+   "source": "Sri Agencies",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "32WONFB9849E4ZQ",
+   "source": "GSTIN: 32WONFB9849E4ZQ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 307700,
+    "amount": 6154000,
+    "gstRate": 18,
+    "source": "1 Ceiling Fan 1200mm 8414 20 PCS 3,077.00 61,540.00 18 11,077.20",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 12,
+    "unitPrice": 971919,
+    "amount": 11663028,
+    "gstRate": 18,
+    "source": "2 Office Table 9403 12 PCS 9,719.19 1,16,630.28 18 20,993.45",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 17817028,
+   "source": "Taxable Value Rs. 1,78,170.28",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 3207065,
+   "source": "IGST Rs. 32,070.65",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 7,
+   "source": "Round Off Rs. 0.07",
+   "page": 1
+  },
+  "total": {
+   "value": 21024100,
+   "source": "Grand Total Rs. 2,10,241.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1821,
+   "costMicroUsd": 1480,
+   "ms": 6644
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 825,
+   "costMicroUsd": 21240,
+   "ms": 4536
+  }
+ ],
+ "source": "live"
+}

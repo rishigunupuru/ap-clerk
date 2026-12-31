@@ -9,6 +9,7 @@ import { messageOf } from "@/lib/client/api";
 import { ACCEPTED_TYPES, prepareUpload } from "@/lib/client/prepare-upload";
 import { useLoad } from "@/lib/client/use-load";
 import { useStartRun } from "@/lib/client/use-start-run";
+import { SAMPLE_TO_UPLOAD } from "@/lib/demo/examples";
 import type { SessionView } from "@/lib/views";
 
 export function UploadInvoice({ tone }: { tone?: "primary" }) {
@@ -54,9 +55,14 @@ function UploadForm() {
   return (
     <div className="grid gap-3">
       {!isPaused && (
-        <p className="text-ink-soft">
-          Your file is read live. To be approved, an invoice must be addressed to Aurora Labs, our demo company, and match one of its orders. Anything else is stopped, with the reason.
-        </p>
+        <>
+          <p className="text-ink-soft">
+            Your file is read live. To be approved, an invoice must be addressed to Aurora Labs, our demo company, and match one of its orders. Anything else is stopped, with the reason.
+          </p>
+          <p className="text-ink-soft">
+            No invoice at hand? <a href={SAMPLE_TO_UPLOAD.path} download={SAMPLE_TO_UPLOAD.name} className="font-medium text-accent underline underline-offset-3">Download a sample that matches</a>, then choose it here.
+          </p>
+        </>
       )}
       <label htmlFor={id} onDragOver={(event) => { event.preventDefault(); setIsOver(true); }} onDragLeave={() => setIsOver(false)} onDrop={drop}
         className={`flex min-h-34 flex-col items-center justify-center rounded-md border border-dashed p-4 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${look}`}>

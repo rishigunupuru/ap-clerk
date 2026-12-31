@@ -1,0 +1,187 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "2156",
+   "source": "Invoice No.: 2156",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-04-07",
+   "source": "Invoice Date: 07/04/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 80,313.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "ANNAPURNA ENTERPRISES PVT LTD",
+   "source": "ANNAPURNA ENTERPRISES PVT LTD",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "19GWPCP5107T1Z1",
+   "source": "GSTIN: 19GWPCP5107T1Z1",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Om & Sons",
+   "source": "Om & Sons",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "19ALRPX1591C1ZJ",
+   "source": "GSTIN: 19ALRPX1591C1ZJ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Corrugated Carton Box",
+    "itemCode": null,
+    "hsn": "4819",
+    "unit": "PCS",
+    "qty": 5,
+    "unitPrice": 5100,
+    "amount": 25500,
+    "gstRate": 12,
+    "source": "1 Corrugated Carton Box 4819 5 PCS 51.00 255.00 12 15.30 15.30",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 3,
+    "unitPrice": 21800,
+    "amount": 65400,
+    "gstRate": 18,
+    "source": "2 Ball Pen (Box of 50) 9608 3 BOX 218.00 654.00 18 58.86 58.86",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 2,
+    "unitPrice": 207100,
+    "amount": 414200,
+    "gstRate": 5,
+    "source": "3 Refined Sunflower Oil 15L 1512 2 TIN 2,071.00 4,142.00 5 103.55 103.55",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 3,
+    "unitPrice": 45000,
+    "amount": 135000,
+    "gstRate": 5,
+    "source": "4 Masala Tea 1kg 0902 3 PKT 450.00 1,350.00 5 33.75 33.75",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 3695600,
+    "amount": 7391200,
+    "gstRate": 28,
+    "source": "5 Split AC 1.5 Ton 8415 2 PCS 36,956.00 73,912.00 28 10,347.68 10,347.68",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 8031300,
+   "source": "Taxable Value Rs. 80,313.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": 1055914,
+   "source": "CGST Rs. 10,559.14",
+   "page": 1
+  },
+  "sgst": {
+   "value": 1055914,
+   "source": "SGST Rs. 10,559.14",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -28,
+   "source": "Round Off Rs. -0.28",
+   "page": 1
+  },
+  "total": {
+   "value": 10143100,
+   "source": "Grand Total Rs. 1,01,431.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2319,
+   "costMicroUsd": 1729,
+   "ms": 7646
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1301,
+   "costMicroUsd": 26000,
+   "ms": 6793
+  }
+ ],
+ "source": "live"
+}

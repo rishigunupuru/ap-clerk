@@ -1,0 +1,187 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "4950",
+   "source": "Bill: 4950",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-07-01",
+   "source": "01/07/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 38,744.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAI STORES",
+   "source": "SAI STORES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "29NELPX1776G2ZE",
+   "source": "GSTIN: 29NELPX1776G2ZE",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sai Traders",
+   "source": "To: Sai Traders",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "29SWMFO0485Q9ZD",
+   "source": "GSTIN: 29SWMFO0485Q9ZD",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 1,
+    "unitPrice": 781508,
+    "amount": 781508,
+    "gstRate": 5,
+    "source": "Freight Charges (GTA) 1 TRIP x 7,815.08 HSN 996511 GST 5% 7,815.08",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 75300,
+    "amount": 1506000,
+    "gstRate": 5,
+    "source": "Cotton Shirt 20 PCS x 753.00 HSN 6205 GST 5% 15,060.00",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 2,
+    "unitPrice": 56100,
+    "amount": 112200,
+    "gstRate": 5,
+    "source": "Masala Tea 1kg 2 PKT x 561.00 HSN 0902 GST 5% 1,122.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 261000,
+    "amount": 522000,
+    "gstRate": 18,
+    "source": "Ceiling Fan 1200mm 2 PCS x 2,610.00 HSN 8414 GST 18% 5,220.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 4,
+    "unitPrice": 175900,
+    "amount": 703600,
+    "gstRate": 5,
+    "source": "Refined Sunflower Oil 15L 4 TIN x 1,759.00 HSN 1512 GST 5% 7,036.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 3625308,
+   "source": "Taxable Value 36,253.08",
+   "page": 1
+  },
+  "cgst": {
+   "value": 124563,
+   "source": "CGST 1,245.63",
+   "page": 1
+  },
+  "sgst": {
+   "value": 124563,
+   "source": "SGST 1,245.63",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -34,
+   "source": "Round Off -0.34",
+   "page": 1
+  },
+  "total": {
+   "value": 3874400,
+   "source": "Rs 38,744.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3478,
+   "outputTokens": 2305,
+   "costMicroUsd": 1501,
+   "ms": 7958
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4280,
+   "outputTokens": 1069,
+   "costMicroUsd": 19250,
+   "ms": 5557
+  }
+ ],
+ "source": "live"
+}

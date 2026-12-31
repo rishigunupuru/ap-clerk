@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "733",
+   "source": "Invoice No.: 733",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-04-05",
+   "source": "Invoice Date: 05/04/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 2,20,337.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SHREE SOLUTIONS",
+   "source": "SHREE SOLUTIONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "19KZYCG1000W1Z1",
+   "source": "GSTIN: 19KZYCG1000W1Z1",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sri Marketing Private Limited",
+   "source": "Sri Marketing Private Limited",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27IAVCX4837X1ZE",
+   "source": "GSTIN: 27IAVCX4837X1ZE",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 4364600,
+    "amount": 13093800,
+    "gstRate": 28,
+    "source": "1 Split AC 1.5 Ton 8415 3 PCS 43,646.00 1,30,938.00 28 36,662.64",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 2,
+    "unitPrice": 2234600,
+    "amount": 4469200,
+    "gstRate": 18,
+    "source": "2 Housekeeping Services 998533 2 MONTH 22,346.00 44,692.00 18 8,044.56",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 17563000,
+   "source": "Taxable Value Rs. 1,75,630.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 4470720,
+   "source": "IGST Rs. 44,707.20",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -20,
+   "source": "Round Off Rs. -0.20",
+   "page": 1
+  },
+  "total": {
+   "value": 22033700,
+   "source": "Grand Total Rs. 2,20,337.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4503,
+   "outputTokens": 1915,
+   "costMicroUsd": 1408,
+   "ms": 6856
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5305,
+   "outputTokens": 836,
+   "costMicroUsd": 18970,
+   "ms": 4566
+  }
+ ],
+ "source": "live"
+}

@@ -2,6 +2,7 @@
 /** Seven invoices to try, and a page to make a dishonest one. A click starts the example and opens its page, where the seven steps run live. */
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
+import { ResetDemo } from "@/components/invoices/reset-demo";
 import { Banner } from "@/components/ui/banner";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useStartRun } from "@/lib/client/use-start-run";
@@ -12,7 +13,7 @@ const ICONS: Record<string, IconName> = { messy: "scan", delivery: "package", du
 const ITEM = "border-t border-rule md:max-[87.5rem]:even:border-l";
 const ROW = "group grid w-full grid-cols-[1.75rem_1fr_1rem] items-center gap-2.5 px-4 py-2.25 text-left hover:bg-sunken focus-visible:-outline-offset-2 disabled:cursor-progress";
 
-export function GuidedExamples({ className = "" }: { className?: string }) {
+export function GuidedExamples({ className = "", onReset }: { className?: string; onReset: () => void }) {
   const { start, starting, problem } = useStartRun();
   return (
     <Card className={`overflow-hidden ${className}`}>
@@ -34,6 +35,10 @@ export function GuidedExamples({ className = "" }: { className?: string }) {
           <Link href="/fool" className={ROW}><RowContents icon="shield" title="Try to fool it" note="Change the price, the bank account, or hide an instruction to the AI" /></Link>
         </li>
       </ul>
+      <div className="flex items-center justify-between gap-3 border-t border-rule bg-sunken px-4 py-2">
+        <p className="text-xs text-ink-soft">This copy of the demo is only yours.</p>
+        <div className="shrink-0"><ResetDemo size="small" onDone={onReset} /></div>
+      </div>
     </Card>
   );
 }

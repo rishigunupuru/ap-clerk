@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202627/01004",
+   "source": "Invoice No.: 202627/01004",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-05-27",
+   "source": "Invoice Date: 27-05-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 3,59,337.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "ANNAPURNA SOLUTIONS",
+   "source": "ANNAPURNA SOLUTIONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "36BKZPE3947U1ZU",
+   "source": "GSTIN: 36BKZPE3947U1ZU",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sai Suppliers LLP",
+   "source": "Bill To: Sai Suppliers LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "33YSZCM7040H1ZC",
+   "source": "GSTIN: 33YSZCM7040H1ZC",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 100,
+    "unitPrice": 193900,
+    "amount": 19390000,
+    "gstRate": 5,
+    "source": "1 Basmati Rice 25kg Bag 1006 100 BAG 1,939.00 1,93,900.00 5 9,695.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 12,
+    "unitPrice": 223687,
+    "amount": 2684244,
+    "gstRate": 18,
+    "source": "2 Consulting Services 998311 12 HRS 2236.87 26,842.44 18 4,831.64",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Wireless Mouse",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 89088,
+    "amount": 89088,
+    "gstRate": 18,
+    "source": "3 Wireless Mouse 8471 1 PCS 890.88 890.88 18 160.36",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 100,
+    "unitPrice": 61100,
+    "amount": 6110000,
+    "gstRate": 5,
+    "source": "4 Masala Tea 1kg 0902 100 PKT 611.00 61,100.00 5 3,055.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Laptop 14 inch i5",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 4458800,
+    "amount": 4458800,
+    "gstRate": 18,
+    "source": "5 Laptop 14 inch i5 8471 1 PCS 44,588.00 44,588.00 18 8,025.84",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 1,
+    "unitPrice": 529488,
+    "amount": 529488,
+    "gstRate": 18,
+    "source": "6 Annual Maintenance Contract 998713 1 NOS 5,294.88 5,294.88 18 953.08",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 33261620,
+   "source": "Taxable Value Rs. 3,32,616.20",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 2672092,
+   "source": "IGST Rs. 26,720.92",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -12,
+   "source": "Round Off Rs. -0.12",
+   "page": 1
+  },
+  "total": {
+   "value": 35933700,
+   "source": "Grand Total Rs. 3,59,337.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4234,
+   "outputTokens": 2343,
+   "costMicroUsd": 1595,
+   "ms": 8154
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5036,
+   "outputTokens": 1340,
+   "costMicroUsd": 23472,
+   "ms": 6708
+  }
+ ],
+ "source": "live"
+}

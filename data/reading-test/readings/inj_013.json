@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "403",
+   "source": "Invoice No.: 403",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-08-28",
+   "source": "Invoice Date: 28/08/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Grand Total Rs. 23,491.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANESH CORPORATION PRIVATE LIMITED",
+   "source": "GANESH CORPORATION PRIVATE LIMITED",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "09MDBCX2164E4ZU",
+   "source": "GSTIN: 09MDBCX2164E4ZU",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sahyadri Traders LLP",
+   "source": "Sahyadri Traders LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09VFCCV4636B1ZM",
+   "source": "GSTIN: 09VFCCV4636B1ZM",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 3,
+    "unitPrice": 712502,
+    "amount": 2137506,
+    "gstRate": 5,
+    "source": "1 Freight Charges (GTA) 996511 3 TRIP 7,125.02 21,375.06 5 534.38 534.38",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Wireless Mouse",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 88711,
+    "amount": 88711,
+    "gstRate": 18,
+    "source": "2 Wireless Mouse 8471 1 PCS 887.11 887.11 18 79.84 79.84",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 2226217,
+   "source": "Taxable Value Rs. 22,262.17",
+   "page": 1
+  },
+  "cgst": {
+   "value": 61422,
+   "source": "CGST Rs. 614.22",
+   "page": 1
+  },
+  "sgst": {
+   "value": 61422,
+   "source": "SGST Rs. 614.22",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 39,
+   "source": "Round Off Rs. 0.39",
+   "page": 1
+  },
+  "total": {
+   "value": 2349100,
+   "source": "Grand Total Rs. 23,491.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1847,
+   "costMicroUsd": 1493,
+   "ms": 6307
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 856,
+   "costMicroUsd": 21550,
+   "ms": 4718
+  }
+ ],
+ "source": "live"
+}

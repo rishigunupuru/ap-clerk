@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "3961",
+   "source": "Invoice No.: 3961",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-27",
+   "source": "Invoice Date: 27/01/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 1,68,850.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "BHARAT TRADERS PVT LTD",
+   "source": "BHARAT TRADERS PVT LTD",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "36GUOCL7121F4Z2",
+   "source": "GSTIN: 36GUOCL7121F4Z2",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganga Marketing",
+   "source": "Ganga Marketing",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "07JFBCP2449Q1ZF",
+   "source": "GSTIN: 07JFBCP2449Q1ZF",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 2,
+    "unitPrice": 1593000,
+    "amount": 3186000,
+    "gstRate": 18,
+    "source": "1 Housekeeping Services 998533 2 MONTH 15,930.00 31,860.00 18 5,734.80",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 4,
+    "unitPrice": 34600,
+    "amount": 138400,
+    "gstRate": 18,
+    "source": "2 Ball Pen (Box of 50) 9608 4 BOX 346.00 1,384.00 18 249.12",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 80600,
+    "amount": 80600,
+    "gstRate": 18,
+    "source": "3 Plastic Chair 9401 1 PCS 806.00 806.00 18 145.08",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 3,
+    "unitPrice": 51808,
+    "amount": 155424,
+    "gstRate": 5,
+    "source": "4 Masala Tea 1kg 0902 3 PKT 518.08 1,554.24 5 77.71",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Laptop 14 inch i5",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 4958200,
+    "amount": 9916400,
+    "gstRate": 18,
+    "source": "5 Laptop 14 inch i5 8471 2 PCS 49,582.00 99,164.00 18 17,849.52",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 4,
+    "unitPrice": 212400,
+    "amount": 849600,
+    "gstRate": 18,
+    "source": "6 Ceiling Fan 1200mm 8414 4 PCS 2,124.00 8,496.00 18 1,529.28",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 14326424,
+   "source": "Taxable Value Rs. 1,43,264.24",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 2558551,
+   "source": "IGST Rs. 25,585.51",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 25,
+   "source": "Round Off Rs. 0.25",
+   "page": 1
+  },
+  "total": {
+   "value": 16885000,
+   "source": "Grand Total Rs. 1,68,850.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2255,
+   "costMicroUsd": 1697,
+   "ms": 7307
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1325,
+   "costMicroUsd": 26240,
+   "ms": 6681
+  }
+ ],
+ "source": "live"
+}

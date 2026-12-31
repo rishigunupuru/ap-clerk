@@ -1,0 +1,154 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "ST-4070",
+   "source": "Bill: ST-4070",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-02-02",
+   "source": "02/02/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 9,291.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SHREE SOLUTIONS",
+   "source": "SHREE SOLUTIONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "buyerName": {
+   "value": "Krishna Solutions",
+   "source": "To: Krishna Solutions",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "A4 Copier Paper 75 GSM",
+    "itemCode": null,
+    "hsn": "4802",
+    "unit": "REAM",
+    "qty": 12,
+    "unitPrice": 25125,
+    "amount": 301500,
+    "gstRate": 18,
+    "source": "A4 Copier Paper 75 GSM 12 REAM x 251.25 HSN 4802 GST 18% 3,015.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Leather Shoes",
+    "itemCode": null,
+    "hsn": "6403",
+    "unit": "PAIR",
+    "qty": 4,
+    "unitPrice": 136500,
+    "amount": 546000,
+    "gstRate": 5,
+    "source": "Leather Shoes 4 PAIR x 1,365.00 HSN 6403 GST 5% 5,460.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 847500,
+   "source": "Taxable Value 8,475.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 81570,
+   "source": "IGST 815.70",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 30,
+   "source": "Round Off 0.30",
+   "page": 1
+  },
+  "total": {
+   "value": 929100,
+   "source": "TOTAL Rs 9,291.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [
+   {
+    "field": "supplierGstin",
+    "first": null,
+    "second": "24GTLCJ9157H9ZC"
+   }
+  ],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3162,
+   "outputTokens": 1553,
+   "costMicroUsd": 1093,
+   "ms": 6518
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 3964,
+   "outputTokens": 712,
+   "costMicroUsd": 15048,
+   "ms": 3955
+  }
+ ],
+ "source": "live"
+}

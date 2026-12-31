@@ -1,0 +1,206 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "608",
+   "source": "Bill: 608",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-07-05",
+   "source": "05/07/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 236835.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANGA SUPPLIERS",
+   "source": "GANGA SUPPLIERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27CKQCD3290V1ZX",
+   "source": "GSTIN: 27CKQCD3290V1ZX",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganesh Agencies Pvt Ltd",
+   "source": "To: Ganesh Agencies Pvt Ltd",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27YBQCP9878M9Z4",
+   "source": "GSTIN: 27YBQCP9878M9Z4",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 12,
+    "unitPrice": 166700,
+    "amount": 2000400,
+    "gstRate": 18,
+    "source": "Consulting Services 12 HRS x 1667.00 HSN 998311 GST 18% 20004.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 1,
+    "unitPrice": 181554,
+    "amount": 181554,
+    "gstRate": 5,
+    "source": "Refined Sunflower Oil 15L 1 TIN x 1815.54 HSN 1512 GST 5% 1815.54",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Ball Pen (Box of 50)",
+    "itemCode": null,
+    "hsn": "9608",
+    "unit": "BOX",
+    "qty": 100,
+    "unitPrice": 38596,
+    "amount": 3859600,
+    "gstRate": 18,
+    "source": "Ball Pen (Box of 50) 100 BOX x 385.96 HSN 9608 GST 18% 38596.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 100,
+    "unitPrice": 6700,
+    "amount": 670000,
+    "gstRate": 18,
+    "source": "TMT Steel Bar 12mm 100 KG x 67.00 HSN 7214 GST 18% 6700.00",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Wireless Mouse",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 59000,
+    "amount": 1180000,
+    "gstRate": 18,
+    "source": "Wireless Mouse 20 PCS x 590.00 HSN 8471 GST 18% 11800.00",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 12,
+    "unitPrice": 1016600,
+    "amount": 12199200,
+    "gstRate": 18,
+    "source": "Office Table 12 PCS x 10166.00 HSN 9403 GST 18% 121992.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 20090754,
+   "source": "Taxable Value 200907.54",
+   "page": 1
+  },
+  "cgst": {
+   "value": 1796367,
+   "source": "CGST 17963.67",
+   "page": 1
+  },
+  "sgst": {
+   "value": 1796367,
+   "source": "SGST 17963.67",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 12,
+   "source": "Round Off 0.12",
+   "page": 1
+  },
+  "total": {
+   "value": 23683500,
+   "source": "TOTAL Rs 236835.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [
+   {
+    "field": "supplierGstin",
+    "first": "27CKQCD3290V1ZX",
+    "second": "27CKQCD2290V1ZX"
+   }
+  ],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3274,
+   "outputTokens": 2302,
+   "costMicroUsd": 1479,
+   "ms": 8587
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4076,
+   "outputTokens": 1172,
+   "costMicroUsd": 19872,
+   "ms": 6241
+  }
+ ],
+ "source": "live"
+}

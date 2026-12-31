@@ -1,0 +1,174 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "337",
+   "source": "Invoice No.: 337",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-11-26",
+   "source": "Invoice Date: 26-11-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 88,801.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANGA MARKETING",
+   "source": "GANGA MARKETING",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "07DLPFC7334V1ZP",
+   "source": "GSTIN: 07DLPFC7334V1ZP",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Krishna Suppliers",
+   "source": "Krishna Suppliers",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "07FIXFH2566I1Z6",
+   "source": "GSTIN: 07FIXFH2566I1Z6",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "TMT Steel Bar 12mm",
+    "itemCode": null,
+    "hsn": "7214",
+    "unit": "KG",
+    "qty": 20,
+    "unitPrice": 7500,
+    "amount": 150000,
+    "gstRate": 18,
+    "source": "1 TMT Steel Bar 12mm 7214 20 KG 75.00 1,500.00 18 135.00 135.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 2,
+    "unitPrice": 18546,
+    "amount": 37092,
+    "gstRate": 18,
+    "source": "2 Hand Sanitizer 500ml 3808 2 BTL 185.46 370.92 18 33.38 33.38",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Cement OPC 53 Grade 50kg",
+    "itemCode": null,
+    "hsn": "2523",
+    "unit": "BAG",
+    "qty": 12,
+    "unitPrice": 39700,
+    "amount": 476400,
+    "gstRate": 18,
+    "source": "3 Cement OPC 53 Grade 50kg 2523 12 BAG 397.00 4,764.00 18 428.76 428.76",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 20,
+    "unitPrice": 343100,
+    "amount": 6862000,
+    "gstRate": 18,
+    "source": "4 Consulting Services 998311 20 HRS 3,431.00 68,620.00 18 6,175.80 6,175.80",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7525492,
+   "source": "Taxable Value Rs. 75,254.92",
+   "page": 1
+  },
+  "cgst": {
+   "value": 677294,
+   "source": "CGST Rs. 6,772.94",
+   "page": 1
+  },
+  "sgst": {
+   "value": 677294,
+   "source": "SGST Rs. 6,772.94",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 20,
+   "source": "Round Off Rs. 0.20",
+   "page": 1
+  },
+  "total": {
+   "value": 8880100,
+   "source": "Grand Total Rs. 88,801.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2270,
+   "costMicroUsd": 1705,
+   "ms": 7770
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1102,
+   "costMicroUsd": 24010,
+   "ms": 6252
+  }
+ ],
+ "source": "live"
+}

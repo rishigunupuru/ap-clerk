@@ -1,0 +1,193 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/01469",
+   "source": "Bill: 202526/01469",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-07-07",
+   "source": "07/07/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs 81,770.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "BALAJI & SONS PVT LTD",
+   "source": "BALAJI & SONS PVT LTD",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "19FVHCR7089T2Z0",
+   "source": "GSTIN: 19FVHCR7089T2Z0",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Sri Stores Private Limited",
+   "source": "To: Sri Stores Private Limited",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "19NWCCC4624A1ZJ",
+   "source": "GSTIN: 19NWCCC4624A1ZJ",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 1,
+    "unitPrice": 306400,
+    "amount": 306400,
+    "gstRate": 18,
+    "source": "Consulting Services 1 HRS x 3,064.00 HSN 998311 GST 18% 3,064.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 5,
+    "unitPrice": 18015,
+    "amount": 90075,
+    "gstRate": 18,
+    "source": "Hand Sanitizer 500ml 5 BTL x 180.15 HSN 3808 GST 18% 900.75",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Basmati Rice 25kg Bag",
+    "itemCode": null,
+    "hsn": "1006",
+    "unit": "BAG",
+    "qty": 12,
+    "unitPrice": 243800,
+    "amount": 2925600,
+    "gstRate": 5,
+    "source": "Basmati Rice 25kg Bag 12 BAG x 2,438.00 HSN 1006 GST 5% 29,256.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 2,
+    "unitPrice": 64030,
+    "amount": 128060,
+    "gstRate": 5,
+    "source": "Masala Tea 1kg 2 PKT x 640.30 HSN 0902 GST 5% 1,280.60",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 3517800,
+    "amount": 3517800,
+    "gstRate": 28,
+    "source": "Split AC 1.5 Ton 1 PCS x 35,178.00 HSN 8415 GST 28% 35,178.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 6967935,
+   "source": "Taxable Value 69,679.35",
+   "page": 1
+  },
+  "cgst": {
+   "value": 604517,
+   "source": "CGST 6,045.17",
+   "page": 1
+  },
+  "sgst": {
+   "value": 604517,
+   "source": "SGST 6,045.17",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 31,
+   "source": "Round Off 0.31",
+   "page": 1
+  },
+  "total": {
+   "value": 8177000,
+   "source": "TOTAL Rs 81,770.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [
+   {
+    "field": "supplierGstin",
+    "first": "19FVHCR7089T2Z0",
+    "second": "19FVHCR7089T2ZO"
+   }
+  ],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 3300,
+   "outputTokens": 2294,
+   "costMicroUsd": 1477,
+   "ms": 7789
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 4102,
+   "outputTokens": 1047,
+   "costMicroUsd": 18674,
+   "ms": 5551
+  }
+ ],
+ "source": "live"
+}

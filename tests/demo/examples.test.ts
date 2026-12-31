@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { extractText } from "unpdf";
 import { describe, expect, it } from "vitest";
 import { PURCHASE_ORDERS, VENDORS } from "@/lib/demo/data";
-import { EXAMPLES } from "@/lib/demo/examples";
+import { EXAMPLES, SAMPLE_TO_UPLOAD } from "@/lib/demo/examples";
 import { renderInvoice } from "@/lib/demo/invoice-pdf";
 import { SPECS } from "@/lib/demo/specs";
 
@@ -14,7 +14,7 @@ it("shows the examples in the order of the design", () => {
   expect(EXAMPLES.map((example) => example.key)).toEqual(["messy", "delivery", "duplicate", "split", "short", "bank", "clean"]);
 });
 
-describe.each(EXAMPLES)("$key", ({ poNumbers, files }) => {
+describe.each([...EXAMPLES, { key: "the sample to upload", poNumbers: ["PO-2013"], files: [SAMPLE_TO_UPLOAD] }])("$key", ({ poNumbers, files }) => {
   it("belongs to a real order from the same supplier", () => {
     for (const number of poNumbers) {
       const order = PURCHASE_ORDERS.find((po) => po.number === number)!;

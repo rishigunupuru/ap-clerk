@@ -1,0 +1,180 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202623/01584",
+   "source": "Invoice No.: 202623/01584",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-06-25",
+   "source": "Invoice Date: 25-06-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Grand Total Rs. 2,97,629.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAHYADRI & SONS",
+   "source": "SAHYADRI & SONS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "32KFJCH6586Y3ZP",
+   "source": "GSTIN: 32KFJCH6586Y3ZP",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Annapurna Marketing",
+   "source": "Annapurna Marketing",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27ZNSFN7367U2ZB",
+   "source": "GSTIN: 27ZNSFN7367U2ZB",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Corrugated Carton Box",
+    "itemCode": null,
+    "hsn": "4819",
+    "unit": "PCS",
+    "qty": 6,
+    "unitPrice": 6200,
+    "amount": 37200,
+    "gstRate": 5,
+    "source": "1 Corrugated Carton Box 4819 6 PCS 62.00 372.00 5 18.60",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Annual Maintenance Contract",
+    "itemCode": null,
+    "hsn": "998713",
+    "unit": "NOS",
+    "qty": 3,
+    "unitPrice": 3888200,
+    "amount": 11664600,
+    "gstRate": 18,
+    "source": "2 Annual Maintenance Contract 998713 3 NOS 38,882.00 1,16,646.00 18 20,996.28",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 2,
+    "unitPrice": 196600,
+    "amount": 393200,
+    "gstRate": 18,
+    "source": "3 Ceiling Fan 1200mm 8414 2 PCS 1,966.00 3,932.00 18 707.76",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 4377300,
+    "amount": 13131900,
+    "gstRate": 18,
+    "source": "4 Split AC 1.5 Ton 8415 3 PCS 43,773.00 1,31,319.00 18 23,637.42",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 25226900,
+   "source": "Taxable Value Rs. 2,52,269.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 4536006,
+   "source": "IGST Rs. 45,360.06",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -6,
+   "source": "Round Off Rs. -0.06",
+   "page": 1
+  },
+  "total": {
+   "value": 29762900,
+   "source": "Grand Total Rs. 2,97,629.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [
+   {
+    "field": "invoiceNumber",
+    "first": "202623/01584",
+    "second": "202627/01584"
+   }
+  ],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5252,
+   "outputTokens": 2801,
+   "costMicroUsd": 1926,
+   "ms": 10361
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6054,
+   "outputTokens": 1096,
+   "costMicroUsd": 23068,
+   "ms": 5814
+  }
+ ],
+ "source": "live"
+}

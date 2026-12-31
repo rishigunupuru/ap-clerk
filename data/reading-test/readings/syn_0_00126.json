@@ -1,0 +1,135 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/2640",
+   "source": "Invoice No.: INV/25-26/2640",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-28",
+   "source": "Invoice Date: 28/01/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 37,711.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "VINAYAKA ENTERPRISES",
+   "source": "VINAYAKA ENTERPRISES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "09OGKPS2058U2ZV",
+   "source": "GSTIN: 09OGKPS2058U2ZV",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Ganga Solutions Private Limited",
+   "source": "Ganga Solutions Private Limited",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "09IWVCV5093R1ZF",
+   "source": "GSTIN: 09IWVCV5093R1ZF",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Split AC 1.5 Ton",
+    "itemCode": null,
+    "hsn": "8415",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 3195836,
+    "amount": 3195836,
+    "gstRate": 18,
+    "source": "1 Split AC 1.5 Ton 8415 1 PCS 31,958.36 31,958.36 18 2,876.25 2,876.25",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 3195836,
+   "source": "Taxable Value Rs. 31,958.36",
+   "page": 1
+  },
+  "cgst": {
+   "value": 287625,
+   "source": "CGST Rs. 2,876.25",
+   "page": 1
+  },
+  "sgst": {
+   "value": 287625,
+   "source": "SGST Rs. 2,876.25",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": 14,
+   "source": "Round Off Rs. 0.14",
+   "page": 1
+  },
+  "total": {
+   "value": 3771100,
+   "source": "Grand Total Rs. 37,711.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 4925,
+   "outputTokens": 1811,
+   "costMicroUsd": 1398,
+   "ms": 6365
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 5727,
+   "outputTokens": 756,
+   "costMicroUsd": 19014,
+   "ms": 4352
+  }
+ ],
+ "source": "live"
+}

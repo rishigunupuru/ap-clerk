@@ -1,0 +1,200 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "4628",
+   "source": "Invoice No.: 4628",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-05-13",
+   "source": "Invoice Date: 13/05/2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 52,569.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "SAI CORPORATION",
+   "source": "SAI CORPORATION",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27HCWFK7461H4Z9",
+   "source": "GSTIN: 27HCWFK7461H4Z9",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Balaji Suppliers LLP",
+   "source": "Balaji Suppliers LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "36RCFCI4457R9Z1",
+   "source": "GSTIN: 36RCFCI4457R9Z1",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 83800,
+    "amount": 251400,
+    "gstRate": 5,
+    "source": "1 Cotton Shirt 6205 3 PCS 838.00 2,514.00 5 125.70",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Hand Sanitizer 500ml",
+    "itemCode": null,
+    "hsn": "3808",
+    "unit": "BTL",
+    "qty": 25,
+    "unitPrice": 14900,
+    "amount": 372500,
+    "gstRate": 18,
+    "source": "2 Hand Sanitizer 500ml 3808 25 BTL 149.00 3,725.00 18 670.50",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Toor Dal",
+    "itemCode": null,
+    "hsn": "0713",
+    "unit": "KG",
+    "qty": 20,
+    "unitPrice": 13720,
+    "amount": 274400,
+    "gstRate": 0,
+    "source": "3 Toor Dal 0713 20 KG 137.20 2,744.00 0 0.00",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Freight Charges (GTA)",
+    "itemCode": null,
+    "hsn": "996511",
+    "unit": "TRIP",
+    "qty": 2,
+    "unitPrice": 734600,
+    "amount": 1469200,
+    "gstRate": 5,
+    "source": "4 Freight Charges (GTA) 996511 2 TRIP 7,346.00 14,692.00 5 734.60",
+    "page": 1
+   },
+   {
+    "lineNo": 5,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 12,
+    "unitPrice": 196200,
+    "amount": 2354400,
+    "gstRate": 5,
+    "source": "5 Refined Sunflower Oil 15L 1512 12 TIN 1,962.00 23,544.00 5 1,177.20",
+    "page": 1
+   },
+   {
+    "lineNo": 6,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 1,
+    "unitPrice": 223916,
+    "amount": 223916,
+    "gstRate": 18,
+    "source": "6 Consulting Services 998311 1 HRS 2,239.16 2,239.16 18 403.05",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 4945816,
+   "source": "Taxable Value Rs. 49,458.16",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 311105,
+   "source": "IGST Rs. 3,111.05",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -21,
+   "source": "Round Off Rs. -0.21",
+   "page": 1
+  },
+  "total": {
+   "value": 5256900,
+   "source": "Grand Total Rs. 52,569.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2251,
+   "costMicroUsd": 1695,
+   "ms": 7518
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1282,
+   "costMicroUsd": 25810,
+   "ms": 7005
+  }
+ ],
+ "source": "live"
+}

@@ -48,7 +48,7 @@ function Draft({ view }: { view: MonthEndView | null }) {
     <>
       <KeyFigures figures={[
         { label: "Total to accrue", value: view && <Money paise={view.total} />, note: view && `${count(view.rows.length, "line")} for ${monthName(view.period)}, before tax` },
-        { label: "Invoice is stuck", value: stuck && <Money paise={stuck.amount} />, note: stuck && `${count(stuck.lines, "line")} with an open question` },
+        { label: "Invoice is stuck", value: stuck && <Money paise={stuck.amount} />, note: stuck && `${count(stuck.lines, "line")} with an open question, before tax` },
         { label: "No open invoice", value: late && <Money paise={late.amount} />, note: late && `${count(late.lines, "line")} still to be billed` },
         { label: "Reverses on", value: view && formatDate(view.reversesOn), note: view && `Posting date ${formatDate(view.postingDate)}` },
       ]} />

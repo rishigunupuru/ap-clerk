@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "GST-4476",
+   "source": "Invoice No.: GST-4476",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-08-08",
+   "source": "Invoice Date: 08/08/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Taxable Value Rs. 3,32,654.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "KAVERI TRADERS",
+   "source": "KAVERI TRADERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "08JWVFH9556J3ZU",
+   "source": "GSTIN: 08JWVFH9556J3ZU",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Vinayaka Distributors",
+   "source": "Vinayaka Distributors",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27ZVFPL7232Y9ZM",
+   "source": "GSTIN: 27ZVFPL7232Y9ZM",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 100,
+    "unitPrice": 307700,
+    "amount": 30770000,
+    "gstRate": 18,
+    "source": "1 Ceiling Fan 1200mm 8414 100 PCS 3,077.00 3,07,700.00 18 55,386.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Consulting Services",
+    "itemCode": null,
+    "hsn": "998311",
+    "unit": "HRS",
+    "qty": 12,
+    "unitPrice": 178800,
+    "amount": 2145600,
+    "gstRate": 18,
+    "source": "2 Consulting Services 998311 12 HRS 1,788.00 21,456.00 18 3,862.08",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 6,
+    "unitPrice": 58300,
+    "amount": 349800,
+    "gstRate": 5,
+    "source": "3 Masala Tea 1kg 0902 6 PKT 583.00 3,498.00 5 174.90",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 33265400,
+   "source": "Taxable Value Rs. 3,32,654.00",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 5942298,
+   "source": "IGST Rs. 59,422.98",
+   "page": 1
+  },
+  "roundOff": {
+   "value": 2,
+   "source": "Round Off Rs. 0.02",
+   "page": 1
+  },
+  "total": {
+   "value": 39207700,
+   "source": "Grand Total Rs. 3,92,077.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1918,
+   "costMicroUsd": 1529,
+   "ms": 6464
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 955,
+   "costMicroUsd": 22540,
+   "ms": 5341
+  }
+ ],
+ "source": "live"
+}

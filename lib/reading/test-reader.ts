@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { EXAMPLES } from "../demo/examples";
+import { EXAMPLES, SAMPLE_TO_UPLOAD } from "../demo/examples";
 import { foolSpec } from "../demo/fool";
 import { renderInvoice, specToReading, type InvoiceSpec } from "../demo/invoice-pdf";
 import { specToQuality } from "../demo/invoice-spec";
@@ -45,7 +45,7 @@ export async function sampleFile(publicPath: string): Promise<Uint8Array> {
 }
 
 async function learnSamples(): Promise<void> {
-  for (const file of EXAMPLES.flatMap((example) => example.files)) {
+  for (const file of [...EXAMPLES.flatMap((example) => example.files), SAMPLE_TO_UPLOAD]) {
     known.set(fingerprint(await sampleFile(file.path)), answerFor(SPECS[file.specKey]));
   }
 }

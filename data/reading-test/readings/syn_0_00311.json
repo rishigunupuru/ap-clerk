@@ -1,0 +1,148 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/4858",
+   "source": "Invoice No.: INV/25-26/4858",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-06-20",
+   "source": "Invoice Date: 20-06-2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 84,322.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "GANGA TRADERS",
+   "source": "GANGA TRADERS",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "27YQOFN2144F9ZH",
+   "source": "GSTIN: 27YQOFN2144F9ZH",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Krishna Corporation",
+   "source": "Krishna Corporation",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "27WVMCT6522Y3Z8",
+   "source": "GSTIN: 27WVMCT6522Y3Z8",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 2,
+    "unitPrice": 2186900,
+    "amount": 4373800,
+    "gstRate": 18,
+    "source": "1 Housekeeping Services 998533 2 MONTH 21,869.00 43,738.00 18 3,936.42 3,936.42",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Office Table",
+    "itemCode": null,
+    "hsn": "9403",
+    "unit": "PCS",
+    "qty": 3,
+    "unitPrice": 924049,
+    "amount": 2772147,
+    "gstRate": 18,
+    "source": "2 Office Table 9403 3 PCS 9,240.49 27,721.47 18 2,494.93 2,494.93",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7145947,
+   "source": "Taxable Value Rs. 71,459.47",
+   "page": 1
+  },
+  "cgst": {
+   "value": 643135,
+   "source": "CGST Rs. 6,431.35",
+   "page": 1
+  },
+  "sgst": {
+   "value": 643135,
+   "source": "SGST Rs. 6,431.35",
+   "page": 1
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "roundOff": {
+   "value": -17,
+   "source": "Round Off Rs. -0.17",
+   "page": 1
+  },
+  "total": {
+   "value": 8432200,
+   "source": "Grand Total Rs. 84,322.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 871,
+   "costMicroUsd": 1005,
+   "ms": 3604
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 852,
+   "costMicroUsd": 21510,
+   "ms": 4880
+  }
+ ],
+ "source": "live"
+}

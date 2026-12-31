@@ -1,0 +1,161 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "202526/04222",
+   "source": "Invoice No.: 202526/04222",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2025-06-24",
+   "source": "Invoice Date: 24/06/2025",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 1,12,291.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "NAVKAR INDUSTRIES LLP",
+   "source": "NAVKAR INDUSTRIES LLP",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "36FTYCY9261C1ZE",
+   "source": "GSTIN: 36FTYCY9261C1ZE",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Lakshmi & Sons LLP",
+   "source": "Lakshmi & Sons LLP",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "33EXZCF3972Y1ZO",
+   "source": "GSTIN: 33EXZCF3972Y1ZO",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Ceiling Fan 1200mm",
+    "itemCode": null,
+    "hsn": "8414",
+    "unit": "PCS",
+    "qty": 20,
+    "unitPrice": 206000,
+    "amount": 4120000,
+    "gstRate": 18,
+    "source": "1 Ceiling Fan 1200mm 8414 20 PCS 2,060.00 41,200.00 18 7,416.00",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Housekeeping Services",
+    "itemCode": null,
+    "hsn": "998533",
+    "unit": "MONTH",
+    "qty": 2,
+    "unitPrice": 2543500,
+    "amount": 5087000,
+    "gstRate": 18,
+    "source": "2 Housekeeping Services 998533 2 MONTH 25,435.00 50,870.00 18 9,156.60",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Plastic Chair",
+    "itemCode": null,
+    "hsn": "9401",
+    "unit": "PCS",
+    "qty": 4,
+    "unitPrice": 77299,
+    "amount": 309196,
+    "gstRate": 18,
+    "source": "3 Plastic Chair 9401 4 PCS 772.99 3,091.96 18 556.55",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 9516196,
+   "source": "Taxable Value Rs. 95,161.96",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 1712915,
+   "source": "IGST Rs. 17,129.15",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -11,
+   "source": "Round Off Rs. -0.11",
+   "page": 1
+  },
+  "total": {
+   "value": 11229100,
+   "source": "Grand Total Rs. 1,12,291.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 2162,
+   "costMicroUsd": 1651,
+   "ms": 7673
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 967,
+   "costMicroUsd": 22660,
+   "ms": 5255
+  }
+ ],
+ "source": "live"
+}

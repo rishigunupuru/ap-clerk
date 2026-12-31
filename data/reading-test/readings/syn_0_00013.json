@@ -1,0 +1,174 @@
+{
+ "reading": {
+  "docType": "tax_invoice",
+  "invoiceNumber": {
+   "value": "INV/25-26/0692",
+   "source": "Invoice No.: INV/25-26/0692",
+   "page": 1
+  },
+  "invoiceDate": {
+   "value": "2026-01-26",
+   "source": "Invoice Date: 26-01-2026",
+   "page": 1
+  },
+  "currency": {
+   "value": "INR",
+   "source": "Rs. 85,512.00",
+   "page": 1
+  },
+  "supplierName": {
+   "value": "Bharat Industries",
+   "source": "BHARAT INDUSTRIES",
+   "page": 1
+  },
+  "supplierGstin": {
+   "value": "33HSPCS0751U1ZD",
+   "source": "GSTIN: 33HSPCS0751U1ZD",
+   "page": 1
+  },
+  "buyerName": {
+   "value": "Vinayaka Enterprises",
+   "source": "Vinayaka Enterprises",
+   "page": 1
+  },
+  "buyerGstin": {
+   "value": "24WDOFK9634M3ZT",
+   "source": "GSTIN: 24WDOFK9634M3ZT",
+   "page": 1
+  },
+  "poNumber": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "challanNumbers": [],
+  "serviceMonth": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "bankAccount": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "ifsc": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "pricesIncludeTax": false,
+  "lines": [
+   {
+    "lineNo": 1,
+    "description": "Masala Tea 1kg",
+    "itemCode": null,
+    "hsn": "0902",
+    "unit": "PKT",
+    "qty": 3,
+    "unitPrice": 39100,
+    "amount": 117300,
+    "gstRate": 5,
+    "source": "1 Masala Tea 1kg 0902 3 PKT 391.00 1,173.00 5 58.65",
+    "page": 1
+   },
+   {
+    "lineNo": 2,
+    "description": "Refined Sunflower Oil 15L",
+    "itemCode": null,
+    "hsn": "1512",
+    "unit": "TIN",
+    "qty": 10,
+    "unitPrice": 181132,
+    "amount": 1811320,
+    "gstRate": 5,
+    "source": "2 Refined Sunflower Oil 15L 1512 10 TIN 1,811.32 18,113.20 5 905.66",
+    "page": 1
+   },
+   {
+    "lineNo": 3,
+    "description": "Laptop 14 inch i5",
+    "itemCode": null,
+    "hsn": "8471",
+    "unit": "PCS",
+    "qty": 1,
+    "unitPrice": 4683555,
+    "amount": 4683555,
+    "gstRate": 18,
+    "source": "3 Laptop 14 inch i5 8471 1 PCS 46,835.55 46,835.55 18 8,430.40",
+    "page": 1
+   },
+   {
+    "lineNo": 4,
+    "description": "Cotton Shirt",
+    "itemCode": null,
+    "hsn": "6205",
+    "unit": "PCS",
+    "qty": 10,
+    "unitPrice": 95200,
+    "amount": 952000,
+    "gstRate": 5,
+    "source": "4 Cotton Shirt 6205 10 PCS 952.00 9,520.00 5 476.00",
+    "page": 1
+   }
+  ],
+  "taxable": {
+   "value": 7564175,
+   "source": "Taxable Value Rs. 75,641.75",
+   "page": 1
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null
+  },
+  "igst": {
+   "value": 987071,
+   "source": "IGST Rs. 9,870.71",
+   "page": 1
+  },
+  "roundOff": {
+   "value": -46,
+   "source": "Round Off Rs. -0.46",
+   "page": 1
+  },
+  "total": {
+   "value": 8551200,
+   "source": "Grand Total Rs. 85,512.00",
+   "page": 1
+  }
+ },
+ "quality": {
+  "isScan": true,
+  "pages": 1,
+  "readings": 2,
+  "quotesNotFound": [],
+  "disagreements": [],
+  "otherAccountNumbers": [],
+  "instructionText": []
+ },
+ "usage": [
+  {
+   "model": "claude-haiku-5-5",
+   "purpose": "read",
+   "inputTokens": 5693,
+   "outputTokens": 1951,
+   "costMicroUsd": 1545,
+   "ms": 6849
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "purpose": "second_read",
+   "inputTokens": 6495,
+   "outputTokens": 1078,
+   "costMicroUsd": 23770,
+   "ms": 5996
+  }
+ ],
+ "source": "live"
+}
