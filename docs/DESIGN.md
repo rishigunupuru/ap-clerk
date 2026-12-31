@@ -250,7 +250,7 @@ Plain Postgres. Every table is keyed by `workspace_id`. A visitor's workspace is
 
 | Pool | Limit | Who |
 |---|---|---|
-| `reviewer` | $11 | Zamp's private link |
+| `reviewer` | $11 | The reviewers' private link |
 | `owner` | $2.50 | Rehearsals |
 | `testing` | $4.50 | Tests |
 | `public` | $2 | Everyone else. Each visitor gets 15 readings and $0.30, counting what is set aside |
