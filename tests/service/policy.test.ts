@@ -54,7 +54,7 @@ it("testing shows what would have ended differently, and changes nothing", async
     tested: 7, history: 5,
     changes: [
       { runId: messy.id, invoiceNumber: "NOS-360", vendorName: "Nimbus Office Systems Pvt Ltd", total: 8_968_000, before: "approved", after: "rejected", isHistory: false,
-        sentence: "No PO number is printed, and the policy says to reject these. The supplier can send it again with the PO number." },
+        sentence: "No order number (PO) is printed, and the policy says to reject these. The supplier can send it again with the PO number." },
       { runId: clean.id, invoiceNumber: "DF/2612", vendorName: "Deccan Fasteners Pvt Ltd", total: 12_036_000, before: "approved", after: "needs_review", isHistory: false,
         sentence: "₹1,20,360 is above ₹1,00,000, so the finance lead must sign it off." },
     ],

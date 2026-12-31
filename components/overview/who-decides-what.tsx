@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { Card, CardHeader } from "@/components/ui/card";
 
 const PARTS: { icon: IconName; who: string; what: string }[] = [
-  { icon: "scan", who: "Claude reads.", what: "It copies the invoice and never sees our records." },
+  { icon: "scan", who: "The AI reads.", what: "It copies the invoice and never sees our records." },
   { icon: "rules", who: "Fixed rules decide.", what: "The same facts always give the same answer." },
   { icon: "person", who: "People answer.", what: "Each question goes to the right person. Some need two." },
 ];

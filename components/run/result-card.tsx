@@ -57,7 +57,7 @@ function Approved({ run, titleRef }: ResultCardProps) {
         ))}
       </ul>
       {run.accountChanged ? <Banner kind="attention" className="mt-3">{run.accountChanged}</Banner>
-        : <p className="mt-3 text-xs text-ink-faint">A person still releases the payment, to the account on file ending {run.vendor?.bankAccountEnding}.</p>}
+        : <p className="mt-3 text-xs text-ink-faint">A person still releases the payment, to the account in our records ending {run.vendor?.bankAccountEnding}.</p>}
     </Result>
   );
 }
@@ -83,7 +83,7 @@ function Rejected({ run, titleRef }: ResultCardProps) {
     <Result run={run} titleRef={titleRef} tone="rejected" icon="cross-circle" strip="Rejected" title={run.sentence}>
       <p className="mt-2 text-ink-soft">
         <Words>{`Nothing will be paid on ${number}. A corrected invoice is checked as a new one.`}</Words>
-        {run.vendor && <> The number on file for {shortName(run.vendor.name)} is <b className="font-medium whitespace-nowrap text-ink">{run.vendor.phoneOnFile}</b>.</>}
+        {run.vendor && <> The number in our records for {shortName(run.vendor.name)} is <b className="font-medium whitespace-nowrap text-ink">{run.vendor.phoneOnFile}</b>.</>}
       </p>
     </Result>
   );

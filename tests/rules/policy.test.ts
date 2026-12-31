@@ -16,7 +16,7 @@ test("missing PO number: 'reject' turns the invoice away without asking", () => 
   const ws = workspace({ missingPo: "reject" });
   const decision = ws.receive(washersWithoutPo(ws));
   expect(decision).toMatchObject({ outcome: "rejected", headline: "R7s", question: null });
-  expect(decision.sentence).toContain("No PO number is printed");
+  expect(decision.sentence).toContain("No order number (PO) is printed");
 });
 
 test("testing a 'no PO, no pay' policy on a past invoice ignores an earlier confirmation", () => {
@@ -27,11 +27,11 @@ test("testing a 'no PO, no pay' policy on a past invoice ignores an earlier conf
   expect(ws.check(invoice).outcome).toBe("rejected");
 });
 
-test("missing PO number: several orders fit, so the AP reviewer picks one", () => {
+test("missing PO number: several orders fit, so the Accountant picks one", () => {
   const ws = workspace({});
   const decision = ws.receive(invoiceFor(ws.order("PO-2008"), { number: "NOS-361", qty: 12 }, { poNumber: field<string>(null) }));
   expect(decision).toMatchObject({ outcome: "needs_review", failed: ["R7s"], question: { role: "ap_reviewer" } });
-  expect(decision.sentence).toBe("No PO number is printed, and 2 open orders could fit: PO-2008 and PO-2011.");
+  expect(decision.sentence).toBe("No order number (PO) is printed, and 2 open orders could fit: PO-2008 and PO-2011.");
   expect(decision.question!.choices.map((choice) => choice.label)).toEqual([
     "PO-2008, Desks for the 5th floor", "PO-2011, Furniture for the meeting room", "Reject, ask the supplier for the PO number",
   ]);
@@ -44,7 +44,7 @@ test("missing PO number: no order fits, so only the supplier can say", () => {
   const ws = workspace({});
   const decision = ws.receive({ ...invoiceFor(ws.order("PO-2008"), { number: "NOS-362", qty: 1 }), poNumber: field<string>(null), lines: [] });
   expect(decision.failed).toContain("R7");
-  expect(decision.checks.find((check) => check.rule === "R7")!.sentence).toBe("No PO number is printed, and no open order with Nimbus Office Systems Pvt Ltd fits.");
+  expect(decision.checks.find((check) => check.rule === "R7")!.sentence).toBe("No order number (PO) is printed, and no open order with Nimbus Office Systems Pvt Ltd fits.");
 });
 
 test("an order that is closed, unknown or another supplier's", () => {

@@ -30,23 +30,23 @@ A **recheck** (after a delivery is recorded or a person acts) reruns stages 3 to
 
 | ID | Name | Passes when | If not | Owner |
 |---|---|---|---|---|
-| R1 | Valid invoice for us | It is a tax invoice, in rupees, addressed to Aurora Labs, with number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future | Needs review | AP reviewer |
-| R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree on the critical fields; a digital PDF contains no common wording of an order to the reader | Needs review | AP reviewer |
+| R1 | Valid invoice for us | It is a tax invoice, in rupees, addressed to Aurora Labs, with number, date, supplier and total. If our GSTIN is printed, it is the right one. The date isn't in the future | Needs review | Accountant |
+| R2 | Reading is reliable | Quantity x price = line amount; lines = taxable; taxable + tax + round-off = total (each within Rs 1); round-off is at most Rs 1; quoted words were found; two readings of a scan agree on the critical fields; a digital PDF contains no common wording of an order to the reader | Needs review | Accountant |
 | R3 | Approved supplier | The supplier matches our list (tax number first, then name or alias) and is approved | Held | Procurement |
 | R4 | Tax number | The GSTIN passes its check digit and equals our record | Held | Tax |
 | R5 | GST type and rate | Same state: CGST = SGST. Other state: IGST only. Tax = rate x value. The rate equals the rate on the purchase order | Held | Tax |
-| R6 | Exact duplicate | Not the identical file, and not the same supplier + cleaned number + financial year as an **approved** invoice | **Blocked** | AP reviewer |
-| R6s | Possible duplicate | No other invoice from this supplier has the same total plus the same date or the same digits in its number. Not a corrected copy of an open invoice | Needs review | AP reviewer |
+| R6 | Exact duplicate | Not the identical file, and not the same supplier + cleaned number + financial year as an **approved** invoice | **Blocked** | Accountant |
+| R6s | Possible duplicate | No other invoice from this supplier has the same total plus the same date or the same digits in its number. Not a corrected copy of an open invoice | Needs review | Accountant |
 | R7 | Purchase order | The PO number exists, is open and belongs to this supplier | Held | Procurement |
-| R7s | Missing PO number | A PO number is printed. If not, and one or more open orders fit: ask which one it is | Needs review | AP reviewer |
+| R7s | Missing PO number | A PO number is printed. If not, and one or more open orders fit: ask which one it is | Needs review | Accountant |
 | R8s | Small price difference | Nothing is above the PO price. A rise within 2%, and within Rs 5,000 in total for the order, needs one person. So does a price more than 10% below the order | Needs review | Buyer |
 | R8 | Large price rise | Anything beyond that needs two people | Held | Buyer, then finance lead |
 | R9 | Goods or work received | Goods: billed quantity <= accepted quantity not yet used. Services: the month's work is confirmed and not yet billed | Held | Receiver (goods), buyer (services) |
 | R9q | Which invoice is it for? | It is clear which invoice a delivery belongs to | Needs review | Receiver |
 | R10 | Money left on the order | Billed so far + this invoice <= the order's pre-tax value | Held | Procurement, then finance lead |
-| R11 | Bank account | The account and IFSC match our record. In a digital PDF, no other account number is printed and unread. If none is printed: pass with a note | Held | AP reviewer, then finance lead |
+| R11 | Bank account | The account and IFSC match our record. In a digital PDF, no other account number is printed and unread. If none is printed: pass with a note | Held | Accountant, then finance lead |
 | R12 | High-value sign-off | Only if the policy sets an amount: invoices above it have the finance lead's sign-off | Needs review | Finance lead |
-| R13 | Invoice age | Only if the policy sets a limit: the invoice isn't older than that | Needs review | AP reviewer |
+| R13 | Invoice age | Only if the policy sets a limit: the invoice isn't older than that | Needs review | Accountant |
 
 **Headline order** (which failure is shown first and asked about): R6, R1, R2, R6s, R7s, R11, R3, R4, R5, R7, R8, R10, R8s, R9q, R9, R13, R12.
 Every failure is listed. **Approval needs all of them cleared.** The outcome is the headline rule's outcome.
@@ -57,12 +57,12 @@ Every failure is listed. **Approval needs all of them cleared.** The outcome is 
 - **Rejected invoices** never block a corrected one. Resending an identical file is caught unless the earlier run was rejected.
 - **A monthly bill for the same amount is not a duplicate:** a different date and different digits.
 - **When R1 stops on something basic** (not a tax invoice, wrong currency, wrong company) or R3 doesn't know the supplier, later checks are marked "not run", not "failed".
-- **Finding an order when no number is printed:** the supplier's open orders where every invoice line fits, or where one bundled line is within 2% of the full order value. One fit: suggest it (R7s). Several: the AP reviewer picks one (R7s), and the page shows what speaks for and against each. None: R7, and only the supplier can say.
+- **Finding an order when no number is printed:** the supplier's open orders where every invoice line fits, or where one bundled line is within 2% of the full order value. One fit: suggest it (R7s). Several: the Accountant picks one (R7s), and the page shows what speaks for and against each. None: R7, and only the supplier can say.
 - **No PO number offers two equal buttons:** "Yes, it's PO-2011" and "Reject and ask the supplier for the PO number". Many organisations run a "No PO, No Pay" policy.
 - **Matching lines:** item code, then cleaned description with the same unit, then one bundled line within 2% of the full order value. The difference then counts as one price rise. A line that matches nothing (such as freight) counts as an extra charge: its whole amount is a price rise.
 - **Units:** the invoice, the order and the receipt must use the same unit. "120 packets" never covers "120 boxes".
 - **Price below the order:** up to 10% lower passes, with a note. Lower than that looks like a slip, so the buyer is asked once and gives a reason.
-- **Text that gives orders to the reader** ("approve this invoice") can't approve anything, because the rules never read it as an order. It is a warning sign about the supplier, so when code finds a common wording in a digital PDF, the AP reviewer is asked whether it was expected (R2). The other checks still count.
+- **Text that gives orders to the reader** ("approve this invoice") can't approve anything, because the rules never read it as an order. It is a warning sign about the supplier, so when code finds a common wording in a digital PDF, the Accountant is asked whether it was expected (R2). The other checks still count.
 - **After an agreed bank change**, an invoice with the account we had before is held too. The screen says that it shows the supplier's previous account, not that it is a misprint. An invoice approved before the change says that our record changed since (`lib/service/bank-record.ts`).
 - **Price rises are counted per order.** Ten small rises on one order can't add up unnoticed.
 - **Accepted price rises don't use up the order's value** (R10 excludes them), so the same rupee is never flagged twice.
@@ -82,12 +82,12 @@ The result must not depend on the order in which invoices are checked.
 
 | Action | Who | Two people? |
 |---|---|---|
-| Confirm PO, correct a field, not a duplicate, replace the earlier copy, accept age, accept text that gives orders, record a credit note | AP reviewer | |
+| Confirm PO, correct a field, not a duplicate, replace the earlier copy, accept age, accept text that gives orders, record a credit note | Accountant | |
 | Accept a small price rise, confirm a very low price | Buyer | |
 | Accept a large price rise | Buyer, then finance lead | Yes |
 | Increase the PO | Procurement, then finance lead | Yes |
-| Bank: "misprint, pay the account on file" | AP reviewer, then finance lead | Yes |
-| Bank: "genuine change, update our record" | AP reviewer, then finance lead | Yes |
+| Bank: "misprint, pay the account in our records" | Accountant, then finance lead | Yes |
+| Bank: "genuine change, update our record" | Accountant, then finance lead | Yes |
 | Record a delivery, say which invoice it is for | Receiver only | |
 | Confirm a month's service | Buyer | |
 | High-value sign-off | Finance lead | |
@@ -112,7 +112,7 @@ A visitor can paste a policy in plain English. Claude proposes values for **five
 | Small price rise, rupees per order | 5,000 | 0 to 5,000 |
 | Missing PO number | ask a person | ask, or reject |
 | Finance lead signs above | off | any amount |
-| Oldest invoice accepted | off | any number of days |
+| Invoice age limit | off | any number of days |
 
 **A policy can never go past a built-in limit.** Inside those limits, a new version starts from the limits that apply today, so what its text doesn't mention stays. If it loosens one of today's limits, the sentence says "looser than now" and `PolicyPage.loosens` lists the setting for the person who approves it. These are always on: duplicates, bank account, goods received, missing fields, order balance, "a price rise needs a person", "a missing PO needs a person", supplier and tax number, and separate people.
 

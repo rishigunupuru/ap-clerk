@@ -1,5 +1,5 @@
 "use client";
-/** An invoice that asks for payment to an account we don't have on file. It is the same question as on the invoice's own page. */
+/** An invoice that asks for payment to an account we don't have in our records. It is the same question as on the invoice's own page. */
 import { useRef } from "react";
 import { QuestionBody } from "@/components/question/question-body";
 import { useTakeOver } from "@/components/question/use-take-over";

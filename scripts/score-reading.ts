@@ -91,6 +91,6 @@ function stoppedBy(invoice: Invoice, buyerGstin: string | null, ours: string | n
   const { check } = checkReading(invoice);
   if (check.status === "fail") return { stopped: true, why: check.sentence };
   if (!isValidGstin(invoice.reading.supplierGstin.value)) return { stopped: true, why: "The supplier's GSTIN fails its check digit." };
-  if (buyerGstin && buyerGstin !== ours) return { stopped: true, why: "The buyer's GSTIN isn't ours." };
+  if (buyerGstin && buyerGstin !== ours) return { stopped: true, why: "The buyer's tax number isn't ours." };
   return { stopped: false, why: check.sentence };
 }

@@ -55,5 +55,5 @@ function Proof({ proof: { kind, text } }: Pick<FieldRow, "proof">) {
 
 function howItWasRead({ readings, model, ms, costMicroUsd, source }: NonNullable<RunDetail["ai"]>): string {
   const times = `Read ${readings === 2 ? "twice" : "once"} by Claude (${model}) in ${formatSeconds(ms)}, for ${formatCost(costMicroUsd)}.`;
-  return source === "saved" ? `${times} This is a saved reading of the same file. Nothing was read live this time.` : times;
+  return source === "saved" ? `${times} This is a saved reading of the same file. The AI wasn't used this time.` : times;
 }

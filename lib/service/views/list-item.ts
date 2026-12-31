@@ -25,8 +25,8 @@ function shortSentence({ state, outcome, headline, headlineCheck, sentence, ques
   if (outcome === "approved") return isApprovedAtOnce ? "Everything matches. No one was asked." : `Approved after ${lastCause}.`;
   const { found, expected, atRisk } = headlineCheck ?? {};
   const orders = ordersToConfirm(question);
-  if (headline === "R7s" && orders.length === 1) return `No PO number is printed. Is this ${orders[0]}?`;
-  if (headline === "R7s" && orders.length > 1) return `No PO number is printed. ${orders.length} open orders fit.`;
+  if (headline === "R7s" && orders.length === 1) return `No order number (PO) is printed. Is this ${orders[0]}?`;
+  if (headline === "R7s" && orders.length > 1) return `No order number (PO) is printed. ${orders.length} open orders fit.`;
   if (headline === "R6" && found) return `${found.replace("Same as", "The same bill as")}.`;
   if (headline === "R10" && atRisk) return `This goes ${formatRupees(atRisk)} over the order value.`;
   if (headline === "R11" && found?.startsWith("Account ending ")) return `Bank account ends ${found.slice(-4)}, not ${expected!.slice(-4)}.`;

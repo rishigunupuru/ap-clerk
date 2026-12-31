@@ -51,7 +51,7 @@ function Measured({ scores }: { scores: ReadingScores }) {
       <div className="grid items-start gap-4">
         <Card>
           <CardHeader title={withMistakes.length === 0 ? "No mistakes to list" : "Every mistake"}
-            note={falseAlarms === 0 ? "Our checks stopped no invoice that was read correctly." : `Our checks also stopped ${count(falseAlarms, "invoice")} that ${falseAlarms === 1 ? "was" : "were"} read correctly.`} />
+            note={falseAlarms === 0 ? "No correctly read invoice was stopped. A GSTIN is an Indian tax number." : `Our checks also stopped ${count(falseAlarms, "invoice")} that ${falseAlarms === 1 ? "was" : "were"} read correctly.`} />
           {withMistakes.length > 0 && <MistakeTable invoices={withMistakes} />}
         </Card>
         <div className="grid items-start gap-4 xl:grid-cols-2">

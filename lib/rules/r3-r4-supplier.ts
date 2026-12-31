@@ -1,4 +1,4 @@
-/** R3: do we know and approve this supplier? R4: is the printed tax number valid and the one we have on file? */
+/** R3: do we know and approve this supplier? R4: is the printed tax number valid and the one we have in our records? */
 import { cleanNumber, isValidGstin } from "../text";
 import type { Vendor } from "../types";
 import type { Invoice } from "./invoice";

@@ -51,7 +51,7 @@ export function StepTracker({ stages, steps, outcome, stoppedAt = null, waitingF
     return {
       icon: (outcome && QUESTION_ICON[outcome]) ?? "alert",
       tone: outcome ? STATUS[outcome].tone : "held",
-      note: !isMain ? "Problem found" : waitingFor ? `Waiting for ${waitingFor}` : "Stopped here",
+      note: !isMain ? "Problem found" : outcome === "blocked" ? "Duplicate" : waitingFor ? `Waiting for ${waitingFor}` : "Stopped here",
       isMain,
     };
   }

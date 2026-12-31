@@ -11,10 +11,10 @@ after(() => browser.close());
 test("policy: read, tested on past invoices, approved by Farhan, and used for the next invoice", async () => {
   const visitor = await newVisitor(browser);
   await visitor.open("/policy");
-  await visitor.press("Read this policy");
+  await visitor.press("Have the AI read it");
   await visitor.see("Paste a policy first, or use the sample.");
   await visitor.press("Use the sample policy");
-  await visitor.press("Read this policy");
+  await visitor.press("Have the AI read it");
   await visitor.see("Version 2 is a draft, and nothing has changed yet.");
   for (const word of ["Applied", "Always on", "Refused", "Can't do this yet", "Unclear"]) await visitor.see(word);
   assert.equal(await visitor.main.getByRole("button", { name: "Approve version 2" }).isDisabled(), true, "it has to be tested first");
@@ -121,7 +121,7 @@ test("an order that waits for nothing says so, and has no delivery form", async 
     assert.equal(await visitor.main.getByLabel("You counted").count(), 0, number);
   }
   await visitor.open("/orders/PO-2011");
-  await visitor.see("No PO number is printed. Is this PO-2011?");
+  await visitor.see("No order number (PO) is printed. Is this PO-2011?");
   visitor.nothingElseWentWrong();
 });
 

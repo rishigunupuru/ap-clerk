@@ -59,7 +59,7 @@ it("sets money aside before asking, and records the real cost afterwards", async
   expect((await spentByPool()).public).toBe(12_000);
   expect(run).toMatchObject({ outcome: "approved", ai: { source: "live", readings: 1, costMicroUsd: 12_000, model: "stand-in" } });
   expect((await visitor.get<DashboardView>("/api/dashboard")).invoices.map((run) => run.costMicroUsd)).toEqual([12_000]);
-  expect(await visitor.get<SessionView>("/api/session")).toMatchObject({ pool: "public", liveReading: true, message: "You have 14 live readings left." });
+  expect(await visitor.get<SessionView>("/api/session")).toMatchObject({ pool: "public", liveReading: true, message: "You have 14 AI readings left." });
 });
 
 it("the stand-in for local tests can never be switched on at Vercel", async () => {
@@ -103,7 +103,7 @@ it.each([
 it("when the budget is used up, uploads are paused and nothing is asked", async () => {
   await usedUp();
   const visitor = new Visitor();
-  const message = "Live reading is paused, because this demo has used up its AI budget.";
+  const message = "AI reading is paused, because this demo has used up its budget.";
   expect(await visitor.get<SessionView>("/api/session")).toMatchObject({ liveReading: false, message });
   // Refused before the file is stored. Otherwise files that nobody can read would fill the database.
   expect(await visitor.refused("/api/runs", fileForm(await sampleFile("/samples/DF-2612.pdf")))).toEqual({ status: 503, message });
@@ -121,7 +121,7 @@ it("then an example uses its saved reading, and says so", async () => {
   const visitor = new Visitor();
   const [run] = await visitor.example("clean");
   expect(run).toMatchObject({ outcome: "approved", ai: { source: "saved", costMicroUsd: 0, model: "stand-in" } });
-  expect(run.stages[1].summary).toMatch(/^Live reading wasn't possible, so an earlier real reading of this same file was used\./);
+  expect(run.stages[1].summary).toMatch(/^AI reading wasn't possible, so an earlier real reading of this same file was used\./);
   expect((await visitor.get<SessionView>("/api/session")).message).toContain("The examples still work");
   // An example without a saved reading says that it is paused.
   expect((await visitor.example("bank"))[0]).toMatchObject({ state: "could_not_finish", errorMessage: expect.stringContaining("paused") });
@@ -144,8 +144,8 @@ it("one visitor gets 15 readings, and the last invoice still gets a clear messag
   const visitor = new Visitor();
   for (let i = 0; i < 15; i++) await reserve("public", visitor.id, 1_000);
   const [run] = await visitor.example("clean");
-  expect(run.errorMessage).toBe("You have used all your live readings.");
-  expect(await visitor.refused("/api/runs", fileForm(await sampleFile("/samples/DF-2612.pdf")))).toMatchObject({ status: 503, message: "You have used all your live readings." });
+  expect(run.errorMessage).toBe("You have used all your AI readings.");
+  expect(await visitor.refused("/api/runs", fileForm(await sampleFile("/samples/DF-2612.pdf")))).toMatchObject({ status: 503, message: "You have used all your AI readings." });
   expect((await new Visitor().example("clean"))[0].outcome, "others are not affected").toBe("approved");
 });
 
@@ -155,7 +155,7 @@ it("one visitor can't spend everyone's money: a big file is refused, and others 
   await reserve("public", visitor.id, 299_000);
   expect(await visitor.refused("/api/runs", fileForm(await sampleFile("/samples/DF-2612.pdf"))))
     .toEqual({ status: 503, message: "Your share of the AI budget is too small for this. Something shorter may still work." });
-  expect(await visitor.get<SessionView>("/api/session")).toMatchObject({ liveReading: false, message: "You have used all your live readings." });
+  expect(await visitor.get<SessionView>("/api/session")).toMatchObject({ liveReading: false, message: "You have used all your AI readings." });
   expect((await new Visitor().example("clean"))[0].outcome).toBe("approved");
 });
 

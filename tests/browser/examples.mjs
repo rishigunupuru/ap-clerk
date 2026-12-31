@@ -171,7 +171,7 @@ test("short: after a credit note, the top of the page shows the amount to pay be
 
 // ---------------------------------------------------------------- changed bank details
 
-test("bank, a misprint: Asha and Farhan agree, and the money goes to the account on file", async () => {
+test("bank, a misprint: Asha and Farhan agree, and the money goes to the account in our records", async () => {
   const visitor = await newVisitor(browser);
   await visitor.example(BANK);
   assert.match(await visitor.outcome("Held"), /account ending 0099\. Our record has the account ending 0022/);
@@ -186,8 +186,8 @@ test("bank, a misprint: Asha and Farhan agree, and the money goes to the account
   await visitor.see("Asha's reason: Called them. The old account is right.");
   await visitor.outcome("Held");
 
-  await visitor.secondPerson(/^Agree, pay the account on file/);
-  assert.match(await visitor.outcome("Approved"), /to the account on file ending 0022/);
+  await visitor.secondPerson(/^Agree, pay the account in our records/);
+  assert.match(await visitor.outcome("Approved"), /to the account in our records ending 0022/);
   visitor.nothingElseWentWrong();
 });
 
@@ -201,7 +201,7 @@ test("bank, a real change: our record is updated only after the second person ag
   assert.equal((await visitor.api(visitor.page.url().replace(/.*\/runs/, "/api/runs"))).vendor.bankAccountEnding, "0022");
 
   await visitor.secondPerson(/^Agree, change our record/);
-  assert.match(await visitor.outcome("Approved"), /to the account on file ending 0099/);
+  assert.match(await visitor.outcome("Approved"), /to the account in our records ending 0099/);
   visitor.nothingElseWentWrong();
 });
 
@@ -226,11 +226,11 @@ for (const place of ["order", "invoice"]) {
       if (place === "invoice") await visitor.open("/runs/start-delivery-3");
       await press(visitor.main.getByRole("button", { name: "Continue as Farhan" }));
       await visitor.see("Do you agree with Asha?");
-      if (how === "Enter twice") assert.equal(await focused(visitor), "This is not the bank account on file", "the keyboard goes to the headline, never to an answer");
+      if (how === "Enter twice") assert.equal(await focused(visitor), "This is not the bank account in our records", "the keyboard goes to the headline, never to an answer");
       await visitor.page.waitForTimeout(1000);
       assert.equal((await visitor.api("/api/runs/start-delivery-3")).outcome, "held");
 
-      await visitor.press(/^Agree, pay the account on file/);
+      await visitor.press(/^Agree, pay the account in our records/);
       await visitor.see(/^Payment goes to the account ending 0022|^₹2,52,000 is approved against PO-2015/);
       assert.equal((await visitor.api("/api/runs/start-delivery-3")).outcome, "approved", "pressing it on purpose works");
       visitor.nothingElseWentWrong();
@@ -299,7 +299,7 @@ test("the buttons lead through all seven examples", async () => {
   await visitor.see("Three invoices read and checked at the same time");
   // Two examples end on the page of their order.
   await askFarhan(visitor);
-  await visitor.secondPerson(/^Agree, pay the account on file/);
+  await visitor.secondPerson(/^Agree, pay the account in our records/);
   await visitor.press("Next example: a bill sent twice");
   await visitor.page.waitForURL("**/runs/*");
   await visitor.open("/orders/PO-2004");

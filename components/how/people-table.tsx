@@ -17,7 +17,7 @@ const WORDS: Partial<Record<ActionType, string>> = {
   assign_delivery: "Say which invoice a delivery is for",
   confirm_service: "Confirm a month's service",
   raise_po: "Increase a purchase order",
-  bank_misprint: "Pay the bank account on file when the invoice shows another",
+  bank_misprint: "Pay the bank account in our records when the invoice shows another",
   bank_genuine: "Change a supplier's bank account",
   finance_signoff: "Sign off an invoice above the policy's amount",
 };

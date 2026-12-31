@@ -14,7 +14,7 @@ const sample = (name) => readFile(new URL(`../../public/samples/${name}`, import
 async function choose(visitor, name, mimeType, buffer) {
   await visitor.open("/");
   await visitor.press("Upload an invoice");
-  await visitor.see(/You have \d+ live readings left/);
+  await visitor.see(/You have \d+ AI readings left/);
   await visitor.main.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer });
 }
 

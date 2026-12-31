@@ -61,7 +61,7 @@ const WHAT_IT_DOES: Record<StageKey, string> = {
   check_reading: "Do the sums add up? Are the copied words really there?",
   vendor: "Do we know the supplier? Is the tax right? Have we had this bill before?",
   match: "Does it match the order, the price and what arrived?",
-  payment: "Is the bank account the one on file?",
+  payment: "Is the bank account the one in our records?",
   decide: "One outcome. If something is wrong, one question for the right person. Some answers need a second person.",
 };
 

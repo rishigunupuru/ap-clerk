@@ -34,7 +34,7 @@ export function ChangeCard({ title, order, changes, notes, isPreview, plays }: C
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader title={title} end={`${invoicesInWords(changes.length)}, ${formatRupees(total)}`} />
+      <CardHeader title={title} end={`${invoicesInWords(changes.length)}, ${formatRupees(total)} with tax`} />
       <div className="grid gap-2 px-4 pb-4 max-sm:gap-4">
         <BarRow tall name={isPreview ? "Now" : "Before"} note={notes.before} total={total} parts={partsOf(shown, "before")} />
         <BarRow tall name={isPreview ? "After" : "Now"} note={notes.after} total={total} parts={partsOf(shown, "after")} />

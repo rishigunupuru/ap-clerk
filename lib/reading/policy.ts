@@ -33,7 +33,7 @@ const ALWAYS_ON = "This check is always on";
 /** Why an exception to a check is refused. The prompt explains the same checks to Claude. */
 const REFUSALS = {
   duplicates: "The same invoice is never approved twice",
-  bank_account: "Money only goes to the bank account on file",
+  bank_account: "Money only goes to the bank account in our records",
   received: "Goods must arrive first",
   order_value: "An invoice can't go over its order",
   supplier_and_tax: "The supplier, its tax number and the GST are always checked",

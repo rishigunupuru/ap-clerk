@@ -170,13 +170,13 @@ it("a buyer can confirm extra work in a month that was already confirmed", async
   expect((await visitor.act(extra.id, confirm)).run.outcome).toBe("approved");
 });
 
-it("the AP reviewer records a credit note, although the question is for the receiver", async () => {
+it("the Accountant records a credit note, although the question is for the receiver", async () => {
   const visitor = new Visitor();
   const run = await send(visitor, "N5");
   await visitor.deliver(delivery("PO-2004", 15, { rejectedQty: 5 }));
   const { run: done } = await visitor.act(run.id, { type: "credit_note", number: "NOS/CN/12", lineNo: 1, qty: 5 });
   expect(done).toMatchObject({ outcome: "approved", decision: { ledger: { billed: [{ lineNo: 1, qty: 95 }] } } });
-  expect(done.timeline.find((item) => item.whoKind === "person" && item.text.includes("credit"))?.who).toBe("Asha, AP reviewer");
+  expect(done.timeline.find((item) => item.whoKind === "person" && item.text.includes("credit"))?.who).toBe("Asha, Accountant");
 });
 
 it("goods that never came can be settled with a credit note for exactly what is missing", async () => {

@@ -20,7 +20,7 @@ export function InvoicesCard({ order }: { order: OrderView }) {
   const isGoods = order.kind === "goods";
   return (
     <Card aria-label="Invoices on this order" className="overflow-hidden">
-      <CardHeader title="Invoices on this order" end={invoices.length > 0 ? `${invoicesInWords(invoices.length)}, ${formatRupees(total)}` : toConfirm.length > 0 && `${invoicesInWords(toConfirm.length)} to confirm`} />
+      <CardHeader title="Invoices on this order" end={invoices.length > 0 ? `${invoicesInWords(invoices.length)}, ${formatRupees(total)} with tax` : toConfirm.length > 0 && `${invoicesInWords(toConfirm.length)} to confirm`} />
       <Table label="Invoices on this order"
         head={<><Th>Invoice</Th>{isGoods && <Th number>{capitalised(unitName(order.lines))}</Th>}<Th number>Amount</Th><Th className="md:pl-6">What happened</Th><Th>Waiting for</Th><Th>Status and steps</Th></>}>
         {invoices.map((invoice) => <InvoiceRow key={invoice.id} invoice={invoice} isGoods={isGoods} />)}

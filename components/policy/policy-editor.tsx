@@ -34,7 +34,7 @@ export function PolicyEditor({ sample, startText, busy, onRead, onCancel }: Poli
         <TextArea label="Policy in plain English" hint="Up to 40 sentences. Nothing changes until a different person approves it." rows={11} maxLength={6000}
           error={isMissing ? "Paste a policy first, or use the sample." : null} value={text} onChange={(event) => setText(event.target.value)} />
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button type="submit" tone="primary" loading={busy === "draft"} disabled={busy !== null}>Read this policy</Button>
+          <Button type="submit" tone="primary" loading={busy === "draft"} disabled={busy !== null}>Have the AI read it</Button>
           {onCancel && <Button disabled={busy !== null} onClick={onCancel}>Cancel</Button>}
           <p role="status" className="text-xs text-ink-faint">{busy === "draft" && "Claude is sorting the sentences. This can take a few seconds."}</p>
         </div>

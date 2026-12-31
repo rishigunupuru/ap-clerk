@@ -17,19 +17,19 @@ describe("bank details need two different people", () => {
   test("the first question says which number to call: ours, not the one on the invoice", () => {
     const { decision } = changedBank();
     expect(decision.question).toMatchObject({ role: "ap_reviewer", personId: "asha" });
-    expect(decision.question!.text).toContain("040-5550-0222, the number we have on file");
-    expect(labels(decision)).toEqual(["Misprint: pay the account on file, ending 0022", "They changed banks: update our record", "They didn't send this: reject as suspected fraud"]);
+    expect(decision.question!.text).toContain("040-5550-0222, the number we have in our records");
+    expect(labels(decision)).toEqual(["Misprint: pay the account in our records, ending 0022", "They changed banks: update our record", "They didn't send this: reject as suspected fraud"]);
   });
 
-  test("a misprint: the second person is told who agreed first, and payment goes to the account on file", () => {
+  test("a misprint: the second person is told who agreed first, and payment goes to the account in our records", () => {
     const { ws, invoice } = changedBank();
     const waiting = ws.act(invoice, "asha", { type: "bank_misprint", reason: "called them" });
     expect(waiting).toMatchObject({ outcome: "held", question: { rule: "R11", role: "finance_lead", personId: "farhan" } });
     expect(waiting.question!.text).toBe('Asha says it\'s a misprint ("called them"). Do you agree?');
     const approved = ws.act(invoice, "farhan", { type: "bank_misprint" });
     expect(approved.outcome).toBe("approved");
-    expect(approved.sentence).toContain("to the account on file ending 0022");
-    expect(ruleOf(approved, "R11").sentence).toContain("Payment goes to the account on file, ending 0022.");
+    expect(approved.sentence).toContain("to the account in our records ending 0022");
+    expect(ruleOf(approved, "R11").sentence).toContain("Payment goes to the account in our records, ending 0022.");
   });
 
   test("a genuine change is approved only after our record is updated", () => {
@@ -47,9 +47,9 @@ describe("bank details need two different people", () => {
     ws.deliver("PO-2015", 4000);
     const old = ws.receive(invoiceFor(ws.order("PO-2015"), { number: "SBP-801", qty: 4000 }, { bankAccount: field("50200022200022") }));
     expect(old).toMatchObject({ outcome: "held", failed: ["R11"], sentence: "The invoice shows Sri Balaji Packaging's previous account, ending 0022. Our record now has the account ending 0099." });
-    expect(labels(old)).toEqual(["Previous account: pay the one on file, ending 0099", "They still use it: change our record back", "They didn't send this: reject as suspected fraud"]);
+    expect(labels(old)).toEqual(["Previous account: pay the one in our records, ending 0099", "They still use it: change our record back", "They didn't send this: reject as suspected fraud"]);
     const waiting = ws.act(old.invoice, "asha", { type: "bank_misprint", reason: "called them" });
-    expect(waiting.question!.text).toBe('Asha says to pay the account on file, not the previous one ("called them"). Do you agree?');
+    expect(waiting.question!.text).toBe('Asha says to pay the account in our records, not the previous one ("called them"). Do you agree?');
     const approved = ws.act(old.invoice, "farhan", { type: "bank_misprint" });
     expect(approved.outcome).toBe("approved");
     expect(approved.checks.map((check) => check.sentence).join(" ")).not.toMatch(/misprint/i);
@@ -195,7 +195,7 @@ describe("corrections settle a doubtful reading", () => {
     expect(ws.check(other).headline).toBe("R9q");
   });
 
-  test("only the AP reviewer's correction counts, and an empty one does nothing", () => {
+  test("only the Accountant's correction counts, and an empty one does nothing", () => {
     const ws = new Workspace();
     const { invoice } = ws.receive(invoiceFor(ws.order("PO-2001"), { number: null, qty: 120 }));
     expect(ws.act(invoice, "ravi", { type: "correct_field", field: "invoiceNumber", value: "DF/2612" }).headline).toBe("R1");

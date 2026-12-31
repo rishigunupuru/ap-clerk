@@ -37,7 +37,7 @@ export function DeliveryForm({ order, delivery, waiting, takesFocus }: DeliveryF
   return (
     <div ref={takesFocus ? focusOnMount : null} tabIndex={-1} className="outline-none">
       <DecisionCard tone="held" icon="package" strip={`For ${personInWords(receiver)}`} stripEnd={waiting && `${waiting} waiting`} title="Record a delivery">
-        <p className="mt-1 text-ink-soft">The challan is only the supplier&apos;s claim. Count the {unitName(order.lines)} yourself: invoices are approved on your count.</p>
+        <p className="mt-1 text-ink-soft">The delivery note (challan) is only the supplier&apos;s claim. Count the {unitName(order.lines)} yourself: invoices are approved on your count.</p>
         <form onSubmit={submit} noValidate className="mt-4 grid gap-4">
           <div className="grid grid-cols-2 gap-3">
             <TextInput label="Challan number" maxLength={40} autoComplete="off" value={draft.challanNo} onChange={(event) => changeDraft({ ...draft, challanNo: event.target.value })} />

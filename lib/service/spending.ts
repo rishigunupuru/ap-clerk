@@ -6,8 +6,8 @@ import type { AiUsage } from "../types";
 import { ServiceError } from "./errors";
 
 export const PAUSED: Record<Refusal, string> = {
-  pool_limit: "Live reading is paused, because this demo has used up its AI budget.",
-  visitor_limit: "You have used all your live readings.",
+  pool_limit: "AI reading is paused, because this demo has used up its budget.",
+  visitor_limit: "You have used all your AI readings.",
   visitor_cost: "Your share of the AI budget is too small for this. Something shorter may still work.",
 };
 

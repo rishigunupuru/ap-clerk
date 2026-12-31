@@ -38,7 +38,7 @@ function GoodsBars({ line }: { line: OrderStripLine }) {
       thisInvoice={thisInvoice}
       limit={accepted}
       // What arrived may be used up by earlier invoices, for example when a bill is sent twice.
-      words={{ covered: "all received", over: billedBefore > 0 ? "more than are left to bill" : "more than were received" }}
+      words={{ covered: "all received", over: billedBefore > 0 ? "too many" : "more than were received" }}
       note={rejected > 0 ? `${countOf(rejected, line)} arrived but weren't accepted.` : undefined}
     />
   );

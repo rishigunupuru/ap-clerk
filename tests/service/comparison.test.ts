@@ -133,7 +133,7 @@ it("the page of a duplicate names the original and the day it was approved", asy
   expect(run.checks.filter((check) => !later.includes(check)).map((check) => check.result)).not.toContain("Not needed");
 });
 
-it("the AP reviewer picks one of several orders through the API", async () => {
+it("the Accountant picks one of several orders through the API", async () => {
   const visitor = new Visitor();
   const asked = await visitor.upload(await drawInvoice(CHAIRS_WITHOUT_PO));
   expect(asked).toMatchObject({ outcome: "needs_review", acting: { name: "Asha" }, decision: { headline: "R7s" } });

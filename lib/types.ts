@@ -193,7 +193,7 @@ export interface Person {
   id: string;
   name: string;
   role: Role;
-  /** Shown in the interface, e.g. "AP reviewer". */
+  /** Shown in the interface, e.g. "Accountant". */
   title: string;
 }
 

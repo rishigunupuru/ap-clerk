@@ -72,7 +72,7 @@ test("a score is rounded down, so 100% always means every one", () => {
 
 test("the screen names every setting", () => {
   expect(SETTINGS.map((setting) => setting.key).sort()).toEqual(Object.keys(DEFAULT_SETTINGS).sort());
-  expect(SETTINGS.map((setting) => setting.value(DEFAULT_SETTINGS))).toEqual(["Up to 2%", "Up to ₹5,000", "Ask a person", "Not needed", "No limit"]);
+  expect(SETTINGS.map((setting) => setting.value(DEFAULT_SETTINGS))).toEqual(["Up to 2%", "Up to ₹5,000", "Ask a person", "Not set", "No limit"]);
 });
 
 test("How it works shows every rule once", () => {

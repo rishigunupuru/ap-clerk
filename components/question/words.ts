@@ -35,9 +35,9 @@ export function asHeadline(sentence: string): string {
 export function questionTitle({ decision, sentence, suggestedOrders, firstApproval }: RunDetail): string {
   const rule = decision?.question?.rule;
   const { atRisk, found } = decision?.checks.find((check) => check.rule === rule) ?? {};
-  if (suggestedOrders.length === 1) return `No PO number is printed. Is this ${suggestedOrders[0].number}?`;
-  if (suggestedOrders.length > 1) return "No PO number is printed. Which order is this for?";
-  if (rule === "R11") return found?.startsWith("Account") ? "This is not the bank account on file" : "The bank details don't match our record";
+  if (suggestedOrders.length === 1) return `No order number (PO) is printed. Is this ${suggestedOrders[0].number}?`;
+  if (suggestedOrders.length > 1) return "No order number (PO) is printed. Which order is this for?";
+  if (rule === "R11") return found?.startsWith("Account") ? "This is not the bank account in our records" : "The bank details don't match our record";
   if (rule === "R10" && atRisk) return `This is ${formatRupees(atRisk)} more than the order has left`;
   // For the second person, the sentence goes on with what the first one said. The question under the headline says that too.
   return asHeadline(firstApproval ? sentence.split(` ${firstApproval.person.name} `)[0] : sentence);
@@ -48,7 +48,7 @@ export function questionText({ decision, sentence }: RunDetail): string {
   return decision?.question?.text.replace(sentence, "").trim() ?? "";
 }
 
-/** "Misprint: pay the account on file" becomes a card called "Misprint" with a line under it. */
+/** "Misprint: pay the account in our records" becomes a card called "Misprint" with a line under it. */
 export function cardFor({ label }: Pick<Choice, "label">): { value: string; label: string; note?: string } {
   const [short, note] = label.split(": ");
   return { value: label, label: short, note: note && note[0].toUpperCase() + note.slice(1) };

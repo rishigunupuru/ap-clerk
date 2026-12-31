@@ -83,7 +83,7 @@ export function PolicyScreen() {
               <CardHeader title={`Version ${shown.version}, sentence by sentence`} note={summary}
                 end={<Button size="small" icon="pencil" className="max-sm:mt-1.5" disabled={busy !== null} onClick={() => setIsWriting(true)}>Change the text</Button>} />
               {shown.aiSource === "saved" && (
-                <p className="border-t border-rule px-4 py-3 text-ink-soft">Live reading was paused, so this is a saved reading: Claude&apos;s real answer from earlier, for the same sample policy.</p>
+                <p className="border-t border-rule px-4 py-3 text-ink-soft">AI reading was paused, so this is a saved reading: Claude&apos;s real answer from earlier, for the same sample policy.</p>
               )}
               <SentenceTable sentences={shown.sentences} />
             </Card>

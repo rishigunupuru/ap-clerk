@@ -30,7 +30,7 @@ export function CardHeader({ title, note, end }: CardHeaderProps) {
 interface DecisionCardProps {
   tone: Tone;
   icon: IconName;
-  /** The coloured strip on top, e.g. "One question for Asha, AP reviewer". */
+  /** The coloured strip on top, e.g. "One question for Asha, Accountant". */
   strip: string;
   stripEnd?: ReactNode;
   /** The headline: the question or the result. */

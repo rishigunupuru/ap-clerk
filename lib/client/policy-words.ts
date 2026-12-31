@@ -12,6 +12,6 @@ export const SETTINGS: SettingWords[] = [
   { key: "smallPriceRisePct", name: "Price rise that needs only one person", value: (s) => (s.smallPriceRisePct === 0 ? "None" : `Up to ${s.smallPriceRisePct}%`) },
   { key: "smallPriceRisePerPo", name: "Total of those price rises on one order", value: (s) => (s.smallPriceRisePerPo === 0 ? "None" : `Up to ${formatRupees(s.smallPriceRisePerPo)}`) },
   { key: "missingPo", name: "Invoice with no PO number", value: (s) => (s.missingPo === "ask" ? "Ask a person" : "Reject it") },
-  { key: "financeSignoffAbove", name: "Finance lead also signs", value: (s) => (s.financeSignoffAbove === null ? "Not needed" : `Above ${formatRupees(s.financeSignoffAbove)}`) },
-  { key: "maxInvoiceAgeDays", name: "Oldest invoice accepted", value: (s) => (s.maxInvoiceAgeDays === null ? "No limit" : `${s.maxInvoiceAgeDays} days`) },
+  { key: "financeSignoffAbove", name: "Finance lead signs", value: (s) => (s.financeSignoffAbove === null ? "Not set" : `Above ${formatRupees(s.financeSignoffAbove)}`) },
+  { key: "maxInvoiceAgeDays", name: "Invoice age limit", value: (s) => (s.maxInvoiceAgeDays === null ? "No limit" : `${s.maxInvoiceAgeDays} days`) },
 ];

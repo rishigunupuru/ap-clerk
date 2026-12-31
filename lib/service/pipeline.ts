@@ -67,5 +67,5 @@ function messageFor(error: unknown): string {
 }
 
 function describe({ source, quality }: ReadResult): string {
-  return source === "saved" ? "Live reading wasn't possible, so an earlier real reading of this same file was used" : howItWasRead(quality);
+  return source === "saved" ? "AI reading wasn't possible, so an earlier real reading of this same file was used" : howItWasRead(quality);
 }

@@ -107,7 +107,7 @@ function factsAbout(order: OrderView) {
     { label: "Supplier", value: shortName(order.vendorName) },
     ...(order.kind === "goods" ? [{ label: "Ordered", value: ordered }] : []),
     { label: "Before tax", value: formatRupees(order.value) },
-    { label: "Raised", value: formatDate(order.createdOn) },
+    { label: "Dated", value: formatDate(order.createdOn) },
     ...(order.status === "closed" ? [{ label: "Status", value: "Closed" }] : []),
   ];
 }

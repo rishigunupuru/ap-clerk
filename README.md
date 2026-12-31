@@ -9,7 +9,7 @@
 ## What to try first
 
 1. **A messy scan with no PO number.** It works out which order the invoice belongs to, says why, and asks a person to confirm.
-2. **One delivery, three invoices.** Record 10,000 cartons. Two invoices are then approved with no further question. The third stays held, because its bank account isn't the one on file.
+2. **One delivery, three invoices.** Record 10,000 cartons. Two invoices are then approved with no further question. The third stays held, because its bank account isn't the one in our records.
 3. **Try to fool it:** change a price, swap the bank account or hide an instruction in the PDF. You can also upload your own invoice. It's read live, then stopped if it isn't addressed to the demo company. The upload window has a sample that is approved.
 
 ## How it works

@@ -57,7 +57,7 @@ function UploadForm() {
       {!isPaused && (
         <>
           <p className="text-ink-soft">
-            Your file is read live. To be approved, an invoice must be addressed to Aurora Labs, our demo company, and match one of its orders. Anything else is stopped, with the reason.
+            The AI reads your file. To be approved, an invoice must be addressed to Aurora Labs, our demo company, and match one of its orders. Anything else is stopped, with the reason.
           </p>
           <p className="text-ink-soft">
             No invoice at hand? <a href={SAMPLE_TO_UPLOAD.path} download={SAMPLE_TO_UPLOAD.name} className="font-medium text-accent underline underline-offset-3">Download a sample that matches</a>, then choose it here.

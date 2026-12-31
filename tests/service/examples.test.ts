@@ -32,9 +32,9 @@ it("messy: finds the order, a person confirms it, and it is approved", async () 
     "Read 1 page twice, because it is a scan. 1 line, ₹89,680 in total.",
     "Two readings of this scan agree on the key fields, and the sums add up to ₹89,680.",
     "Nimbus Office Systems Pvt Ltd is an approved supplier.",
-    "No PO number is printed. PO-2011 (Furniture for the meeting room) is the only open order that fits.",
+    "No order number (PO) is printed. PO-2011 (Furniture for the meeting room) is the only open order that fits.",
     "The bank account matches our record (ending 0033).",
-    "Needs review. Asha, AP reviewer, is asked next.",
+    "Needs review. Asha, Accountant, is asked next.",
   ]);
 
   const { run, alsoChanged } = await visitor.act(id, { type: "confirm_po", poNumber: "PO-2011" });
@@ -44,7 +44,7 @@ it("messy: finds the order, a person confirms it, and it is approved", async () 
   expect(run.attempts.map((attempt) => [attempt.n, attempt.trigger, attempt.outcome]))
     .toEqual([[1, "The invoice arrived", "needs_review"], [2, "Asha confirmed the order is PO-2011", "approved"]]);
   expect(run.timeline.map((item) => [item.whoKind, item.who])).toEqual([
-    ["system", "AP Clerk"], ["ai", "Claude"], ["rule", "Missing PO number"], ["person", "Asha, AP reviewer"], ["rule", "All checks"],
+    ["system", "AP Clerk"], ["ai", "Claude"], ["rule", "Missing PO number"], ["person", "Asha, Accountant"], ["rule", "All checks"],
   ]);
   expect(alsoChanged).toEqual([]);
 });
@@ -89,7 +89,7 @@ it("delivery: one truck, three invoices, and the preview promises exactly what s
   const first = await visitor.act(third, { type: "bank_misprint", reason: "Called them, it is a typing mistake" });
   expect(first.run).toMatchObject({
     outcome: "held", acting: { name: "Farhan" },
-    firstApproval: { person: { name: "Asha" }, actionLabel: "Pay the account on file", reason: "Called them, it is a typing mistake" },
+    firstApproval: { person: { name: "Asha" }, actionLabel: "Pay the account in our records", reason: "Called them, it is a typing mistake" },
   });
   const second = await visitor.act(third, { type: "bank_misprint" });
   expect(second.run).toMatchObject({ outcome: "approved", firstApproval: null, vendor: { bankAccountEnding: "0022" } });

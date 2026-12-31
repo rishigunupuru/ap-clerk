@@ -86,7 +86,7 @@ test("harmless differences in writing are still approved, 200 random invoices", 
   }
 });
 
-test("the AP reviewer can't push a harmful invoice through alone, whatever they press", () => {
+test("the Accountant can't push a harmful invoice through alone, whatever they press", () => {
   const random = seededRandom(11);
   for (const kind of ["price up", "wrong GST rate", "wrong unit", "changed bank", "changed IFSC", "big round-off", "unconfirmed month", "repeated number written differently"]) {
     const start = goodInvoice(random);
@@ -210,7 +210,7 @@ test("every stopped invoice has a question for the right person, with a way out"
     expect(question!.choices.some((choice) => choice.action.type === "reject")).toBe(true);
     for (const { action } of question!.choices) {
       const roles = ROLES_FOR[action.type];
-      // The one exception: the receiver sees the credit note button, which the AP reviewer records.
+      // The one exception: the receiver sees the credit note button, which the Accountant records.
       expect(roles === "anyone" || roles.includes(question!.role) || action.type === "credit_note", `${headline} ${action.type}`).toBe(true);
     }
   }

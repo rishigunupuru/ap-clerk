@@ -115,7 +115,7 @@ function outcomeOf(headline: RuleId, facts: Facts): Decision["outcome"] {
 }
 
 function describeApproval({ vendor }: Invoice, match: OrderMatch | null, bill: Bill | null): string {
-  return `${formatRupees(bill?.total ?? 0)} to ${vendor?.name} is approved for payment against ${match?.order.number}, to the account on file ${ending(vendor?.bankAccount ?? "")}.`;
+  return `${formatRupees(bill?.total ?? 0)} to ${vendor?.name} is approved for payment against ${match?.order.number}, to the account in our records ${ending(vendor?.bankAccount ?? "")}.`;
 }
 
 function describeRejection(rejection: HumanDecision): string {

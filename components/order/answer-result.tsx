@@ -52,7 +52,7 @@ function whatItMeans(action: Action, run: RunDetail): { title: string; text: str
   const invoiceSays = run.reading?.bankAccount.value?.slice(-4);
   if (run.outcome !== "approved" && run.outcome !== "rejected") return { title: "Your answer is recorded", text: `Something else is still open. ${run.sentence}` };
   switch (action.type) {
-    case "bank_misprint": return { title: `Payment goes to the account ending ${onFile}`, text: `${both} agree to pay the account on file, not the one on the invoice. A person still releases the payment.` };
+    case "bank_misprint": return { title: `Payment goes to the account ending ${onFile}`, text: `${both} agree to pay the account in our records, not the one on the invoice. A person still releases the payment.` };
     case "bank_genuine": return { title: `Our record now ends ${onFile}`, text: `${both} agree that the supplier changed banks. A person still releases the payment.` };
     case "reject": return { title: "Rejected as suspected fraud", text: `Nothing goes to the account ending ${invoiceSays}. Our record still ends ${onFile}.` };
     case "assign_delivery": return { title: `Delivery ${action.grn} came with this invoice`, text: "A person still releases the payment." };

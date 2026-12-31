@@ -103,12 +103,12 @@ test("while live reading is paused, uploads are off and the window says why", as
   const visitor = await newVisitor(browser);
   await visitor.page.route("**/api/session", async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), liveReading: false, readingsLeft: 0, message: "Live reading is paused. The examples still work." } });
+    await route.fulfill({ response, json: { ...(await response.json()), liveReading: false, readingsLeft: 0, message: "AI reading is paused. The examples still work." } });
   });
   await visitor.open("/");
   await visitor.press("Upload an invoice");
   await visitor.see("Uploads are paused");
-  await visitor.see("Live reading is paused. The examples still work.");
+  await visitor.see("AI reading is paused. The examples still work.");
   assert.equal(await visitor.main.locator('input[type="file"]').isDisabled(), true);
   visitor.nothingElseWentWrong();
 });

@@ -51,7 +51,7 @@ test("doubts and corrections are shown instead of a tick", () => {
   const quality = { ...scan.quality!, disagreements: [{ field: "total" as const, first: "₹89,680", second: "₹89,630" }] };
   expect(proofs({ ...scan, quality }).total).toBe("Differ: ₹89,680 and ₹89,630");
 
-  const timeline = [{ id: "1", at: "", whoKind: "person" as const, who: "Asha, AP reviewer", text: "Corrected the total to 89,680." }];
+  const timeline = [{ id: "1", at: "", whoKind: "person" as const, who: "Asha, Accountant", text: "Corrected the total to 89,680." }];
   expect(proofs({ ...scan, timeline }).total).toBe("Typed by Asha");
 });
 
@@ -62,7 +62,7 @@ test("headlines are short, and the question under them doesn't repeat the reason
   expect(questionText(run)).toBe("Has the rest arrived?");
   expect(asHeadline("One. Two.")).toBe("One. Two.");
   expect([midSentence("PO number"), midSentence("Bank account")]).toEqual(["PO number", "bank account"]);
-  expect([who({ name: "Farhan", title: "Finance lead" }), who({ name: "Asha", title: "AP reviewer" })]).toEqual(["Farhan, finance lead", "Asha, AP reviewer"]);
+  expect([who({ name: "Farhan", title: "Finance lead" }), who({ name: "Asha", title: "Accountant" })]).toEqual(["Farhan, finance lead", "Asha, accountant"]);
 });
 
 test("an answer asks for typing only when something is missing", () => {

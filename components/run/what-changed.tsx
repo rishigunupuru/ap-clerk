@@ -24,7 +24,7 @@ export function WhatChanged({ run, moved }: { run: RunDetail; moved: ChangedRun[
           <span>
             {solved && `Solved: ${solved}. `}
             {added && `New problem: ${added}. `}
-            {after.outcome === "rejected" ? "The invoice is closed." : "Only the rules ran again, on the saved reading."}
+            {after.outcome === "rejected" ? "The invoice is closed." : "It was checked again, without AI."}
           </span>
         </span>
       </Banner>

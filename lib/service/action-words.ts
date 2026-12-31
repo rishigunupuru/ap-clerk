@@ -19,7 +19,7 @@ export function whatTheyDid(action: Action): string {
     case "raise_po": return `agreed to raise the order by ${formatRupees(action.amount)}`;
     case "not_duplicate": return "confirmed this is a separate invoice";
     case "replace_earlier": return "chose this copy and rejected the earlier one";
-    case "bank_misprint": return "chose to pay the account on file";
+    case "bank_misprint": return "chose to pay the account in our records";
     case "bank_genuine": return "confirmed the supplier changed banks";
     case "confirm_service": return `confirmed work worth ${formatRupees(action.amount)} for ${monthName(action.month)}`;
     case "finance_signoff": return "signed off the amount";
@@ -41,7 +41,7 @@ export function buttonWords(action: Action): string {
     case "accept_price": return "Accept the higher price";
     case "raise_po": return `Raise the order by ${formatRupees(action.amount)}`;
     case "bank_genuine": return "They changed banks: update our record";
-    default: return "Pay the account on file";
+    default: return "Pay the account in our records";
   }
 }
 

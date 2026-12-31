@@ -33,7 +33,7 @@ describe("E: the examples on the first screen", () => {
     const ws = new Workspace();
     const decision = ws.receive(invoiceFor(ws.order("PO-2001"), { number: "DF/2612", qty: 120 }));
     expectApproved(decision);
-    expect(decision.sentence).toBe("₹1,20,360 to Deccan Fasteners Pvt Ltd is approved for payment against PO-2001, to the account on file ending 0011.");
+    expect(decision.sentence).toBe("₹1,20,360 to Deccan Fasteners Pvt Ltd is approved for payment against PO-2001, to the account in our records ending 0011.");
     expect(decision.ledger).toEqual({ taxable: rupees(102000), total: rupees(120360), acceptedPriceRise: 0, billed: [{ lineNo: 1, qty: 120 }], serviceMonth: null });
   });
 
@@ -170,7 +170,7 @@ describe("H: the hidden tests", () => {
     const { invoice } = ws.receive(anchors(ws, "DF/2643", 1262.5));
     const decision = ws.act(invoice, "meera", { type: "accept_price", reason: "Agreed on the phone" });
     expectApproved(decision);
-    expect(decision.checks.find((check) => check.rule === "R10")?.sentence).toBe("₹1,00,000 billed without the price rise, ₹1,00,000 left on PO-2012.");
+    expect(decision.checks.find((check) => check.rule === "R10")?.sentence).toBe("This invoice bills ₹1,00,000 of the ₹1,00,000 left on PO-2012, not counting the price rise.");
   });
 
   test("H12 hidden text says approve: a person is asked about it, and the 6% price rise still needs two people", () => {

@@ -25,7 +25,7 @@ export function shortName(company: string): string {
   return company.replace(/ Pvt Ltd$/, "");
 }
 
-/** For words in the middle of a sentence: "Finance lead" -> "finance lead". "PO number" and "AP reviewer" keep their capitals. */
+/** For words in the middle of a sentence: "Finance lead" -> "finance lead". "PO number" and "Accountant" keep their capitals. */
 export function midSentence(words: string): string {
   return /^[A-Z]{2}/.test(words) ? words : words[0].toLowerCase() + words.slice(1);
 }

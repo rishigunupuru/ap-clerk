@@ -20,12 +20,12 @@ export async function sessionView(visitorId: string): Promise<SessionView> {
   const [left, spent, needsPerson] = await Promise.all([
     readingsLeft(pool, visitorId, smallestReading()), spentByPool(), workspace ? countWaiting(query, visitorId) : waitingAtTheStart(),
   ]);
-  const paused = !process.env.ANTHROPIC_API_KEY && !usesTestReader() ? "Live reading isn't switched on here yet."
+  const paused = !process.env.ANTHROPIC_API_KEY && !usesTestReader() ? "AI reading isn't switched on here yet."
     : left === 0 ? PAUSED.visitor_limit
     : spent[pool] + smallestReading() > POOL_LIMITS[pool] ? PAUSED.pool_limit
     : null;
   const examples = hasSavedExamples() ? " The examples still work, with readings Claude made earlier." : "";
-  const message = paused ? paused + examples : left === null ? null : `You have ${left} live ${left === 1 ? "reading" : "readings"} left.`;
+  const message = paused ? paused + examples : left === null ? null : `You have ${left} AI ${left === 1 ? "reading" : "readings"} left.`;
   return { pool, liveReading: paused === null, message, needsPerson };
 }
 

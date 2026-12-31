@@ -12,7 +12,7 @@ setUpTestDatabase("policies");
 const strict: NewPolicy = {
   settings: { ...DEFAULT_SETTINGS, smallPriceRisePct: 1, maxInvoiceAgeDays: 90 },
   from: { smallPriceRisePct: "policy", smallPriceRisePerPo: "default", missingPo: "default", financeSignoffAbove: "default", maxInvoiceAgeDays: "policy" },
-  sentences: [{ id: 1, text: "Reject invoices older than 90 days.", status: "applied", effect: "Oldest invoice accepted: 90 days" }],
+  sentences: [{ id: 1, text: "Reject invoices older than 90 days.", status: "applied", effect: "Invoice age limit: 90 days" }],
   sourceText: "Reject invoices older than 90 days.",
   authorId: "asha", aiSource: "live",
 };

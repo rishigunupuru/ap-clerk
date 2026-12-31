@@ -26,7 +26,7 @@ export function LiveReadings({ order, started }: { order: OrderView | null; star
   const title = n === 0 ? "Sending the invoices" : n === 1 ? "Claude is reading 1 invoice" : `Claude is reading ${inWords(n)} invoices at the same time`;
   return (
     <DecisionCard tone="accent" icon="working" strip={n > 1 ? `${capitalised(inWords(n))} invoices for one order` : "Reading an invoice"} stripEnd="No one is needed yet" title={title}>
-      <p className="mt-1 text-ink-soft">Claude only reads. Fixed rules then compare each invoice with the order, the delivery and the bank account on file.</p>
+      <p className="mt-1 text-ink-soft">Claude only reads. Fixed rules then compare each invoice with the order, the delivery and the bank account in our records.</p>
       <ul className="mt-4 grid gap-3 md:grid-cols-3">
         {columns.map((column) => <Reading key={column.id} {...column} />)}
       </ul>

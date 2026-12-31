@@ -45,7 +45,7 @@ export function checkOrder({ facts, reading }: Invoice, vendor: Vendor, search: 
 
   if (!printed && !confirmed) {
     if (facts.settings.missingPo === "reject") {
-      const sentence = "No PO number is printed, and the policy says to reject these. The supplier can send it again with the PO number.";
+      const sentence = "No order number (PO) is printed, and the policy says to reject these. The supplier can send it again with the PO number.";
       return [
         notRun("R7", "Not checked: no PO number is printed."),
         fail("R7s", sentence, { role: "ap_reviewer", text: sentence, choices: [rejectChoice(askSupplier, "no_po")] }, { expected: "A PO number", found: "None printed", atRisk }),
@@ -56,7 +56,7 @@ export function checkOrder({ facts, reading }: Invoice, vendor: Vendor, search: 
       const billed = formatRupees(reading.taxable.value ?? 0);
       return [
         notRun("R7", "Not checked: waiting for a person to confirm the order."),
-        fail("R7s", `No PO number is printed. ${number} (${title}) is the only open order that fits.`, {
+        fail("R7s", `No order number (PO) is printed. ${number} (${title}) is the only open order that fits.`, {
           role: "ap_reviewer", text: `${number} is for ${formatRupees(value)} before tax, and this invoice bills ${billed}. Is it for ${number}, ${title}?`,
           choices: [
             choice(`Yes, it's ${number}`, { type: "confirm_po", poNumber: number }, "plain"),
@@ -70,7 +70,7 @@ export function checkOrder({ facts, reading }: Invoice, vendor: Vendor, search: 
       const numbers = list(candidates.map((candidate) => candidate.number));
       return [
         notRun("R7", "Not checked: waiting for a person to choose the order."),
-        fail("R7s", `No PO number is printed, and ${candidates.length} open orders could fit: ${numbers}.`, {
+        fail("R7s", `No order number (PO) is printed, and ${candidates.length} open orders could fit: ${numbers}.`, {
           role: "ap_reviewer", text: `This invoice bills ${billed} before tax. Which order is it for?`,
           choices: [
             ...candidates.map(({ number, title }) => choice(`${number}, ${title}`, { type: "confirm_po", poNumber: number }, "plain")),
@@ -79,7 +79,7 @@ export function checkOrder({ facts, reading }: Invoice, vendor: Vendor, search: 
         }, { expected: `A PO number. ${numbers} could fit`, found: `None printed. ${billed} before tax`, atRisk }),
       ];
     }
-    const sentence = `No PO number is printed, and no open order with ${vendor.name} fits.`;
+    const sentence = `No order number (PO) is printed, and no open order with ${vendor.name} fits.`;
     return [
       fail("R7", sentence, { role: "procurement", text: `${sentence} Ask the supplier which order this is for?`, choices: [rejectChoice(askSupplier, "no_po")] },
         { expected: "One open order", found: "No PO number", atRisk }),

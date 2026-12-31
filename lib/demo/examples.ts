@@ -29,7 +29,7 @@ export const SAMPLE_TO_UPLOAD = file("INV-2040.pdf", "to-upload");
 export const EXAMPLES: Example[] = [
   {
     key: "messy",
-    title: "Messy scan with no PO number",
+    title: "Messy scan, no order number",
     note: "Twelve pieces billed as one line",
     files: [file("NOS-360-scan.pdf", "messy")],
     poNumbers: ["PO-2011"],

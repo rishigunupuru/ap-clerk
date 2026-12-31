@@ -29,7 +29,7 @@ it("a new visitor's overview adds up", async () => {
   const view = await overview(new Visitor("examples"));
   expectSumsToMatch(view);
   expect(view.invoices.map((run) => [run.invoiceNumber, run.outcome, run.short, run.stoppedAt])).toEqual([
-    ["NOS-360", "needs_review", "No PO number is printed. Is this PO-2011?", 5],
+    ["NOS-360", "needs_review", "No order number (PO) is printed. Is this PO-2011?", 5],
     ["NOS-355", "held", "100 billed, 80 received. 20 chairs haven't arrived.", 5],
     ["CFS/083", "held", "This goes ₹50,000 over the order value.", 5],
     ["SBP-801", "held", "4,000 cartons billed, none received yet.", 5],

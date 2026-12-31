@@ -14,7 +14,7 @@ export function OverviewHeader() {
     <>
       <PageHeader title="AP Clerk checks supplier invoices and asks a person when something is wrong"
         actions={<><UploadInvoice /><Button tone="primary" icon="play" loading={starting !== null} onClick={runExample}>Run an example</Button></>}>
-        It reads each invoice and compares it with the order, the delivery and the bank account on file.
+        It reads each invoice and compares it with the order, the delivery and the bank account in our records.
       </PageHeader>
       {problem && <Banner kind="problem" className="mb-4">{problem}</Banner>}
     </>

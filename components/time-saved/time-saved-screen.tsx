@@ -13,7 +13,7 @@ const INPUTS = [
   { key: "invoices", label: "Invoices a month", start: 1000, most: 1_000_000, hint: "An example. Type your own" },
   { key: "byHand", label: "Minutes by hand", start: MINUTES_BY_HAND, most: 120, hint: `Per invoice. The benchmark says ${MINUTES_BY_HAND}` },
   { key: "always", label: "Minutes still by hand", start: MINUTES_ALWAYS, most: 120, hint: `Payments and calls. Our assumption: ${MINUTES_ALWAYS}` },
-  { key: "share", label: "Need an answer, %", start: 20, most: 100, hint: "Of all invoices. Our assumption: 20" },
+  { key: "share", label: "Need a person, %", start: 20, most: 100, hint: "Of all invoices. Our assumption: 20" },
   { key: "perQuestion", label: "Minutes per answer", start: MINUTES_PER_QUESTION, most: 120, hint: `Our assumption: ${MINUTES_PER_QUESTION}` },
 ] as const;
 type Key = (typeof INPUTS)[number]["key"];
@@ -44,7 +44,7 @@ export function TimeSavedScreen() {
               <>
                 <p className="text-2xl font-semibold lg:text-4xl">Up to {inHours(result.saved)} saved a month</p>
                 <p className="mt-1 mb-4 max-w-3xl text-ink-soft">
-                  &ldquo;Up to&rdquo;, because the minutes by hand cover the whole payables job. AP Clerk does the reading, checking and routing.
+                  &ldquo;Up to&rdquo;, because the minutes by hand cover the whole job. AP Clerk only reads, checks and asks the right person.
                   Payments and calls from suppliers stay with people, and how long those take is our assumption.
                 </p>
                 <div className="grid gap-3">

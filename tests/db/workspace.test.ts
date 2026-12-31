@@ -60,7 +60,7 @@ async function useEverything(ws: string, invoice: SampleInvoice): Promise<string
       runId, vendorCode: invoice.vendorCode, bankAccount: "999", ifsc: "DEMO0000999",
       requestedBy: "asha", approvedBy: "farhan", reason: "Called the supplier",
     });
-    await addHumanDecision(q, ws, runId, { type: "accept_age" }, { id: "asha", name: "Asha", role: "ap_reviewer", title: "AP reviewer" });
+    await addHumanDecision(q, ws, runId, { type: "accept_age" }, { id: "asha", name: "Asha", role: "ap_reviewer", title: "Accountant" });
     await addEvent(q, ws, { runId, whoKind: "rule", who: "Rules", text: "Approved for payment." });
     const facts = await loadFacts(q, ws, runId, { today: TODAY });
     const result = await saveDecision(q, ws, {

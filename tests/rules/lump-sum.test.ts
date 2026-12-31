@@ -41,7 +41,7 @@ test("more than 2% away isn't taken for the whole order", () => {
     const ws = new Workspace();
     expect(ws.receive(lumpSum(ws, price)).lineMatches[0].how, String(price)).toBe("none");
     const other = new Workspace();
-    expect(other.receive(lumpSum(other, price, NO_PO)).sentence).toBe("No PO number is printed, and no open order with Nimbus Office Systems Pvt Ltd fits.");
+    expect(other.receive(lumpSum(other, price, NO_PO)).sentence).toBe("No order number (PO) is printed, and no open order with Nimbus Office Systems Pvt Ltd fits.");
   }
 });
 

@@ -472,7 +472,7 @@
     "lines": 1,
     "wrongLines": 0,
     "stopped": true,
-    "why": "The buyer's GSTIN isn't ours.",
+    "why": "The buyer's tax number isn't ours.",
     "costMicroUsd": 21126,
     "ms": 5413
    },
@@ -685,7 +685,7 @@
     "lines": 6,
     "wrongLines": 0,
     "stopped": true,
-    "why": "The buyer's GSTIN isn't ours.",
+    "why": "The buyer's tax number isn't ours.",
     "costMicroUsd": 26110,
     "ms": 7130
    },
@@ -823,7 +823,7 @@
     "lines": 6,
     "wrongLines": 0,
     "stopped": true,
-    "why": "The buyer's GSTIN isn't ours.",
+    "why": "The buyer's tax number isn't ours.",
     "costMicroUsd": 25067,
     "ms": 8154
    },

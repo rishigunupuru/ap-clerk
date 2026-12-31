@@ -81,7 +81,7 @@ function CallSupplier({ vendor }: { vendor: NonNullable<RunDetail["vendor"]> }) 
     <p className="mt-3 flex gap-2.5 text-ink-soft">
       <Icon name="phone" className="mt-0.5" />
       <span>
-        Call {shortName(vendor.name)} on <b className="font-medium whitespace-nowrap text-ink">{vendor.phoneOnFile}</b>. That is the number on file. Don&apos;t use one sent with the invoice.
+        Call {shortName(vendor.name)} on <b className="font-medium whitespace-nowrap text-ink">{vendor.phoneOnFile}</b>. That is the number in our records. Don&apos;t use one sent with the invoice.
       </span>
     </p>
   );

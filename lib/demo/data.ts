@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: PolicySettings = {
 
 /** Simulated people. Real use needs company logins. */
 export const PEOPLE: Person[] = [
-  { id: "asha", name: "Asha", role: "ap_reviewer", title: "AP reviewer" },
+  { id: "asha", name: "Asha", role: "ap_reviewer", title: "Accountant" },
   { id: "ravi", name: "Ravi", role: "receiver", title: "Stores receiver" },
   { id: "meera", name: "Meera", role: "buyer", title: "Buyer" },
   { id: "farhan", name: "Farhan", role: "finance_lead", title: "Finance lead" },

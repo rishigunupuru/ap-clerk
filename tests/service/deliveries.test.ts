@@ -100,7 +100,7 @@ it("an invoice that is checked early also sees what a later one used up", async 
   const { decision } = await visitor.run(early.id);
   expect(decision!.headline).toBe("R8s");
   // The order is worth ₹9,60,000 and SBP-802 has just used ₹3,36,000 of it.
-  expect(decision!.checks.find((check) => check.rule === "R10")!.sentence).toBe("₹96,000 billed without the price rise, ₹6,24,000 left on PO-2015.");
+  expect(decision!.checks.find((check) => check.rule === "R10")!.sentence).toBe("This invoice bills ₹96,000 of the ₹6,24,000 left on PO-2015, not counting the price rise.");
 });
 
 it("the outcome doesn't depend on the order in which the invoices came or were checked", async () => {

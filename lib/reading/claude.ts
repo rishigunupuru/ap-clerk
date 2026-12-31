@@ -78,7 +78,7 @@ export async function askClaude<T>(question: Question<T>): Promise<{ answer: T; 
 
 function clientFromKey(): Anthropic {
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new ReadError("not_set_up", "Live reading is not set up here: the Claude API key is missing.", false);
+  if (!apiKey) throw new ReadError("not_set_up", "AI reading is not set up here: the Claude API key is missing.", false);
   return new Anthropic({ apiKey });
 }
 
@@ -105,7 +105,7 @@ function explainFailure(error: unknown, usageSoFar: AiUsage): ReadError {
     return fail("busy", "Claude is busy right now. Try again in a minute.", true);
   }
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError || error instanceof Anthropic.PaymentRequiredError) {
-    return fail("not_set_up", "Live reading is not set up here: the Claude API key was not accepted.", false);
+    return fail("not_set_up", "AI reading is not set up here: the Claude API key was not accepted.", false);
   }
   if (error instanceof Anthropic.APIError) {
     return fail("not_accepted", "Claude could not open this file. If it is protected or very large, save a plain copy and upload that.", false);
