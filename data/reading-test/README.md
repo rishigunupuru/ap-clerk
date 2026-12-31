@@ -2,8 +2,8 @@
 
 | File | What it is |
 |---|---|
-| `invoices.json` | The 84 invoices we chose, each with its true values. They are computer-made |
-| `readings/` | Claude's answers as they came back on 31 December 2026: 84 files, one per invoice, with the model, tokens, cost and time |
+| `invoices.json` | The true values of the 84 invoices we chose. They are computer-made |
+| `readings/` | What Claude read on 31 December 2026: 84 files, one per invoice, with the model, tokens, cost and time. The app has already turned the printed words into dates and amounts, and the printed words are kept beside them |
 
 **Score them again.** This needs no Claude key and costs nothing:
 
